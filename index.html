@@ -120,10 +120,10 @@ const DIENSTE = [
   {name:"OpenMediaVault", lokal:"http://192.168.178.124",       cloud:"",                         kuma:"OpenMediaVault"},
   {name:"Uptime Kuma",    lokal:"http://192.168.178.36:3001",   cloud:"",                         kuma:"@kuma"},
 ];
-// check = Ordner im Websites-Stack, wird über /_check/<ordner> geprüft
+// check = Ordner im Websites-Stack, wird über /_check/<ordner> geprüft. Lokal hat jede Website einen eigenen Port.
 const WEBSITES = [
-  {name:"Sternenhimmel", url:"https://sterne.fm05.link", check:"sterne"},
-  {name:"Fotos",         url:"https://fotos.fm05.link",  check:"fotos"},
+  {name:"Sternenhimmel", lokal:"http://192.168.178.154:8081", cloud:"https://sterne.fm05.link", check:"sterne"},
+  {name:"Fotos",         lokal:"http://192.168.178.154:8082", cloud:"https://fotos.fm05.link",  check:"fotos"},
 ];
 const LESEZEICHEN = [
   {name:"FRITZ!Box", url:"http://192.168.178.1"},
@@ -151,7 +151,7 @@ tick(); setInterval(tick, 1000);
 const auto = location.hostname.endsWith("fm05.link") ? "cloud" : "lokal";
 let mode = localStorage.getItem("zugang") || auto;
 document.querySelectorAll(".switch button").forEach(b => b.onclick = () => {
-  mode = b.dataset.mode; localStorage.setItem("zugang", mode); renderDienste();
+  mode = b.dataset.mode; localStorage.setItem("zugang", mode); renderDienste(); renderWebsites();
 });
 
 let kuma = null;     // {name: {status, uptime}} oder null, wenn Kuma nicht erreichbar
@@ -188,7 +188,8 @@ function renderDienste(){
 function renderWebsites(){
   $("websites").innerHTML = WEBSITES.map(w => {
     const st = webStatus[w.check];
-    return row(w.name, w.url, host(w.url), st === undefined ? "unknown" : st ? "up" : "down");
+    const url = mode === "cloud" ? w.cloud : w.lokal;
+    return row(w.name, url, host(url), st === undefined ? "unknown" : st ? "up" : "down");
   }).join("");
 }
 
