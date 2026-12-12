@@ -27,14 +27,14 @@
   --up:#248A3D;--warn:#B25000;--down:#D70015;--accent:#0071EC;--on-accent:#FFFFFF;
 }
 @media(prefers-color-scheme:dark){:root[data-theme=apple]{
-  --night:#000000;--panel:#1C1C1E;--tile:#2C2C2E;--hover:#242426;--line:#38383A;--star:#FFFFFF;--dim:#98989F;--off:#636366;
+  --night:#1A1A1D;--panel:#242428;--tile:#2E2E33;--hover:#2C2C31;--line:#3A3A40;--star:#FFFFFF;--dim:#98989F;--off:#636366;
   --up:#30D158;--warn:#FF9F0A;--down:#FF453A;--accent:#0A84FF;--on-accent:#FFFFFF;
 }}
 /* Terminal: Monospace, Raster, ASCII-Akzente */
 :root[data-theme=terminal]{
   --font:ui-monospace,"Cascadia Mono","JetBrains Mono",Menlo,Consolas,monospace;--font-num:var(--font);
   --r:0px;--clock-w:400;
-  --night:#0A0A0A;--panel:#0A0A0A;--tile:#111111;--hover:#161616;--line:#2E2E2E;--star:#E8E6E1;--dim:#9A9893;--off:#4D4C49;--glow:transparent;
+  --night:#1A1A1C;--panel:#1A1A1C;--tile:#222225;--hover:#26262A;--line:#38383C;--star:#E8E6E1;--dim:#9A9893;--off:#4D4C49;--glow:transparent;
   --up:#8FE388;--warn:#FFB347;--down:#FF6B5E;--accent:#FFB347;--on-accent:#0A0A0A;
 }
 :root[data-theme=terminal] h2{font-size:.95rem;text-transform:uppercase;letter-spacing:.12em;font-weight:500}
@@ -54,6 +54,14 @@
 }
 :root[data-theme=ruhig] h2,:root[data-theme=ruhig] .card h3{font-family:var(--font-num);font-weight:500;letter-spacing:-.01em}
 :root[data-theme=ruhig] :is(.list,.set,.card,.hint,.guests,.savebar){box-shadow:0 1px 2px #1d1b180a,0 8px 24px #1d1b180d}
+/* Ruhig dunkel: warmes Dunkelgrau statt Schwarz, Creme-Schrift */
+:root[data-theme=ruhig-dunkel]{
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--font-num:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --r:18px;--clock-w:400;
+  --night:#23211E;--panel:#2C2A26;--tile:#34312C;--hover:#322F2A;--line:#3F3B35;--star:#F2EDE6;--dim:#ABA397;--off:#6B655C;--glow:transparent;
+  --up:#7CC48A;--warn:#E0A456;--down:#E8725E;--accent:#E8C9A0;--on-accent:#23211E;
+}
+:root[data-theme=ruhig-dunkel] h2,:root[data-theme=ruhig-dunkel] .card h3{font-family:var(--font-num);font-weight:500;letter-spacing:-.01em}
 /* Brutal: Creme, dicke schwarze Rahmen, harte Schatten, Signal-Orange */
 :root[data-theme=brutal]{
   --font:"Arial Narrow","Helvetica Neue",Arial,system-ui,sans-serif;--font-num:Impact,"Arial Narrow Bold","Helvetica Neue",Arial,sans-serif;
@@ -77,7 +85,7 @@
 :root[data-theme=glas] :is(.list,.set,.card,.hint,.guests,.savebar,.person,.tabs){-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);box-shadow:0 10px 40px #0a0f2a33}
 :root[data-theme=glas] .tabs{background:var(--panel);border:1px solid var(--line)!important;border-radius:var(--r);padding:.6rem}
 :root[data-theme=glas] select option{color:#000}
-:root:is([data-theme=apple],[data-theme=terminal],[data-theme=ruhig],[data-theme=brutal],[data-theme=glas]) .sky{display:none}
+:root:is([data-theme=apple],[data-theme=terminal],[data-theme=ruhig],[data-theme=ruhig-dunkel],[data-theme=brutal],[data-theme=glas]) .sky{display:none}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--night)}
 body{min-height:100vh;color:var(--star);font:400 1rem/1.5 var(--font);font-optical-sizing:auto;
@@ -384,7 +392,7 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
     <div class="set">
       <label class="field"><span>Start-Tab</span><select id="s-start"><option value="start">Übersicht</option><option value="homelab">Homelab</option><option value="zuhause">Zuhause</option><option value="health">Gesundheit</option><option value="medien">Medien</option><option value="server">Server</option><option value="zuletzt">der zuletzt offene</option></select></label>
       <label class="field"><span>Sekunden anzeigen</span><input type="checkbox" id="s-sek"></label>
-      <label class="field"><span>Design</span><select id="s-theme"><option value="apple">Klar (wie das System, hell oder dunkel)</option><option value="terminal">Terminal (Monospace, ASCII-Akzente)</option><option value="dunkel">Nacht (Sternenhimmel)</option><option value="hell">Hell (Papier)</option><option value="ruhig">Ruhig (Creme, Serifen)</option><option value="brutal">Brutal (dicke Rahmen, Orange)</option><option value="glas">Glas (Farbverlauf, durchscheinend)</option></select></label>
+      <label class="field"><span>Design</span><select id="s-theme"><option value="apple">Klar (wie das System, hell oder dunkel)</option><option value="terminal">Terminal (Monospace, ASCII-Akzente)</option><option value="dunkel">Nacht (Sternenhimmel)</option><option value="hell">Hell (Papier)</option><option value="ruhig">Ruhig (Creme, Serifen)</option><option value="ruhig-dunkel">Ruhig dunkel (warmes Dunkelgrau)</option><option value="brutal">Brutal (dicke Rahmen, Orange)</option><option value="glas">Glas (Farbverlauf, durchscheinend)</option></select></label>
       <div class="field"><span>Akzentfarbe</span><span><input type="color" id="s-akzent" aria-label="Akzentfarbe"> <button class="btn" type="button" id="s-akzent-reset">Standard</button></span></div>
       <div class="field"><span>Wetter-Ort</span>
         <div><input id="s-ort" placeholder="Ort suchen, z. B. Erlangen" aria-label="Wetter-Ort"> <button class="btn" type="button" id="s-ort-suche">Suchen</button>
@@ -402,7 +410,7 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
   <section id="s-zuhause"><div class="bar"><h2>Zuhause</h2><span class="summary">Bereiche an- oder ausschalten, einzelne Geräte nur bei Bedarf</span></div><div class="set" id="e-ha"><p class="note">Lade Home Assistant…</p></div></section>
   <section id="s-desktop"><div class="bar"><h2>Desktop</h2><span class="summary">Hintergrund für Wallpaper Engine: <a href="desktop/" target="_blank" rel="noopener">Vorschau öffnen</a></span></div><div class="set">
     <p class="note">Gilt nach spätestens 30 Minuten oder sofort nach Neustart von Wallpaper Engine. Wetter-Ort wie oben unter Allgemein.</p>
-    <label class="field"><span>Design</span><select id="d-stil"><option value="ruhig">Ruhig (Creme, Serifen)</option><option value="glas">Glas (Farbverlauf)</option><option value="brutal">Brutal (dicke Rahmen, Orange)</option><option value="nacht">Nacht (dunkelblau)</option></select></label>
+    <label class="field"><span>Design</span><select id="d-stil"><option value="ruhig-dunkel">Ruhig dunkel (warmes Dunkelgrau)</option><option value="ruhig">Ruhig (Creme, Serifen)</option><option value="glas">Glas (Farbverlauf)</option><option value="brutal">Brutal (dicke Rahmen, Orange)</option><option value="nacht">Nacht (dunkelblau)</option></select></label>
     <label class="field"><span>Vorhersage</span><select id="d-tage"><option value="0">keine</option><option value="3">3 Tage</option><option value="5">5 Tage</option><option value="7">7 Tage</option></select></label>
     <label class="field"><span>Sonnenauf- und -untergang</span><input type="checkbox" id="d-sonne"></label>
     <label class="field"><span>Sekunden anzeigen</span><input type="checkbox" id="d-sek"></label>
@@ -447,7 +455,7 @@ const STANDARD = {
   ],
   twitch: [{name:"papaplatte"}, {name:"krokoboss"}, {name:"zarbex"}, {name:"trymacs"}, {name:"niekbeats"}],
   haAus: [],
-  desktop: {stil:"ruhig", tage:5, sonne:true, sekunden:false},  // gleiche Werte stehen in desktop/index.html
+  desktop: {stil:"ruhig-dunkel", tage:5, sonne:true, sekunden:false},  // gleiche Werte stehen in desktop/index.html
   haGruppenAus: [],  // Bereiche im Tab Zuhause, die ganz ausgeblendet sind  // entity_ids, die im Tab Zuhause NICHT gezeigt werden
 };
 // Felder der bearbeitbaren Listen: [Schlüssel, Beschriftung]
@@ -1058,7 +1066,7 @@ function openSettings(){
   $("s-start").value = draft.start;
   $("s-sek").checked = draft.sekunden;
   $("s-theme").value = draft.theme;
-  $("s-akzent").value = draft.akzent || {apple:"#0071ec", terminal:"#ffb347", hell:"#1b2236", ruhig:"#1d1b18", brutal:"#ff4a1c", glas:"#ffffff"}[draft.theme] || "#ece6d6";
+  $("s-akzent").value = draft.akzent || {apple:"#0071ec", terminal:"#ffb347", hell:"#1b2236", ruhig:"#1d1b18", "ruhig-dunkel":"#e8c9a0", brutal:"#ff4a1c", glas:"#ffffff"}[draft.theme] || "#ece6d6";
   $("s-ort").value = draft.ort.name;
   $("d-stil").value = draft.desktop.stil; $("d-tage").value = draft.desktop.tage;
   $("d-sonne").checked = draft.desktop.sonne; $("d-sek").checked = draft.desktop.sekunden;
