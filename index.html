@@ -10,17 +10,22 @@
 <style>
 @font-face{font-family:"Bricolage";src:url(fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%;font-display:swap}
 :root{
-  --night:#0C1222;--panel:#121A2E;--line:#222D48;--star:#ECE6D6;--dim:#8E98AE;
-  --up:#7BD88F;--warn:#F2B950;--down:#FF6B5E;--off:#4A5570;
+  --night:#0C1222;--panel:#121A2E;--tile:#0E1528;--hover:#18223B;--line:#222D48;--star:#ECE6D6;--dim:#8E98AE;
+  --up:#7BD88F;--warn:#F2B950;--down:#FF6B5E;--off:#4A5570;--glow:#1B2750;--accent:var(--star);--on-accent:var(--night);
 }
+:root[data-theme=hell]{
+  --night:#F3F1EC;--panel:#FFFFFF;--tile:#F6F4EF;--hover:#F0EDE6;--line:#E2DED6;--star:#1B2236;--dim:#5E6678;--off:#B9BFCC;--glow:#E4E9F6;
+  --up:#2E9E4F;--warn:#B7791F;--down:#D64535;
+}
+:root[data-theme=hell] .sky{display:none}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--night)}
 body{min-height:100vh;color:var(--star);font:400 1rem/1.5 "Bricolage",system-ui,sans-serif;font-optical-sizing:auto;
-  background:radial-gradient(ellipse 90% 60% at 80% -10%,#1B2750 0%,transparent 70%),var(--night)}
+  background:radial-gradient(ellipse 90% 60% at 80% -10%,var(--glow) 0%,transparent 70%),var(--night)}
 .sky{position:fixed;inset:0;pointer-events:none;opacity:.7;background-image:radial-gradient(1px 1px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 78% 12%,#fffa,transparent),radial-gradient(1.5px 1.5px at 33% 70%,#fff6,transparent),radial-gradient(1px 1px at 88% 64%,#fff7,transparent),radial-gradient(1px 1px at 55% 35%,#fff5,transparent),radial-gradient(1.5px 1.5px at 22% 88%,#fff6,transparent),radial-gradient(1px 1px at 67% 85%,#fff8,transparent),radial-gradient(1px 1px at 5% 50%,#fff5,transparent),radial-gradient(1px 1px at 95% 30%,#fff6,transparent),radial-gradient(1px 1px at 44% 8%,#fff7,transparent)}
 main{position:relative;max-width:980px;margin:0 auto;padding:clamp(1.5rem,5vw,4rem) clamp(1rem,4vw,2rem) 3rem}
 a{color:inherit}
-:focus-visible{outline:2px solid var(--star);outline-offset:3px;border-radius:6px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
 
 /* Kopf: Uhr ist das eine laute Element der Seite */
 header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem 2rem}
@@ -32,50 +37,37 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
 .weather .what{color:var(--dim)}
 .weather .range{color:var(--dim);font-size:.9rem;font-variant-numeric:tabular-nums}
 
-
 /* Abschnitte */
 section{margin-top:2.5rem}
-/* Tabs */
-.tabs{display:flex;gap:1.8rem;margin-top:2.8rem;border-bottom:1px solid var(--line)}
-.tabs button{font:inherit;font-size:1.05rem;color:var(--dim);background:none;border:0;padding:.6rem 0;margin-bottom:-1px;border-bottom:2px solid transparent;cursor:pointer}
-.tabs button[aria-selected=true]{color:var(--star);border-bottom-color:var(--star);font-weight:550}
-.tabs button:hover{color:var(--star)}
-[role=tabpanel]>section:first-child{margin-top:2rem}
-
-/* Zuhause */
-.people{display:flex;flex-wrap:wrap;gap:.6rem}
-.person{display:flex;align-items:center;gap:.6rem;padding:.55rem 1rem .55rem .7rem;background:var(--panel);border:1px solid var(--line);border-radius:999px}
-.person .dot{position:static;border:0}
-.person small{color:var(--dim)}
-.val{grid-row:1/3;grid-column:3;font-size:1.35rem;font-weight:350;font-stretch:85%;font-variant-numeric:tabular-nums}
-.lamp{grid-row:1/3;width:2.4rem;height:2.4rem;display:grid;place-items:center;border-radius:10px;background:#0E1528;border:1px solid var(--line);color:var(--off);font-size:1.1rem}
-.lamp{font-size:.85rem}
-.lamp.on{color:#FFD27A;background:#2A2412;border-color:#5A4A1E}
-.list li>div{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.25rem 1rem;padding:.95rem 1.2rem}
-.hint{color:var(--dim);padding:1.2rem;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem;margin-bottom:.8rem}
 h2{font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
 .summary{color:var(--dim);font-size:.95rem}
 
-/* Websites: beim Drüberfahren Weg wählen (Lokal oder Cloudflare) */
-.list li{position:relative}
-.via{position:absolute;right:1.2rem;top:50%;transform:translateY(-50%);display:flex;gap:.4rem;opacity:0;pointer-events:none;transition:opacity .15s}
-.list li:hover .via,.list li:focus-within .via{opacity:1;pointer-events:auto}
-@media(hover:none){.via{opacity:1;pointer-events:auto}}
-.via a{padding:.3rem .8rem;font-size:.85rem;color:var(--dim);background:var(--night);border:1px solid var(--line);border-radius:999px;text-decoration:none}
-.via a:hover,.via a:focus-visible{color:var(--night);background:var(--star);border-color:var(--star)}
+/* Tabs */
+.tabs{display:flex;gap:1.8rem;margin-top:2.8rem;border-bottom:1px solid var(--line)}
+.tabs button{font:inherit;font-size:1.05rem;color:var(--dim);background:none;border:0;padding:.6rem 0;margin-bottom:-1px;border-bottom:2px solid transparent;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--star);border-bottom-color:var(--accent);font-weight:550}
+.tabs button:hover{color:var(--star)}
+.tabs .gear{margin-left:auto}
+@media(max-width:600px){.tabs{gap:1.1rem;overflow-x:auto;scrollbar-width:none}.tabs button{white-space:nowrap}}
+[role=tabpanel]>section:first-child{margin-top:2rem}
 
+/* Listen */
 .list{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.list li{border-bottom:1px solid var(--line)}
+.list li{position:relative;border-bottom:1px solid var(--line)}
 @media(min-width:880px){.list li:nth-child(odd){border-right:1px solid var(--line)}}
-.list li>a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.25rem 1rem;padding:.95rem 1.2rem;text-decoration:none}
-.list li>a:hover{background:#18223B}
+.list li>a,.list li>div{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.25rem 1rem;padding:.95rem 1.2rem;text-decoration:none}
+.list li>a:hover{background:var(--hover)}
 .name{font-weight:550;font-size:1.05rem}
 .host{grid-column:2;color:var(--dim);font-size:.85rem;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .uptime{grid-row:1/3;grid-column:3;color:var(--dim);font-size:.9rem;font-variant-numeric:tabular-nums;text-align:right}
+.val{grid-row:1/3;grid-column:3;font-size:1.35rem;font-weight:350;font-stretch:85%;font-variant-numeric:tabular-nums}
+
 /* Logo mit Status-Punkt unten rechts */
-.logo{grid-row:1/3;position:relative;width:2.4rem;height:2.4rem;display:grid;place-items:center;border-radius:10px;background:#0E1528;border:1px solid var(--line);font-size:1.1rem;color:var(--dim)}
+.logo,.lamp{grid-row:1/3;position:relative;width:2.4rem;height:2.4rem;display:grid;place-items:center;border-radius:10px;background:var(--tile);border:1px solid var(--line);font-size:1.1rem;color:var(--dim)}
 .logo img{width:1.55rem;height:1.55rem;object-fit:contain}
+.lamp{font-size:.85rem;color:var(--off)}
+.lamp.on{color:#FFD27A;background:#2A2412;border-color:#5A4A1E}
 .dot{position:absolute;right:-.25rem;bottom:-.25rem;width:.75rem;height:.75rem;border-radius:50%;background:var(--off);border:2px solid var(--panel)}
 .dot.up{background:var(--up)}
 .dot.pending{background:var(--warn)}
@@ -83,9 +75,94 @@ h2{font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
 @keyframes blink{50%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){.dot.down{animation:none}}
 
+/* Websites: beim Drüberfahren Weg wählen (Lokal oder Cloudflare) */
+.via{position:absolute;right:1.2rem;top:50%;transform:translateY(-50%);display:flex;gap:.4rem;opacity:0;pointer-events:none;transition:opacity .15s}
+.list li:hover .via,.list li:focus-within .via{opacity:1;pointer-events:auto}
+@media(hover:none){.via{opacity:1;pointer-events:auto}}
+.via a{padding:.3rem .8rem;font-size:.85rem;color:var(--dim);background:var(--night);border:1px solid var(--line);border-radius:999px;text-decoration:none}
+.via a:hover,.via a:focus-visible{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
+
 .marks{display:flex;flex-wrap:wrap;gap:.6rem}
 .marks a{padding:.5rem .95rem;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--dim);font-size:.95rem}
 .marks a:hover{color:var(--star);border-color:var(--dim)}
+
+/* Zuhause */
+.people{display:flex;flex-wrap:wrap;gap:.6rem}
+.person{display:flex;align-items:center;gap:.6rem;padding:.55rem 1rem .55rem .7rem;background:var(--panel);border:1px solid var(--line);border-radius:999px}
+.person .dot{position:static;border:0}
+.person small{color:var(--dim)}
+.hint{color:var(--dim);padding:1.2rem;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+
+/* Einstellungen */
+.set{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.2rem}
+.set p.note{color:var(--dim);font-size:.9rem;margin-bottom:.8rem}
+.field{display:grid;grid-template-columns:11rem 1fr;align-items:center;gap:.5rem 1rem;padding:.45rem 0}
+@media(max-width:600px){.field{grid-template-columns:1fr}}
+input,select,button.btn{font:inherit;font-size:.95rem;color:var(--star);background:var(--tile);border:1px solid var(--line);border-radius:8px;padding:.45rem .7rem}
+input[type=checkbox]{width:1.1rem;height:1.1rem;accent-color:var(--accent)}
+input[type=color]{padding:.15rem;width:3rem;height:2.2rem}
+button.btn{cursor:pointer}
+button.btn:hover{border-color:var(--dim)}
+button.btn.main{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+.edit{list-style:none;display:grid;gap:.5rem}
+.edit li{display:grid;grid-template-columns:auto auto 1fr auto;gap:.5rem;align-items:center;padding:.5rem;background:var(--tile);border:1px solid var(--line);border-radius:10px}
+.edit li.drag{opacity:.4}
+.edit .grip{cursor:grab;color:var(--dim);padding:0 .3rem;user-select:none}
+.edit .inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.4rem}
+.edit .inputs input{width:100%;min-width:0}
+.edit .ops{display:flex;gap:.3rem}
+.edit .ops button{font:inherit;color:var(--dim);background:none;border:1px solid var(--line);border-radius:6px;width:2rem;height:2rem;cursor:pointer}
+.edit .ops button:hover{color:var(--star);border-color:var(--dim)}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.3rem 1rem}
+.checks label{display:flex;gap:.5rem;align-items:center;font-size:.95rem}
+.checks label small{color:var(--dim)}
+.savebar{position:sticky;bottom:1rem;display:flex;gap:.8rem;align-items:center;margin-top:2rem;padding:.8rem 1rem;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.savebar .msg{color:var(--dim);font-size:.9rem}
+.places{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
+
+/* Server (Proxmox) */
+.gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:1.2rem}
+.gauge>span{color:var(--dim);font-size:.9rem}
+.gauge b{display:block;font-size:2rem;font-weight:300;font-stretch:85%;line-height:1.1;font-variant-numeric:tabular-nums}
+.gauge small{display:block;color:var(--dim);font-size:.85rem;margin-top:.35rem}
+.meter{display:block;height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:.4rem}
+.meter i{display:block;height:100%;background:var(--up);border-radius:3px;transition:width .4s}
+.meter.mid i{background:var(--warn)}
+.meter.bad i{background:var(--down)}
+.list .meter{grid-column:2/-1}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;margin-top:1.2rem}
+.charts .note{color:var(--dim);font-size:.85rem}
+.chart figcaption{display:flex;align-items:baseline;gap:.6rem;font-size:.9rem;color:var(--dim)}
+.chart figcaption b{color:var(--star);font-weight:550;font-variant-numeric:tabular-nums}
+.chart figcaption small{margin-left:auto}
+.chart svg{display:block;width:100%;height:4rem;margin-top:.3rem;background:var(--tile);border-radius:8px}
+.chart path{fill:none;stroke:var(--accent);stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.chart line{stroke:var(--line);stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-left:auto}
+.chips button{font:inherit;font-size:.85rem;color:var(--dim);background:none;border:1px solid var(--line);border-radius:999px;padding:.25rem .8rem;cursor:pointer}
+.chips button:hover{color:var(--star)}
+.chips button[aria-pressed=true]{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
+.guests{list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.guests>li{border-bottom:1px solid var(--line)}
+.guests>li:last-child{border-bottom:0}
+.guests .g{font:inherit;color:inherit;text-align:left;background:none;border:0;width:100%;display:grid;grid-template-columns:auto 1fr 9rem 9rem;align-items:center;gap:.25rem 1.2rem;padding:.85rem 1.2rem;cursor:pointer}
+.guests .g:hover{background:var(--hover)}
+.guests .g:focus-visible{outline-offset:-2px}
+.guests .logo{grid-row:auto;font-size:.72rem;font-weight:650;letter-spacing:.05em}
+.gname{display:grid;min-width:0}
+.gname .host{grid-column:auto}
+.gm small{color:var(--dim);font-size:.8rem;font-variant-numeric:tabular-nums}
+.guests li.aus .name{color:var(--dim)}
+@media(max-width:600px){.guests .g{grid-template-columns:auto 1fr 1fr}.guests .gname{grid-column:2/4}.guests .logo{grid-row:1/3}}
+.detail{padding:0 1.2rem 1.2rem 4.8rem}
+@media(max-width:600px){.detail{padding-left:1.2rem}}
+.detail dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.6rem 1rem}
+.detail dt{color:var(--dim);font-size:.8rem}
+.detail dd{font-variant-numeric:tabular-nums}
+.detail p{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.5rem}
+a.btn{text-decoration:none;font-size:.9rem;padding:.4rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--tile)}
+a.btn:hover{border-color:var(--dim)}
+
 footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 </style>
 </head>
@@ -104,99 +181,162 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
   </div>
 </header>
 
-
 <nav class="tabs" role="tablist" aria-label="Bereiche">
   <button role="tab" id="tab-homelab" aria-controls="p-homelab" data-tab="homelab">Homelab</button>
   <button role="tab" id="tab-zuhause" aria-controls="p-zuhause" data-tab="zuhause">Zuhause</button>
+  <button role="tab" id="tab-server" aria-controls="p-server" data-tab="server">Server</button>
+  <button role="tab" id="tab-settings" aria-controls="p-settings" data-tab="settings" class="gear">Einstellungen</button>
 </nav>
 
 <div role="tabpanel" id="p-homelab" aria-labelledby="tab-homelab">
-<section aria-labelledby="h-dienste">
-  <div class="bar">
-    <h2 id="h-dienste">Dienste</h2>
-    <span class="summary" id="summary"></span>
-  </div>
-  <ul class="list" id="dienste"></ul>
-</section>
-
-<section aria-labelledby="h-web">
-  <div class="bar"><h2 id="h-web">Websites</h2></div>
-  <ul class="list" id="websites"></ul>
-</section>
-
-<section aria-labelledby="h-marks">
-  <div class="bar"><h2 id="h-marks">Lesezeichen</h2></div>
-  <nav class="marks" id="marks"></nav>
-</section>
-
+  <section aria-labelledby="h-dienste">
+    <div class="bar"><h2 id="h-dienste">Dienste</h2><span class="summary" id="summary"></span></div>
+    <ul class="list" id="dienste"></ul>
+  </section>
+  <section aria-labelledby="h-web">
+    <div class="bar"><h2 id="h-web">Websites</h2></div>
+    <ul class="list" id="websites"></ul>
+  </section>
+  <section aria-labelledby="h-marks">
+    <div class="bar"><h2 id="h-marks">Lesezeichen</h2></div>
+    <nav class="marks" id="marks"></nav>
+  </section>
 </div>
 
 <div role="tabpanel" id="p-zuhause" aria-labelledby="tab-zuhause" hidden>
   <div id="ha"><p class="hint">Lade Home Assistant…</p></div>
 </div>
 
+<div role="tabpanel" id="p-server" aria-labelledby="tab-server" hidden>
+  <div id="pve"><p class="hint">Lade Proxmox…</p></div>
+</div>
+
+<div role="tabpanel" id="p-settings" aria-labelledby="tab-settings" hidden>
+  <section>
+    <div class="bar"><h2>Allgemein</h2></div>
+    <div class="set">
+      <label class="field"><span>Start-Tab</span><select id="s-start"><option value="homelab">Homelab</option><option value="zuhause">Zuhause</option><option value="server">Server</option><option value="zuletzt">der zuletzt offene</option></select></label>
+      <label class="field"><span>Sekunden anzeigen</span><input type="checkbox" id="s-sek"></label>
+      <label class="field"><span>Design</span><select id="s-theme"><option value="dunkel">Dunkel</option><option value="hell">Hell</option></select></label>
+      <div class="field"><span>Akzentfarbe</span><span><input type="color" id="s-akzent" aria-label="Akzentfarbe"> <button class="btn" type="button" id="s-akzent-reset">Standard</button></span></div>
+      <div class="field"><span>Wetter-Ort</span>
+        <div><input id="s-ort" placeholder="Ort suchen, z. B. Erlangen" aria-label="Wetter-Ort"> <button class="btn" type="button" id="s-ort-suche">Suchen</button>
+          <div class="places" id="s-orte"></div></div></div>
+    </div>
+  </section>
+  <section><div class="bar"><h2>Dienste</h2></div><div class="set"><p class="note">Ziehen zum Sortieren. Logo: Name von <a href="https://dashboard-icons.homarr.dev" target="_blank" rel="noopener">dashboard-icons</a> (z. B. <code>jellyfin</code>) oder ein Zeichen. Kuma: Name des Monitors.</p><ul class="edit" id="e-dienste"></ul><p><button class="btn" type="button" data-add="dienste">Dienst hinzufügen</button></p></div></section>
+  <section><div class="bar"><h2>Websites</h2></div><div class="set"><p class="note">Ordner = Name im Websites-Stack (für den Status).</p><ul class="edit" id="e-websites"></ul><p><button class="btn" type="button" data-add="websites">Website hinzufügen</button></p></div></section>
+  <section><div class="bar"><h2>Lesezeichen</h2></div><div class="set"><ul class="edit" id="e-lesezeichen"></ul><p><button class="btn" type="button" data-add="lesezeichen">Lesezeichen hinzufügen</button></p></div></section>
+  <section><div class="bar"><h2>Zuhause</h2><span class="summary">Haken = wird angezeigt</span></div><div class="set" id="e-ha"><p class="note">Lade Home Assistant…</p></div></section>
+  <div class="savebar"><button class="btn main" type="button" id="s-save">Speichern</button><button class="btn" type="button" id="s-undo">Verwerfen</button><span class="msg" id="s-msg" role="status"></span></div>
+</div>
+
 <footer id="foot"></footer>
 </main>
 
 <script>
-// ===== Hier Dienste und Links pflegen =====
-// url = Adresse im Heimnetz (von unterwegs über Tailscale). Admin-Dienste gibt es seit 12.12. bewusst nicht über Cloudflare.
-// icon = Datei in icons/ (Logos von github.com/homarr-labs/dashboard-icons)
-// kuma = Name des Monitors in Uptime Kuma (Status-Seite "homelab")
-const DIENSTE = [
-  {name:"Proxmox", icon:"proxmox.svg",        url:"https://192.168.178.130:8006", kuma:"Proxmox"},
-  {name:"Home Assistant", icon:"home-assistant.svg", url:"http://192.168.178.131:8123",  kuma:"Home Assistant"},
-  {name:"Immich", icon:"immich.svg",         url:"http://192.168.178.124:2283",  kuma:"Immich"},
-  {name:"Dockge", icon:"dockge.svg",         url:"http://192.168.178.154:5001",  kuma:"Dockge"},
-  {name:"OpenMediaVault", icon:"openmediavault.svg", url:"http://192.168.178.124",       kuma:"OpenMediaVault"},
-  {name:"Uptime Kuma", icon:"uptime-kuma.svg",    url:"http://192.168.178.36:3001",   kuma:"@kuma"},
-];
-// check = Ordner im Websites-Stack (/_check/<ordner>). Klick öffnet passend zur Adresse dieser Seite, beim Drüberfahren kann man wählen.
-const WEBSITES = [
-  {name:"Sternenhimmel", icon:"✦", lokal:"http://192.168.178.154:8081", cloud:"https://sterne.fm05.link", check:"sterne"},
-  {name:"Fotos", icon:"◎",       lokal:"http://192.168.178.154:8082", cloud:"https://fotos.fm05.link",  check:"fotos"},
-];
-const LESEZEICHEN = [
-  {name:"FRITZ!Box", url:"http://192.168.178.1"},
-  {name:"Cloudflare", url:"https://dash.cloudflare.com"},
-  {name:"GitHub", url:"https://github.com/fm05"},
-  {name:"Proxmox Helper Scripts", url:"https://community-scripts.org"},
-];
-const ORT = {lat:49.58, lon:10.61, name:"Neustadt a. d. Aisch"};
+// ===== Standard-Einstellungen. Geändert wird im Tab „Einstellungen“, gespeichert im Helfer (/_api/settings) =====
+const STANDARD = {
+  start: "zuletzt", sekunden: true, theme: "dunkel", akzent: "",
+  ort: {lat:49.58, lon:10.61, name:"Neustadt a. d. Aisch"},
+  // url = Adresse im Heimnetz (unterwegs über Tailscale). Admin-Dienste gibt es seit 12.12. bewusst nicht über Cloudflare.
+  dienste: [
+    {name:"Proxmox", icon:"proxmox", url:"https://192.168.178.130:8006", kuma:"Proxmox"},
+    {name:"Home Assistant", icon:"home-assistant", url:"http://192.168.178.131:8123", kuma:"Home Assistant"},
+    {name:"Immich", icon:"immich", url:"http://192.168.178.124:2283", kuma:"Immich"},
+    {name:"Dockge", icon:"dockge", url:"http://192.168.178.154:5001", kuma:"Dockge"},
+    {name:"OpenMediaVault", icon:"openmediavault", url:"http://192.168.178.124", kuma:"OpenMediaVault"},
+    {name:"Uptime Kuma", icon:"uptime-kuma", url:"http://192.168.178.36:3001", kuma:"@kuma"},
+  ],
+  websites: [
+    {name:"Sternenhimmel", icon:"✦", lokal:"http://192.168.178.154:8081", cloud:"https://sterne.fm05.link", check:"sterne"},
+    {name:"Fotos", icon:"◎", lokal:"http://192.168.178.154:8082", cloud:"https://fotos.fm05.link", check:"fotos"},
+  ],
+  lesezeichen: [
+    {name:"FRITZ!Box", url:"http://192.168.178.1"},
+    {name:"Cloudflare", url:"https://dash.cloudflare.com"},
+    {name:"GitHub", url:"https://github.com/fm05"},
+    {name:"Proxmox Helper Scripts", url:"https://community-scripts.org"},
+  ],
+  haAus: [],  // entity_ids, die im Tab Zuhause NICHT gezeigt werden
+};
+// Felder der bearbeitbaren Listen: [Schlüssel, Beschriftung]
+const FELDER = {
+  dienste: [["name","Name"],["url","Adresse"],["icon","Logo"],["kuma","Kuma-Monitor"]],
+  websites: [["name","Name"],["lokal","Lokal"],["cloud","Cloudflare"],["check","Ordner"],["icon","Logo"]],
+  lesezeichen: [["name","Name"],["url","Adresse"]],
+};
 // ===========================================
 
 const $ = id => document.getElementById(id);
-const host = u => u.replace(/^https?:\/\//, "");
+const host = u => String(u || "").replace(/^https?:\/\//, "");
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num = (v, d = 1) => Number(v).toLocaleString("de-DE", {maximumFractionDigits: d});
+const copy = o => JSON.parse(JSON.stringify(o));
+
+// Einstellungen: erst Kopie aus diesem Browser (sofort da), dann die vom Helfer (überall gleich)
+let cfg = {...copy(STANDARD), ...JSON.parse(localStorage.getItem("cfg") || "{}")};
+function useCfg(next){
+  cfg = {...copy(STANDARD), ...next};
+  localStorage.setItem("cfg", JSON.stringify(cfg));
+  applyTheme(); renderAll();
+}
+async function loadCfg(){
+  try {
+    const r = await fetch("/_api/settings", {cache:"no-store"});
+    if (r.ok) useCfg(await r.json());
+  } catch {}
+}
+
+function applyTheme(){
+  document.documentElement.dataset.theme = cfg.theme;
+  if (cfg.akzent) {
+    document.documentElement.style.setProperty("--accent", cfg.akzent);
+    // Schrift auf der Akzentfarbe: hell oder dunkel, je nach Helligkeit
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(cfg.akzent.slice(i, i + 2), 16));
+    document.documentElement.style.setProperty("--on-accent", r * .3 + g * .59 + b * .11 > 150 ? "#0C1222" : "#FFFFFF");
+  } else {
+    document.documentElement.style.removeProperty("--accent");
+    document.documentElement.style.removeProperty("--on-accent");
+  }
+}
 
 // Uhr
 const pad = n => String(n).padStart(2, "0");
 function tick(){
   const d = new Date();
-  $("clock").innerHTML = `${pad(d.getHours())}:${pad(d.getMinutes())}<span class="sec">${pad(d.getSeconds())}</span>`;
+  $("clock").innerHTML = `${pad(d.getHours())}:${pad(d.getMinutes())}` + (cfg.sekunden ? `<span class="sec">${pad(d.getSeconds())}</span>` : "");
   $("today").textContent = d.toLocaleDateString("de-DE", {weekday:"long", day:"numeric", month:"long"});
 }
-tick(); setInterval(tick, 1000);
-
+setInterval(tick, 1000);
 
 // Websites: Klick öffnet über Cloudflare, wenn diese Seite über fm05.link offen ist, sonst lokal
 const viaCloud = location.hostname.endsWith("fm05.link");
 
 let kuma = null;     // {name: {status, uptime}} oder null, wenn Kuma nicht erreichbar
 let webStatus = {};  // {ordner: true/false}
+let haStates = null; // letzte Antwort von Home Assistant
 
 const STATUS_TEXT = {up:"läuft", down:"down", pending:"prüft…", maintenance:"Wartung", unknown:"Status unbekannt"};
 const KUMA_CODE = {0:"down", 1:"up", 2:"pending", 3:"maintenance"};
 
+// Logo: Name aus dashboard-icons (lokale Kopie in icons/, sonst vom CDN) oder einfach ein Zeichen
+function logoHtml(icon = ""){
+  const n = icon.replace(/\.svg$/, "");
+  if (!/^[a-z0-9-]+$/.test(n) || n.length < 2) return esc(icon);
+  const cdn = `https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/${n}.svg`;
+  return `<img src="icons/${n}.svg" alt="" onerror="this.onerror=null;this.src='${cdn}'">`;
+}
+
 function row(name, url, state, uptime, extra = "", icon = ""){
-  const logo = icon.endsWith(".svg") ? `<img src="icons/${icon}" alt="">` : icon;
-  return `<li><a href="${url}"><span class="logo">${logo}<span class="dot ${state}" title="${STATUS_TEXT[state]}" aria-label="${STATUS_TEXT[state]}"></span></span>
-    <span class="name">${name}</span><span class="host">${host(url)}</span>
+  return `<li><a href="${esc(url)}"><span class="logo">${logoHtml(icon)}<span class="dot ${state}" title="${STATUS_TEXT[state]}" aria-label="${STATUS_TEXT[state]}"></span></span>
+    <span class="name">${esc(name)}</span><span class="host">${esc(host(url))}</span>
     <span class="uptime">${uptime ?? ""}</span></a>${extra}</li>`;
 }
 
 function renderDienste(){
   let up = 0, known = 0;
-  $("dienste").innerHTML = DIENSTE.map(s => {
+  $("dienste").innerHTML = cfg.dienste.map(s => {
     let state = "unknown", uptime;
     if (s.kuma === "@kuma") state = kuma ? "up" : "unknown";
     else if (kuma && kuma[s.kuma]) {
@@ -210,14 +350,18 @@ function renderDienste(){
 }
 
 function renderWebsites(){
-  $("websites").innerHTML = WEBSITES.map(w => {
+  $("websites").innerHTML = cfg.websites.map(w => {
     const st = webStatus[w.check];
-    const via = `<span class="via"><a href="${w.lokal}">Lokal</a><a href="${w.cloud}">Cloudflare</a></span>`;
-    return row(w.name, viaCloud ? w.cloud : w.lokal, st === undefined ? "unknown" : st ? "up" : "down", undefined, via, w.icon);
+    const via = w.lokal && w.cloud ? `<span class="via"><a href="${esc(w.lokal)}">Lokal</a><a href="${esc(w.cloud)}">Cloudflare</a></span>` : "";
+    return row(w.name, (viaCloud ? w.cloud : w.lokal) || w.lokal || w.cloud, st === undefined ? "unknown" : st ? "up" : "down", undefined, via, w.icon);
   }).join("");
 }
 
-$("marks").innerHTML = LESEZEICHEN.map(l => `<a href="${l.url}">${l.name}</a>`).join("");
+function renderAll(){
+  tick(); renderDienste(); renderWebsites();
+  $("marks").innerHTML = cfg.lesezeichen.map(l => `<a href="${esc(l.url)}">${esc(l.name)}</a>`).join("");
+  if (!$("p-zuhause").hidden) renderHA();
+}
 
 // Status aus Uptime Kuma, über das eigene nginx (/_status/…), damit Kuma selbst nicht nach außen muss
 async function loadKuma(){
@@ -236,8 +380,8 @@ async function loadKuma(){
 }
 
 async function loadWebsites(){
-  await Promise.all(WEBSITES.map(async w => {
-    try { webStatus[w.check] = (await fetch("/_check/" + w.check, {method:"HEAD", cache:"no-store"})).ok; }
+  await Promise.all(cfg.websites.filter(w => w.check).map(async w => {
+    try { webStatus[w.check] = (await fetch("/_check/" + encodeURIComponent(w.check), {method:"HEAD", cache:"no-store"})).ok; }
     catch { webStatus[w.check] = false; }
   }));
   renderWebsites();
@@ -247,80 +391,314 @@ async function loadWebsites(){
 const WMO = [[0,"klar"],[1,"meist klar"],[2,"teils bewölkt"],[3,"bedeckt"],[48,"Nebel"],[57,"Nieselregen"],[67,"Regen"],[77,"Schnee"],[82,"Regenschauer"],[86,"Schneeschauer"],[99,"Gewitter"]];
 async function loadWeather(){
   try {
-    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${ORT.lat}&longitude=${ORT.lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FBerlin&forecast_days=1`);
-    const w = await r.json();
-    const code = w.current.weather_code;
+    const o = cfg.ort;
+    const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${o.lat}&longitude=${o.lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FBerlin&forecast_days=1`)).json();
     $("w-temp").textContent = Math.round(w.current.temperature_2m) + "°";
-    $("w-what").textContent = `${(WMO.find(([c]) => code <= c) || [, ""])[1]}, ${ORT.name}`;
+    $("w-what").textContent = `${(WMO.find(([c]) => w.current.weather_code <= c) || [, ""])[1]}, ${o.name}`;
     $("w-range").textContent = `${Math.round(w.daily.temperature_2m_min[0])}° bis ${Math.round(w.daily.temperature_2m_max[0])}°`;
     $("weather").hidden = false;
   } catch {}
 }
 
-$("foot").textContent = `Geöffnet über ${location.host}`;
-renderDienste(); renderWebsites();
-loadKuma(); loadWebsites(); loadWeather();
-setInterval(() => { loadKuma(); loadWebsites(); }, 60000);
-
 // ===== Tabs: gemerkt und per #zuhause verlinkbar =====
 function showTab(name){
-  if (!document.getElementById("p-" + name)) name = "homelab";
+  if (!$("p-" + name)) name = "homelab";
   document.querySelectorAll("[role=tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === name));
   document.querySelectorAll("[role=tabpanel]").forEach(p => p.hidden = p.id !== "p-" + name);
-  localStorage.setItem("tab", name);
+  if (name !== "settings") localStorage.setItem("tab", name);
   if (name === "zuhause") loadHA();
+  if (name === "server") loadPVE();
+  if (name === "settings") openSettings();
 }
 document.querySelectorAll("[role=tab]").forEach(b => b.onclick = () => { history.replaceState(null, "", "#" + b.dataset.tab); showTab(b.dataset.tab); });
-showTab(location.hash.slice(1) || localStorage.getItem("tab") || "homelab");
 
 // ===== Zuhause: Home Assistant, nur lesend über das eigene nginx (/_ha/states, Token bleibt dort) =====
-const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const num = (v, d = 1) => Number(v).toLocaleString("de-DE", {maximumFractionDigits: d});
 const nameOf = e => e.attributes.friendly_name || e.entity_id;
 const ok = e => !["unavailable", "unknown"].includes(e.state);
 
-function haList(title, rows){
-  return rows ? `<section><div class="bar"><h2>${title}</h2></div><ul class="list">${rows}</ul></section>` : "";
-}
+// Gruppen im Tab Zuhause: [Titel, Filter]
+const HA_GRUPPEN = [
+  ["Personen", e => e.entity_id.startsWith("person.")],
+  ["Temperaturen", e => e.entity_id.startsWith("sensor.") && e.attributes.device_class === "temperature" && e.attributes.unit_of_measurement === "°C"],
+  ["Lichter", e => e.entity_id.startsWith("light.")],
+  ["Strom", e => e.entity_id.startsWith("sensor.") && e.attributes.device_class === "power" && e.attributes.unit_of_measurement === "W"],
+];
+const haGruppe = (filter, alle = false) => (haStates || []).filter(e => ok(e) && filter(e) && (alle || !cfg.haAus.includes(e.entity_id)))
+  .sort((a, b) => nameOf(a).localeCompare(nameOf(b), "de"));
 
 async function loadHA(){
-  let states;
   try {
     const r = await fetch("/_ha/states", {cache:"no-store"});
     if (r.status === 401 || r.status === 403) throw "token";
     if (!r.ok) throw "net";
-    states = await r.json();
+    haStates = await r.json();
   } catch (e) {
+    haStates = null;
     $("ha").innerHTML = `<p class="hint">${e === "token"
       ? "Home Assistant lässt die Startseite nicht rein: in Dockge beim Stack „websites“ in der .env <code>HA_TOKEN=…</code> eintragen und neu deployen."
       : "Home Assistant ist gerade nicht erreichbar."}</p>`;
     return;
   }
-  const by = d => states.filter(e => e.entity_id.startsWith(d + ".") && ok(e));
-  const sensors = (cls, unit) => by("sensor").filter(e => e.attributes.device_class === cls && (!unit || e.attributes.unit_of_measurement === unit))
-    .sort((a, b) => nameOf(a).localeCompare(nameOf(b), "de"));
+  renderHA();
+}
 
-  const people = by("person").map(e => {
-    const home = e.state === "home";
-    return `<span class="person"><span class="dot ${home ? "up" : "unknown"}"></span>${esc(nameOf(e))} <small>${home ? "zu Hause" : e.state === "not_home" ? "unterwegs" : esc(e.state)}</small></span>`;
-  }).join("");
-
+function renderHA(){
+  if (!haStates) return;
+  const [people, temps, lights, power] = HA_GRUPPEN.map(([, f]) => haGruppe(f));
   const valueRows = list => list.map(e => `<li><div><span class="lamp">${e.attributes.device_class === "temperature" ? "°C" : "⚡"}</span>
     <span class="name">${esc(nameOf(e))}</span><span class="host">${esc(e.entity_id)}</span>
     <span class="val">${num(e.state)} ${esc(e.attributes.unit_of_measurement || "")}</span></div></li>`).join("");
-
-  const lights = by("light").sort((a, b) => (b.state === "on") - (a.state === "on") || nameOf(a).localeCompare(nameOf(b), "de"));
-  const lightRows = lights.map(e => `<li><div><span class="lamp ${e.state === "on" ? "on" : ""}">●</span>
-    <span class="name">${esc(nameOf(e))}</span><span class="host">${e.state === "on" ? "an" : "aus"}</span><span class="val"></span></div></li>`).join("");
+  const list = (title, rows, extra = "") => rows ? `<section><div class="bar"><h2>${title}</h2>${extra}</div><ul class="list">${rows}</ul></section>` : "";
+  lights.sort((a, b) => (b.state === "on") - (a.state === "on"));
   const on = lights.filter(e => e.state === "on").length;
 
   $("ha").innerHTML =
-    (people ? `<section><div class="bar"><h2>Personen</h2></div><div class="people">${people}</div></section>` : "") +
-    haList("Temperaturen", valueRows(sensors("temperature", "°C"))) +
-    (lightRows ? `<section><div class="bar"><h2>Lichter</h2><span class="summary">${on ? `${on} an` : "alle aus"}</span></div><ul class="list">${lightRows}</ul></section>` : "") +
-    haList("Strom", valueRows(sensors("power", "W"))) || `<p class="hint">Keine passenden Werte in Home Assistant gefunden.</p>`;
+    (people.length ? `<section><div class="bar"><h2>Personen</h2></div><div class="people">${people.map(e => {
+      const home = e.state === "home";
+      return `<span class="person"><span class="dot ${home ? "up" : "unknown"}"></span>${esc(nameOf(e))} <small>${home ? "zu Hause" : e.state === "not_home" ? "unterwegs" : esc(e.state)}</small></span>`;
+    }).join("")}</div></section>` : "") +
+    list("Temperaturen", valueRows(temps)) +
+    list("Lichter", lights.map(e => `<li><div><span class="lamp ${e.state === "on" ? "on" : ""}">●</span>
+      <span class="name">${esc(nameOf(e))}</span><span class="host">${e.state === "on" ? "an" : "aus"}</span><span class="val"></span></div></li>`).join(""),
+      `<span class="summary">${on ? `${on} an` : "alle aus"}</span>`) +
+    list("Strom", valueRows(power)) || `<p class="hint">Nichts ausgewählt. Im Tab „Einstellungen“ unter „Zuhause“ Haken setzen.</p>`;
 }
+
+// ===== Server: Proxmox, nur lesend über das eigene nginx (/_pve/…, Token bleibt dort). Neue VMs/CTs tauchen von selbst auf. =====
+const PVE_URL = "https://192.168.178.130:8006";
+let pve = null, pveFilter = localStorage.getItem("pveFilter") || "alle";
+const pveOffen = new Set(JSON.parse(localStorage.getItem("pveOffen") || "[]")), rrd = {}, rrdZeit = {};
+const pct = (a, b) => b ? a / b : 0;
+const pctTxt = v => num((v || 0) * 100, 0) + " %";
+function size(b){
+  b = +b || 0; let i = 0;
+  while (b >= 1024 && i < 4) { b /= 1024; i++; }
+  return num(b, b < 10 && i ? 1 : 0) + " " + ["B", "KB", "MB", "GB", "TB"][i];
+}
+function dauer(s){
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  return d ? `${d} T ${h} Std` : h ? `${h} Std ${m} Min` : `${m} Min`;
+}
+const meter = v => `<span class="meter ${v > .9 ? "bad" : v > .75 ? "mid" : ""}"><i style="width:${Math.min(100, (v || 0) * 100).toFixed(1)}%"></i></span>`;
+const gauge = (title, v, sub) => `<div class="gauge"><span>${title}</span><b>${pctTxt(v)}</b>${meter(v)}<small>${sub}</small></div>`;
+const PVE_FILTER = {alle: ["Alle", () => true], an: ["Laufen", g => g.status === "running"], aus: ["Aus", g => g.status !== "running"], qemu: ["VMs", g => g.type === "qemu"], lxc: ["Container", g => g.type === "lxc"]};
+
+async function pveGet(path){
+  const r = await fetch("/_pve/" + path, {cache:"no-store"});
+  if (r.status === 401 || r.status === 403) throw "token";
+  if (!r.ok) throw "net";
+  return (await r.json()).data;
+}
+async function loadPVE(){
+  try { pve = await pveGet("cluster/resources"); }
+  catch (e) {
+    pve = null;
+    $("pve").innerHTML = `<p class="hint">${e === "token"
+      ? "Proxmox lässt die Startseite nicht rein: in Dockge beim Stack „websites“ in der .env <code>PVE_TOKEN=…</code> eintragen und neu deployen."
+      : "Proxmox ist gerade nicht erreichbar."}</p>`;
+    return;
+  }
+  renderPVE();
+  // Verlauf (1 Punkt pro Minute) nur einmal pro Minute holen
+  const bases = pve.filter(x => x.type === "node").map(n => "nodes/" + n.node)
+    .concat(pve.filter(g => pveOffen.has(g.id) && g.status === "running").map(g => `nodes/${g.node}/${g.id}`));
+  bases.filter(b => !(Date.now() - rrdZeit[b] < 55000)).forEach(loadRRD);
+}
+async function loadRRD(base){
+  rrdZeit[base] = Date.now();
+  try { rrd[base] = await pveGet(base + "/rrddata?timeframe=hour&cf=AVERAGE"); } catch { rrd[base] = null; }
+  document.querySelectorAll(`[data-rrd="${base}"]`).forEach(el => el.innerHTML = charts(base));
+}
+function charts(base){
+  const d = rrd[base];
+  if (d === undefined) return `<p class="note">Lade Verlauf…</p>`;
+  if (!d || !d.length) return `<p class="note">Kein Verlauf da.</p>`;
+  return chart("CPU", d, p => p.cpu) + chart("RAM", d, p => pct(p.mem ?? p.memused, p.maxmem ?? p.memtotal));
+}
+// Linie der letzten Stunde, Skala fest 0–100 %
+function chart(title, d, f){
+  const v = d.map(p => { const x = f(p); return x == null || isNaN(x) ? null : Math.max(0, Math.min(1, x)); });
+  const da = v.filter(x => x != null);
+  if (!da.length) return "";
+  let path = "", on = false;
+  v.forEach((x, i) => { if (x == null) { on = false; return; } path += `${on ? "L" : "M"}${(i / Math.max(1, v.length - 1) * 100).toFixed(2)} ${(40 - x * 40).toFixed(2)}`; on = true; });
+  const last = da[da.length - 1], max = Math.max(...da);
+  return `<figure class="chart"><figcaption><span>${title}</span><b>${pctTxt(last)}</b><small>Spitze ${pctTxt(max)} · 1 Std</small></figcaption>
+    <svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="${title} in der letzten Stunde, jetzt ${pctTxt(last)}, Spitze ${pctTxt(max)}"><line x1="0" y1="20" x2="100" y2="20"/><path d="${path}"/></svg></figure>`;
+}
+function guestRow(g){
+  const an = g.status === "running", offen = pveOffen.has(g.id), base = `nodes/${g.node}/${g.id}`;
+  const konsole = `${PVE_URL}/?console=${g.type === "lxc" ? "lxc&xtermjs=1" : "kvm&novnc=1"}&vmid=${g.vmid}&node=${encodeURIComponent(g.node)}`;
+  const tags = g.tags ? " · " + esc(g.tags.split(";").join(", ")) : "";
+  return `<li class="${an ? "" : "aus"}"><button type="button" class="g" data-id="${esc(g.id)}" aria-expanded="${offen}">
+    <span class="logo">${g.type === "lxc" ? "CT" : "VM"}<span class="dot ${an ? "up" : "unknown"}" aria-label="${an ? "läuft" : "aus"}"></span></span>
+    <span class="gname"><span class="name">${esc(g.name || g.id)}</span><span class="host">#${g.vmid}${tags} · ${an ? "seit " + dauer(g.uptime) : "aus"}</span></span>
+    <span class="gm"><small>CPU ${an ? pctTxt(g.cpu) : "–"}</small>${meter(an ? g.cpu : 0)}</span>
+    <span class="gm"><small>RAM ${an ? size(g.mem) : "–"} / ${size(g.maxmem)}</small>${meter(an ? pct(g.mem, g.maxmem) : 0)}</span></button>
+    ${offen ? `<div class="detail"><dl>
+      <div><dt>Kerne</dt><dd>${g.maxcpu}</dd></div>
+      <div><dt>RAM</dt><dd>${size(g.mem)} von ${size(g.maxmem)}</dd></div>
+      <div><dt>Platte</dt><dd>${g.disk ? `${size(g.disk)} von ` : ""}${size(g.maxdisk)}</dd></div>
+      <div><dt>Netz seit Start</dt><dd>↓ ${size(g.netin)} · ↑ ${size(g.netout)}</dd></div></dl>
+      ${an ? `<div class="charts" data-rrd="${esc(base)}">${charts(base)}</div>` : ""}
+      <p><a class="btn" href="${PVE_URL}/#v1:0:=${encodeURIComponent(g.id)}" target="_blank" rel="noopener">In Proxmox öffnen</a><a class="btn" href="${konsole}" target="_blank" rel="noopener">Konsole</a></p></div>` : ""}</li>`;
+}
+function renderPVE(){
+  if (!pve) return;
+  const nodes = pve.filter(x => x.type === "node");
+  const gaeste = pve.filter(x => (x.type === "qemu" || x.type === "lxc") && !x.template).sort((a, b) => a.vmid - b.vmid);
+  const speicher = pve.filter(x => x.type === "storage" && x.status === "available" && x.maxdisk).sort((a, b) => a.storage.localeCompare(b.storage));
+  const laufen = gaeste.filter(g => g.status === "running").length;
+  $("pve").innerHTML =
+    nodes.map(n => `<section><div class="bar"><h2>${esc(n.node)}</h2><span class="summary">${n.status === "online" ? `läuft seit ${dauer(n.uptime)}` : "offline"}</span></div>
+      <div class="set">
+        <div class="gauges">${gauge("CPU", n.cpu, `${n.maxcpu} Kerne`)}${gauge("RAM", pct(n.mem, n.maxmem), `${size(n.mem)} von ${size(n.maxmem)}`)}${gauge("System-Platte", pct(n.disk, n.maxdisk), `${size(n.disk)} von ${size(n.maxdisk)}`)}</div>
+        <div class="charts" data-rrd="nodes/${esc(n.node)}">${charts("nodes/" + n.node)}</div></div></section>`).join("") +
+    `<section><div class="bar"><h2>VMs und Container</h2><span class="summary">${laufen} von ${gaeste.length} laufen</span>
+      <span class="chips" role="group" aria-label="Filter">${Object.entries(PVE_FILTER).map(([k, [t]]) => `<button type="button" data-f="${k}" aria-pressed="${k === pveFilter}">${t}</button>`).join("")}</span></div>
+      <ul class="guests">${gaeste.filter(PVE_FILTER[pveFilter][1]).map(guestRow).join("") || `<li class="hint">Keine.</li>`}</ul></section>` +
+    (speicher.length ? `<section><div class="bar"><h2>Speicher</h2></div><ul class="list">${speicher.map(s => `<li><div><span class="lamp">▤</span>
+      <span class="name">${esc(s.storage)}</span><span class="host">${esc(s.plugintype || "")} · ${size(s.disk)} von ${size(s.maxdisk)}</span>
+      <span class="val">${pctTxt(pct(s.disk, s.maxdisk))}</span>${meter(pct(s.disk, s.maxdisk))}</div></li>`).join("")}</ul></section>` : "");
+}
+$("pve").onclick = e => {
+  const f = e.target.closest("[data-f]"), g = e.target.closest(".g");
+  if (f) { pveFilter = f.dataset.f; localStorage.setItem("pveFilter", pveFilter); renderPVE(); }
+  if (g) {
+    const id = g.dataset.id;
+    pveOffen.has(id) ? pveOffen.delete(id) : pveOffen.add(id);
+    localStorage.setItem("pveOffen", JSON.stringify([...pveOffen]));
+    renderPVE();
+    document.querySelector(`.g[data-id="${id}"]`)?.focus();
+    const x = pve.find(x => x.id === id);
+    if (pveOffen.has(id) && x?.status === "running" && !(Date.now() - rrdZeit[`nodes/${x.node}/${id}`] < 55000)) loadRRD(`nodes/${x.node}/${id}`);
+  }
+};
+
+// ===== Einstellungen =====
+let draft = null; // Arbeitskopie, wird erst mit „Speichern“ übernommen
+
+function openSettings(){
+  draft = copy(cfg);
+  $("s-start").value = draft.start;
+  $("s-sek").checked = draft.sekunden;
+  $("s-theme").value = draft.theme;
+  $("s-akzent").value = draft.akzent || (draft.theme === "hell" ? "#1b2236" : "#ece6d6");
+  $("s-ort").value = draft.ort.name;
+  $("s-orte").innerHTML = "";
+  $("s-msg").textContent = "";
+  Object.keys(FELDER).forEach(renderEdit);
+  renderHAChecks();
+}
+
+// Bearbeitbare Liste mit Ziehen, Pfeilen und Löschen
+function renderEdit(key){
+  const ul = $("e-" + key);
+  ul.innerHTML = draft[key].map((item, i) => `<li draggable="true" data-i="${i}">
+    <span class="grip" aria-hidden="true">⋮⋮</span>
+    <span class="logo">${key === "lesezeichen" ? "↗" : logoHtml(item.icon)}</span>
+    <span class="inputs">${FELDER[key].map(([f, label]) => `<input data-f="${f}" value="${esc(item[f])}" placeholder="${label}" aria-label="${label}">`).join("")}</span>
+    <span class="ops"><button type="button" data-op="up" aria-label="nach oben">↑</button><button type="button" data-op="down" aria-label="nach unten">↓</button><button type="button" data-op="del" aria-label="löschen">✕</button></span>
+  </li>`).join("");
+}
+document.querySelectorAll(".edit").forEach(ul => {
+  const key = ul.id.slice(2);
+  ul.addEventListener("input", e => {
+    const li = e.target.closest("li");
+    draft[key][li.dataset.i][e.target.dataset.f] = e.target.value;
+    if (e.target.dataset.f === "icon") li.querySelector(".logo").innerHTML = logoHtml(e.target.value);
+  });
+  ul.addEventListener("click", e => {
+    const op = e.target.dataset.op; if (!op) return;
+    const i = +e.target.closest("li").dataset.i, list = draft[key];
+    if (op === "del") list.splice(i, 1);
+    if (op === "up" && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
+    if (op === "down" && i < list.length - 1) [list[i + 1], list[i]] = [list[i], list[i + 1]];
+    renderEdit(key);
+  });
+  let from = null;
+  ul.addEventListener("dragstart", e => { from = +e.target.closest("li").dataset.i; e.target.classList.add("drag"); });
+  ul.addEventListener("dragend", e => e.target.classList.remove("drag"));
+  ul.addEventListener("dragover", e => e.preventDefault());
+  ul.addEventListener("drop", e => {
+    e.preventDefault();
+    const li = e.target.closest("li"); if (!li || from === null) return;
+    const [m] = draft[key].splice(from, 1);
+    draft[key].splice(+li.dataset.i, 0, m);
+    from = null; renderEdit(key);
+  });
+});
+document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
+  const key = b.dataset.add;
+  draft[key].push(Object.fromEntries(FELDER[key].map(([f]) => [f, ""])));
+  renderEdit(key);
+  $("e-" + key).lastElementChild.querySelector("input").focus();
+});
+
+async function renderHAChecks(){
+  if (!haStates) await loadHA();
+  if (!haStates) { $("e-ha").innerHTML = `<p class="note">Home Assistant ist nicht erreichbar.</p>`; return; }
+  $("e-ha").innerHTML = HA_GRUPPEN.map(([titel, f]) => {
+    const list = haGruppe(f, true);
+    return list.length ? `<p class="note" style="margin:.8rem 0 .4rem">${titel}</p><div class="checks">${list.map(e =>
+      `<label><input type="checkbox" data-ha="${esc(e.entity_id)}" ${draft.haAus.includes(e.entity_id) ? "" : "checked"}> ${esc(nameOf(e))}</label>`).join("")}</div>` : "";
+  }).join("");
+}
+$("e-ha").addEventListener("change", e => {
+  const id = e.target.dataset.ha; if (!id) return;
+  draft.haAus = e.target.checked ? draft.haAus.filter(x => x !== id) : [...draft.haAus, id];
+});
+
+$("s-start").onchange = e => draft.start = e.target.value;
+$("s-sek").onchange = e => draft.sekunden = e.target.checked;
+$("s-theme").onchange = e => { draft.theme = e.target.value; document.documentElement.dataset.theme = draft.theme; };
+$("s-akzent").oninput = e => { draft.akzent = e.target.value; document.documentElement.style.setProperty("--accent", draft.akzent); };
+$("s-akzent-reset").onclick = () => { draft.akzent = ""; document.documentElement.style.removeProperty("--accent"); };
+
+// Ort suchen über die Geocoding-API von Open-Meteo
+$("s-ort-suche").onclick = async () => {
+  const q = $("s-ort").value.trim(); if (!q) return;
+  $("s-orte").innerHTML = `<span class="note">Suche…</span>`;
+  try {
+    const r = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=de`)).json();
+    const res = r.results || [];
+    $("s-orte").innerHTML = res.length ? res.map((p, i) => `<button class="btn" type="button" data-p="${i}">${esc(p.name)}${p.admin1 ? ", " + esc(p.admin1) : ""}</button>`).join("") : `<span class="note">Nichts gefunden.</span>`;
+    $("s-orte").onclick = e => {
+      const p = res[e.target.dataset.p]; if (!p) return;
+      draft.ort = {lat: +p.latitude.toFixed(2), lon: +p.longitude.toFixed(2), name: p.name};
+      $("s-ort").value = p.name; $("s-orte").innerHTML = `<span class="note">Gewählt: ${esc(p.name)}</span>`;
+    };
+  } catch { $("s-orte").innerHTML = `<span class="note">Suche gerade nicht möglich.</span>`; }
+};
+
+$("s-save").onclick = async () => {
+  // leere Zeilen weglassen
+  for (const key of Object.keys(FELDER)) draft[key] = draft[key].filter(x => x.name?.trim());
+  const ortNeu = JSON.stringify(draft.ort) !== JSON.stringify(cfg.ort);
+  $("s-msg").textContent = "Speichere…";
+  try {
+    const r = await fetch("/_api/settings", {method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(draft)});
+    if (!r.ok) throw r.status;
+    useCfg(draft); openSettings();
+    $("s-msg").textContent = "Gespeichert, gilt jetzt auf allen Geräten.";
+    if (ortNeu) loadWeather();
+    loadWebsites();
+  } catch {
+    useCfg(draft); openSettings();
+    $("s-msg").textContent = "Nur in diesem Browser gespeichert: der Helfer ist gerade nicht erreichbar.";
+  }
+};
+$("s-undo").onclick = () => { applyTheme(); openSettings(); $("s-msg").textContent = "Änderungen verworfen."; };
+
+// ===== Start =====
+$("foot").textContent = `Geöffnet über ${location.host}`;
+applyTheme(); renderAll();
+showTab(location.hash.slice(1) || (cfg.start === "zuletzt" ? localStorage.getItem("tab") : cfg.start) || "homelab");
+loadCfg().then(() => { loadWeather(); loadWebsites(); });
+loadKuma();
+setInterval(() => { loadKuma(); loadWebsites(); }, 60000);
 setInterval(() => { if (!$("p-zuhause").hidden) loadHA(); }, 30000);
+setInterval(() => { if (!$("p-server").hidden) loadPVE(); }, 10000);
 setInterval(loadWeather, 30 * 60000);
 </script>
 </body>

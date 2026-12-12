@@ -3,11 +3,13 @@
 Homelab-Dashboard (ersetzt Glance). Wird vom Dockge-Stack `websites` (CT 101) jede Minute geholt und als fm05.link ausgeliefert.
 Ändern: `index.html` bearbeiten und pushen.
 
-- Dienste, Websites, Lesezeichen: Listen ganz oben im `<script>` in `index.html`
+- Dienste, Websites, Lesezeichen, Design, Wetter-Ort usw.: im Tab **Einstellungen**. Gespeichert über `/_api/settings` beim Helfer (`.helfer/helfer.py`, Datei `/data/settings.json`), dadurch auf allen Geräten gleich. Standardwerte: `STANDARD` oben im `<script>`.
+- Helfer: kleiner Python-Server (nur Standardbibliothek) im Stack `websites`, nginx leitet `/_api/` dorthin. Startet nach einem Update von `helfer.py` von selbst neu. Test: `python3 .helfer/test_helfer.py`
 - Dienste: immer lokale Adresse (unterwegs Tailscale). Websites: Klick passend zur Adresse dieser Seite, beim Drüberfahren „Lokal“/„Cloudflare“ wählbar.
 - Status: Uptime Kuma, Status-Seite `homelab`. Das nginx reicht sie unter `/_status/homelab` und `/_status/heartbeat/homelab` durch (nur lesen). Neuer Monitor in Kuma → auf der Status-Seite hinzufügen und hier bei `kuma:` den Namen eintragen.
 - Websites-Status: `/_check/<ordner>` vom selben nginx
 - Wetter: Open-Meteo (ohne Schlüssel)
 - Tabs: Homelab und Zuhause (gemerkt, verlinkbar mit `#zuhause`)
 - Zuhause: Home Assistant über nginx `/_ha/states` (nur GET). Token `HA_TOKEN` in der Dockge-.env des Stacks `websites`, er bleibt auf dem Server.
+- Server: Proxmox über nginx `/_pve/…` (nur GET, nur `cluster/resources` und `rrddata`). Token `PVE_TOKEN=root@pam!dashboard=…` (Rolle PVEAuditor, nur lesen) in derselben .env. Neue VMs/CTs erscheinen von selbst.
 - Desktop-Hintergrund: `desktop/index.html`, für Wallpaper Engine per „Von URL öffnen“ `http://192.168.178.154:8080/desktop/` (lokal, ohne Login). Werte oben im Script (`HA = {…}`) anpassen.
