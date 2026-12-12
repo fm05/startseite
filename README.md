@@ -10,3 +10,4 @@ Homelab-Dashboard (ersetzt Glance). Wird vom Dockge-Stack `websites` (CT 101) je
 - Wetter: Open-Meteo (ohne Schlüssel)
 - Tabs: Homelab und Zuhause (gemerkt, verlinkbar mit `#zuhause`)
 - Zuhause: Home Assistant über nginx `/_ha/states` (nur GET). Token `HA_TOKEN` in der Dockge-.env des Stacks `websites`, er bleibt auf dem Server.
+- Desktop-Hintergrund: `desktop/index.html`, für Wallpaper Engine per „Von URL öffnen“ `http://192.168.178.154:8080/desktop/` (lokal, ohne Login). Werte oben im Script (`HA = {…}`) anpassen.
