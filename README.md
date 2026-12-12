@@ -12,4 +12,5 @@ Homelab-Dashboard (ersetzt Glance). Wird vom Dockge-Stack `websites` (CT 101) je
 - Tabs: Homelab und Zuhause (gemerkt, verlinkbar mit `#zuhause`)
 - Zuhause: Home Assistant über nginx `/_ha/states` (nur GET). Token `HA_TOKEN` in der Dockge-.env des Stacks `websites`, er bleibt auf dem Server.
 - Server: Proxmox über nginx `/_pve/…` (nur GET, nur `cluster/resources` und `rrddata`). Token `PVE_TOKEN=root@pam!dashboard=…` (Rolle PVEAuditor, nur lesen) in derselben .env. Neue VMs/CTs erscheinen von selbst.
+- Gesundheit: Garmin Connect über Home Assistant (`sensor.garmin_connect_*`). Heute-Werte aus `/_ha/states`, Verlauf aus der HA-Langzeit-Statistik über den Helfer (`/_api/ha/stats`, braucht `HA_TOKEN` im Service `helfer`). Hinweise sind einfache Faustregeln im Script (`hinweise()`).
 - Desktop-Hintergrund: `desktop/index.html`, für Wallpaper Engine per „Von URL öffnen“ `http://192.168.178.154:8080/desktop/` (lokal, ohne Login). Werte oben im Script (`HA = {…}`) anpassen.

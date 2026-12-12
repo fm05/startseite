@@ -60,10 +60,12 @@ const HA = {
   co2: "sensor.luftsensor_kohlendioxid",
   temp: "sensor.luftsensor_temperatur",
   feuchte: "sensor.luftsensor_luftfeuchtigkeit",
-  sys: "input_number.blutdruck_eingabe_systolisch",
-  dia: "input_number.blutdruck_eingabe_diastolisch",
-  puls: "input_number.blutdruck_eingabe_puls",
-  schritte: "sensor.iphone_f_steps",
+  // Gesundheit: Garmin Connect
+  battery: "sensor.garmin_connect_body_battery",
+  schlaf: "sensor.garmin_connect_sleep_score",
+  schlafdauer: "sensor.garmin_connect_sleep_duration",
+  schritte: "sensor.garmin_connect_steps",
+  ruhepuls: "sensor.garmin_connect_resting_heart_rate",
 };
 const ORT = {lat:49.58, lon:10.61, name:"Neustadt a. d. Aisch"};
 // ===================================================
@@ -115,10 +117,14 @@ async function zuhause(){
   $("licht-text").textContent = an.slice(0, 4).join(", ") + (an.length > 4 ? ` und ${an.length - 4} weitere` : "");
   show("b-licht", lights.length > 0);
 
-  const sys = val("sys"), dia = val("dia"), puls = val("puls"), steps = val("schritte");
-  if (sys != null || steps != null) {
-    $("health").innerHTML = sys != null ? `${num(sys)}/${num(dia)}<small>mmHg</small>` : `${num(steps)}<small>Schritte</small>`;
-    $("health-text").textContent = [puls != null ? `Puls ${num(puls)}` : "", sys != null && steps != null ? `${num(steps)} Schritte` : ""].filter(Boolean).join(", ");
+  const bb = val("battery"), schlaf = val("schlaf"), dauer = val("schlafdauer"), steps = val("schritte"), rhr = val("ruhepuls");
+  if (bb != null || steps != null) {
+    $("health").innerHTML = bb != null ? `${num(bb)}<small>% Body Battery</small>` : `${num(steps)}<small>Schritte</small>`;
+    $("health-text").textContent = [
+      schlaf != null ? `Schlaf ${num(schlaf)}${dauer != null ? ` (${Math.floor(dauer / 60)}:${String(Math.round(dauer % 60)).padStart(2, "0")} Std)` : ""}` : "",
+      bb != null && steps != null ? `${num(steps)} Schritte` : "",
+      rhr != null ? `Ruhepuls ${num(rhr)}` : "",
+    ].filter(Boolean).join(" · ");
     show("b-health");
   }
 }
