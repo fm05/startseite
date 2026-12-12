@@ -5,135 +5,68 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Desktop</title>
-<!-- Hintergrund für Wallpaper Engine (Web-Wallpaper): http://192.168.178.154:8080/desktop/ . Nichts klickbar. -->
+<!-- Hintergrund für Wallpaper Engine (Web-Wallpaper): http://192.168.178.154:8080/desktop/ . Nichts klickbar.
+     Bewusst statisch: Wallpaper Engine lädt keine Daten nach. Nur die Uhr läuft (rechnet im Browser).
+     Die Karte unten von Hand pflegen, wenn sich im Homelab etwas ändert. -->
 <style>
-@font-face{font-family:"Bricolage";src:url(../fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%}
-:root{--night:#0C1222;--line:#222D48;--star:#ECE6D6;--dim:#8E98AE;--up:#7BD88F;--warn:#F2B950;--down:#FF6B5E;--lamp:#FFD27A}
+:root{--bg:#0A0A0A;--line:#2E2E2E;--fg:#E8E6E1;--dim:#8A8883;--acc:#FFB347}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;cursor:default;user-select:none;pointer-events:none}
-body{color:var(--star);font:400 1vw/1.4 "Bricolage",system-ui,sans-serif;
-  background:radial-gradient(ellipse 70% 55% at 85% 0%,#1B2750 0%,transparent 70%),radial-gradient(ellipse 60% 50% at 0% 100%,#141C38 0%,transparent 70%),var(--night)}
-.sky{position:fixed;inset:0;background-image:
-  radial-gradient(1px 1px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 78% 12%,#fffa,transparent),radial-gradient(1.5px 1.5px at 33% 70%,#fff6,transparent),
-  radial-gradient(1px 1px at 88% 64%,#fff7,transparent),radial-gradient(1px 1px at 55% 35%,#fff5,transparent),radial-gradient(1.5px 1.5px at 22% 88%,#fff6,transparent),
-  radial-gradient(1px 1px at 67% 85%,#fff8,transparent),radial-gradient(1px 1px at 5% 50%,#fff5,transparent),radial-gradient(1px 1px at 95% 30%,#fff6,transparent),
-  radial-gradient(1px 1px at 44% 8%,#fff7,transparent),radial-gradient(1px 1px at 61% 52%,#fff4,transparent),radial-gradient(1.5px 1.5px at 72% 27%,#fff7,transparent),
-  radial-gradient(1px 1px at 18% 40%,#fff5,transparent),radial-gradient(1px 1px at 38% 22%,#fff6,transparent),radial-gradient(1px 1px at 83% 80%,#fff5,transparent)}
+body{background:var(--bg);color:var(--fg);font:400 .9vw/1.5 ui-monospace,"Cascadia Mono","JetBrains Mono",Consolas,Menlo,monospace}
+/* feines Raster wie Millimeterpapier */
+body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:4vw 4vw;opacity:.25}
 
-/* Uhr unten links: das eine große Element */
-.time{position:fixed;left:6vw;bottom:7vh}
-.clock{font-size:11vw;font-weight:220;font-stretch:75%;line-height:.8;font-variant-numeric:tabular-nums}
-.date{margin-top:1.2vw;font-size:1.5vw;color:var(--dim)}
+.time{position:fixed;left:6vw;bottom:8vh}
+.clock{font-size:10vw;font-weight:300;line-height:.85;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.date{margin-top:1.4vw;font-size:1.3vw;color:var(--dim);letter-spacing:.04em}
+.date b{color:var(--acc);font-weight:400}
 
-/* Infos rechts, untereinander */
-.side{position:fixed;right:5vw;bottom:7vh;width:21vw;display:grid;gap:1.6vw}
-.block{border-top:1px solid var(--line);padding-top:.9vw}
-.label{font-size:.85vw;color:var(--dim);margin-bottom:.3vw}
-.big{font-size:2.6vw;font-weight:300;font-stretch:85%;line-height:1.05;font-variant-numeric:tabular-nums}
-.big small{font-size:.45em;color:var(--dim);margin-left:.25em}
-.sub{font-size:.95vw;color:var(--dim);margin-top:.25vw}
-.row{display:flex;gap:2vw;align-items:baseline}
-.ok{color:var(--up)} .mid{color:var(--warn)} .bad{color:var(--down)}
-.lamp{color:var(--lamp)}
+.map{position:fixed;right:5vw;top:9vh;white-space:pre;font-size:.82vw;line-height:1.55;color:var(--dim)}
+.map b{color:var(--fg);font-weight:500}
+.map i{color:var(--acc);font-style:normal}
+.map u{text-decoration:none;color:#5E5C58}
 </style>
 </head>
 <body>
-<div class="sky"></div>
+
+<pre class="map" aria-hidden="true"><i>// homelab</i>
+
+<b>internet</b>
+   │
+   ├─ cloudflare ── fm05.link · sterne · fotos   <u>(nur mit Login)</u>
+   │
+<b>fritz!box</b> ─────────────────────────── .1
+   │
+   └─ <b>pve</b>  proxmox ve ─────────────────── .130
+        │
+        ├─ vm 100  haos ............ .131   home assistant
+        ├─ vm 107  omv ............. .124   nas · immich
+        ├─ ct 101  docker .......... .154   dockge · websites
+        ├─ ct 102  immich-ml ....... .100   ki-erkennung (gpu)
+        ├─ ct 104  uptimekuma ...... .36    überwachung
+        ├─ ct 105  cloudflared ..... .161   tunnel
+        └─ ct 120  tailscale ....... .120   von unterwegs
+
+<u>192.168.178.0/24</u></pre>
 
 <div class="time">
   <div class="clock" id="clock">--:--</div>
   <div class="date" id="date"></div>
 </div>
 
-<div class="side">
-  <div class="block" id="b-wetter" hidden><div class="label">Draußen</div><div class="big" id="w-temp"></div><div class="sub" id="w-text"></div></div>
-  <div class="block" id="b-raum" hidden><div class="label">Raumluft</div>
-    <div class="row"><div class="big" id="co2"></div><div class="big" id="t-in"></div></div>
-    <div class="sub" id="raum-text"></div></div>
-  <div class="block" id="b-licht" hidden><div class="label">Lichter</div><div class="big" id="licht"></div><div class="sub" id="licht-text"></div></div>
-  <div class="block" id="b-health" hidden><div class="label">Gesundheit</div><div class="big" id="health"></div><div class="sub" id="health-text"></div></div>
-</div>
-
 <script>
-// ===== Welche Home-Assistant-Werte hier stehen =====
-const HA = {
-  co2: "sensor.luftsensor_kohlendioxid",
-  temp: "sensor.luftsensor_temperatur",
-  feuchte: "sensor.luftsensor_luftfeuchtigkeit",
-  // Gesundheit: Garmin Connect
-  battery: "sensor.garmin_connect_body_battery",
-  schlaf: "sensor.garmin_connect_sleep_score",
-  schlafdauer: "sensor.garmin_connect_sleep_duration",
-  schritte: "sensor.garmin_connect_steps",
-  ruhepuls: "sensor.garmin_connect_resting_heart_rate",
-};
-const ORT = {lat:49.58, lon:10.61, name:"Neustadt a. d. Aisch"};
-// ===================================================
-
-const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");
-const num = (v, d = 0) => Number(v).toLocaleString("de-DE", {maximumFractionDigits: d});
-const show = (id, on = true) => $(id).hidden = !on;
-
 function tick(){
   const d = new Date();
-  $("clock").textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  $("date").textContent = d.toLocaleDateString("de-DE", {weekday:"long", day:"numeric", month:"long"});
+  document.getElementById("clock").textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  // Kalenderwoche nach ISO 8601
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+  const kw = Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7);
+  document.getElementById("date").innerHTML = `${d.toLocaleDateString("de-DE", {weekday:"long", day:"numeric", month:"long"}).toLowerCase()} <b>·</b> kw ${kw}`;
 }
-tick(); setInterval(tick, 1000);
-
-const WMO = [[0,"klar"],[1,"meist klar"],[2,"teils bewölkt"],[3,"bedeckt"],[48,"Nebel"],[57,"Nieselregen"],[67,"Regen"],[77,"Schnee"],[82,"Regenschauer"],[86,"Schneeschauer"],[99,"Gewitter"]];
-async function wetter(){
-  try {
-    const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${ORT.lat}&longitude=${ORT.lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FBerlin&forecast_days=1`)).json();
-    $("w-temp").textContent = Math.round(w.current.temperature_2m) + "°";
-    $("w-text").textContent = `${(WMO.find(([c]) => w.current.weather_code <= c) || [, ""])[1]}, ${Math.round(w.daily.temperature_2m_min[0])}° bis ${Math.round(w.daily.temperature_2m_max[0])}°`;
-    show("b-wetter");
-  } catch {}
-}
-
-// CO2-Stufen: unter 1000 ppm gut, bis 1400 mäßig, darüber lüften
-const co2Stufe = v => v < 1000 ? ["ok", "Luft gut"] : v < 1400 ? ["mid", "bald lüften"] : ["bad", "lüften"];
-
-async function zuhause(){
-  let s;
-  try { const r = await fetch("/_ha/states", {cache:"no-store"}); if (!r.ok) throw 0; s = await r.json(); }
-  catch { return; }
-  const by = {}; s.forEach(e => by[e.entity_id] = e);
-  const val = k => { const e = by[HA[k]]; return e && !["unavailable", "unknown"].includes(e.state) ? Number(e.state) : null; };
-
-  const co2 = val("co2"), t = val("temp"), f = val("feuchte");
-  if (co2 != null || t != null) {
-    const [cls, txt] = co2 != null ? co2Stufe(co2) : ["", ""];
-    $("co2").innerHTML = co2 != null ? `<span class="${cls}">${num(co2)}</span><small>ppm CO₂</small>` : "";
-    $("t-in").innerHTML = t != null ? `${num(t, 1)}°<small>innen</small>` : "";
-    $("raum-text").textContent = [txt, f != null ? `${num(f)} % Feuchte` : ""].filter(Boolean).join(", ");
-    show("b-raum");
-  }
-
-  const lights = s.filter(e => e.entity_id.startsWith("light.") && e.state !== "unavailable");
-  const an = lights.filter(e => e.state === "on").map(e => e.attributes.friendly_name || e.entity_id);
-  $("licht").innerHTML = an.length ? `<span class="lamp">${an.length}</span><small>von ${lights.length} an</small>` : `aus<small>alle ${lights.length}</small>`;
-  $("licht-text").textContent = an.slice(0, 4).join(", ") + (an.length > 4 ? ` und ${an.length - 4} weitere` : "");
-  show("b-licht", lights.length > 0);
-
-  const bb = val("battery"), schlaf = val("schlaf"), dauer = val("schlafdauer"), steps = val("schritte"), rhr = val("ruhepuls");
-  if (bb != null || steps != null) {
-    $("health").innerHTML = bb != null ? `${num(bb)}<small>% Body Battery</small>` : `${num(steps)}<small>Schritte</small>`;
-    $("health-text").textContent = [
-      schlaf != null ? `Schlaf ${num(schlaf)}${dauer != null ? ` (${Math.floor(dauer / 60)}:${String(Math.round(dauer % 60)).padStart(2, "0")} Std)` : ""}` : "",
-      bb != null && steps != null ? `${num(steps)} Schritte` : "",
-      rhr != null ? `Ruhepuls ${num(rhr)}` : "",
-    ].filter(Boolean).join(" · ");
-    show("b-health");
-  }
-}
-
-wetter(); zuhause();
-setInterval(zuhause, 60000);
-setInterval(wetter, 30 * 60000);
-// Wallpaper Engine lässt die Seite tagelang offen: einmal pro Nacht neu laden, damit Änderungen ankommen
-setInterval(() => { if (new Date().getHours() === 4) location.reload(); }, 60 * 60000);
+tick();
+setInterval(tick, 1000);
 </script>
 </body>
 </html>

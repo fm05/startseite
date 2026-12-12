@@ -10,6 +10,7 @@
 <style>
 @font-face{font-family:"Bricolage";src:url(fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%;font-display:swap}
 :root{
+  --font:"Bricolage",system-ui,sans-serif;--font-num:var(--font);--r:14px;--clock-w:250;
   --night:#0C1222;--panel:#121A2E;--tile:#0E1528;--hover:#18223B;--line:#222D48;--star:#ECE6D6;--dim:#8E98AE;
   --up:#7BD88F;--warn:#F2B950;--down:#FF6B5E;--off:#4A5570;--glow:#1B2750;--accent:var(--star);--on-accent:var(--night);
 }
@@ -18,18 +19,45 @@
   --up:#2E9E4F;--warn:#B7791F;--down:#D64535;
 }
 :root[data-theme=hell] .sky{display:none}
+/* Apple: Systemschrift, gruppierte Flächen, folgt hell/dunkel des Systems */
+:root[data-theme=apple]{
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--font-num:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --r:12px;--clock-w:600;
+  --night:#F2F2F7;--panel:#FFFFFF;--tile:#F2F2F7;--hover:#F7F7FA;--line:#E5E5EA;--star:#000000;--dim:#6C6C70;--off:#AEAEB2;--glow:transparent;
+  --up:#248A3D;--warn:#B25000;--down:#D70015;--accent:#0071EC;--on-accent:#FFFFFF;
+}
+@media(prefers-color-scheme:dark){:root[data-theme=apple]{
+  --night:#000000;--panel:#1C1C1E;--tile:#2C2C2E;--hover:#242426;--line:#38383A;--star:#FFFFFF;--dim:#98989F;--off:#636366;
+  --up:#30D158;--warn:#FF9F0A;--down:#FF453A;--accent:#0A84FF;--on-accent:#FFFFFF;
+}}
+/* Terminal: Monospace, Raster, ASCII-Akzente */
+:root[data-theme=terminal]{
+  --font:ui-monospace,"Cascadia Mono","JetBrains Mono",Menlo,Consolas,monospace;--font-num:var(--font);
+  --r:0px;--clock-w:400;
+  --night:#0A0A0A;--panel:#0A0A0A;--tile:#111111;--hover:#161616;--line:#2E2E2E;--star:#E8E6E1;--dim:#9A9893;--off:#4D4C49;--glow:transparent;
+  --up:#8FE388;--warn:#FFB347;--down:#FF6B5E;--accent:#FFB347;--on-accent:#0A0A0A;
+}
+:root:is([data-theme=apple],[data-theme=terminal]) .sky{display:none}
+:root[data-theme=terminal] h2{font-size:.95rem;text-transform:uppercase;letter-spacing:.12em;font-weight:500}
+:root[data-theme=terminal] h2::before{content:"// ";color:var(--accent)}
+:root[data-theme=terminal] .meter{height:8px;border-radius:0;background:repeating-linear-gradient(90deg,var(--line) 0 5px,transparent 5px 7px)}
+:root[data-theme=terminal] .meter i{border-radius:0;background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 7px)!important;color:var(--accent)}
+:root[data-theme=terminal] .meter.mid i{color:var(--warn)}
+:root[data-theme=terminal] .meter.bad i{color:var(--down)}
+:root[data-theme=terminal] .tabs button[aria-selected=true]::before{content:"> "}
+:root[data-theme=terminal] .clock{font-stretch:100%;letter-spacing:-.04em}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--night)}
-body{min-height:100vh;color:var(--star);font:400 1rem/1.5 "Bricolage",system-ui,sans-serif;font-optical-sizing:auto;
+body{min-height:100vh;color:var(--star);font:400 1rem/1.5 var(--font);font-optical-sizing:auto;
   background:radial-gradient(ellipse 90% 60% at 80% -10%,var(--glow) 0%,transparent 70%),var(--night)}
 .sky{position:fixed;inset:0;pointer-events:none;opacity:.7;background-image:radial-gradient(1px 1px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 78% 12%,#fffa,transparent),radial-gradient(1.5px 1.5px at 33% 70%,#fff6,transparent),radial-gradient(1px 1px at 88% 64%,#fff7,transparent),radial-gradient(1px 1px at 55% 35%,#fff5,transparent),radial-gradient(1.5px 1.5px at 22% 88%,#fff6,transparent),radial-gradient(1px 1px at 67% 85%,#fff8,transparent),radial-gradient(1px 1px at 5% 50%,#fff5,transparent),radial-gradient(1px 1px at 95% 30%,#fff6,transparent),radial-gradient(1px 1px at 44% 8%,#fff7,transparent)}
-main{position:relative;max-width:980px;margin:0 auto;padding:clamp(1.5rem,5vw,4rem) clamp(1rem,4vw,2rem) 3rem}
+main{position:relative;max-width:2000px;margin:0 auto;padding:clamp(1.5rem,5vw,4rem) clamp(1rem,4vw,2rem) 3rem}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
 
 /* Kopf: Uhr ist das eine laute Element der Seite */
 header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem 2rem}
-.clock{font-size:clamp(4.5rem,17vw,9.5rem);font-weight:250;font-stretch:75%;line-height:.82;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.clock{font-family:var(--font-num);font-size:clamp(4.5rem,17vw,9.5rem);font-weight:var(--clock-w);font-stretch:75%;line-height:.82;letter-spacing:.01em;font-variant-numeric:tabular-nums}
 .clock .sec{font-size:.28em;font-weight:400;color:var(--dim);letter-spacing:0;margin-left:.15em;vertical-align:.12em}
 .today{margin-top:.9rem;font-size:1.15rem;color:var(--dim)}
 .weather{text-align:right;min-width:10rem}
@@ -49,11 +77,21 @@ h2{font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
 .tabs button[aria-selected=true]{color:var(--star);border-bottom-color:var(--accent);font-weight:550}
 .tabs button:hover{color:var(--star)}
 .tabs .gear{margin-left:auto}
+/* Breite Bildschirme: Bereiche links als Seitenleiste, Inhalt nutzt die Breite */
+@media(min-width:1100px){
+  main{display:grid;grid-template-columns:12rem minmax(0,1fr);column-gap:clamp(2rem,4vw,5rem);align-items:start}
+  main>header,main>[role=tabpanel],main>footer{grid-column:2}
+  .tabs{grid-column:1;grid-row:1/span 9;position:sticky;top:2rem;flex-direction:column;gap:.2rem;margin-top:.4rem;border-bottom:0;border-right:1px solid var(--line);padding-right:1rem}
+  .tabs button{text-align:left;padding:.55rem .8rem;margin:0;border:0;border-radius:8px}
+  .tabs button[aria-selected=true]{background:var(--hover);border:0}
+  .tabs .gear{margin:1.5rem 0 0}
+  [role=tabpanel]>section:first-child,[role=tabpanel]>div>section:first-child{margin-top:2.2rem}
+}
 @media(max-width:600px){.tabs{gap:1.1rem;overflow-x:auto;scrollbar-width:none}.tabs button{white-space:nowrap}}
 [role=tabpanel]>section:first-child{margin-top:2rem}
 
 /* Listen */
-.list{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.list{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .list li{position:relative;border-bottom:1px solid var(--line)}
 @media(min-width:880px){.list li:nth-child(odd){border-right:1px solid var(--line)}}
 .list li>a,.list li>div{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.25rem 1rem;padding:.95rem 1.2rem;text-decoration:none}
@@ -91,10 +129,10 @@ h2{font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
 .person{display:flex;align-items:center;gap:.6rem;padding:.55rem 1rem .55rem .7rem;background:var(--panel);border:1px solid var(--line);border-radius:999px}
 .person .dot{position:static;border:0}
 .person small{color:var(--dim)}
-.hint{color:var(--dim);padding:1.2rem;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.hint{color:var(--dim);padding:1.2rem;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
 
 /* Einstellungen */
-.set{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.2rem}
+.set{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:1.2rem}
 .set h3{font-size:.95rem;font-weight:600;margin:.3rem 0 .5rem}
 .set p.note{color:var(--dim);font-size:.9rem;margin-bottom:.8rem}
 .field{display:grid;grid-template-columns:11rem 1fr;align-items:center;gap:.5rem 1rem;padding:.45rem 0}
@@ -117,7 +155,7 @@ button.btn.main{background:var(--accent);color:var(--on-accent);border-color:var
 .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.3rem 1rem}
 .checks label{display:flex;gap:.5rem;align-items:center;font-size:.95rem}
 .checks label small{color:var(--dim)}
-.savebar{position:sticky;bottom:1rem;display:flex;gap:.8rem;align-items:center;margin-top:2rem;padding:.8rem 1rem;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.savebar{position:sticky;bottom:1rem;display:flex;gap:.8rem;align-items:center;margin-top:2rem;padding:.8rem 1rem;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
 .savebar .msg{color:var(--dim);font-size:.9rem}
 .places{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
 
@@ -143,7 +181,7 @@ button.btn.main{background:var(--accent);color:var(--on-accent);border-color:var
 .chips button{font:inherit;font-size:.85rem;color:var(--dim);background:none;border:1px solid var(--line);border-radius:999px;padding:.25rem .8rem;cursor:pointer}
 .chips button:hover{color:var(--star)}
 .chips button[aria-pressed=true]{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
-.guests{list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.guests{list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .guests>li{border-bottom:1px solid var(--line)}
 .guests>li:last-child{border-bottom:0}
 .guests .g{font:inherit;color:inherit;text-align:left;background:none;border:0;width:100%;display:grid;grid-template-columns:auto 1fr 9rem 9rem;align-items:center;gap:.25rem 1.2rem;padding:.85rem 1.2rem;cursor:pointer}
@@ -166,7 +204,7 @@ a.btn:hover{border-color:var(--dim)}
 
 /* Gesundheit */
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr));gap:.8rem}
-.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;min-width:0}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:1rem 1.1rem;min-width:0}
 .tile>span{color:var(--dim);font-size:.9rem}
 @media(max-width:600px){.tiles{grid-template-columns:1fr 1fr}.tile{padding:.8rem .9rem}.tile b{font-size:1.7rem}}
 .tile b{display:block;font-size:2.1rem;font-weight:300;font-stretch:85%;line-height:1.15;font-variant-numeric:tabular-nums}
@@ -185,7 +223,7 @@ a.btn:hover{border-color:var(--dim)}
 .facts span{padding:.45rem .9rem;background:var(--panel);border:1px solid var(--line);border-radius:999px;font-size:.9rem;color:var(--dim)}
 .facts span b{color:var(--star);font-weight:550;font-variant-numeric:tabular-nums}
 .trends{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr));gap:.8rem}
-.trends .chart{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem}
+.trends .chart{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:.9rem 1rem}
 .trends .chart svg{height:5rem;touch-action:none}
 .trends .chart line.avg{stroke:var(--dim);opacity:.6}
 .trends .chart line.hv{stroke:var(--dim);stroke-dasharray:none}
@@ -195,7 +233,7 @@ a.btn:hover{border-color:var(--dim)}
 
 /* Medien */
 .streams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr));gap:.8rem}
-.stream{display:grid;grid-template-columns:auto 1fr;gap:.2rem .9rem;align-items:center;padding:.9rem 1rem;background:var(--panel);border:1px solid var(--line);border-radius:14px;text-decoration:none}
+.stream{display:grid;grid-template-columns:auto 1fr;gap:.2rem .9rem;align-items:center;padding:.9rem 1rem;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);text-decoration:none}
 .stream:hover{border-color:var(--dim)}
 .stream img{grid-row:1/4;width:3rem;height:3rem;border-radius:50%;border:2px solid var(--down)}
 .stream .name{display:flex;gap:.5rem;align-items:center}
@@ -203,21 +241,41 @@ a.btn:hover{border-color:var(--dim)}
 .stream small{color:var(--dim);font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .offline{margin-top:.7rem;color:var(--dim);font-size:.9rem}
 .offline a{color:var(--dim)}
-.markets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,13rem),1fr));gap:.8rem}
-.mkt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem}
-.mkt>span{color:var(--dim);font-size:.9rem}
-.mkt b{display:block;font-size:1.6rem;font-weight:300;font-stretch:85%;font-variant-numeric:tabular-nums}
-.mkt .chg{font-size:.9rem;font-variant-numeric:tabular-nums}
-.mkt .chg.up{color:var(--up)}
-.mkt .chg.down{color:var(--down)}
-.mkt svg{display:block;width:100%;height:2.6rem;margin-top:.4rem}
-.mkt path{fill:none;stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:1rem}
 .video{text-decoration:none;display:grid;gap:.4rem}
 .video img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:var(--tile);border:1px solid var(--line)}
 .video:hover img{border-color:var(--dim)}
 .video .t{font-weight:550;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .video small{color:var(--dim);font-size:.85rem}
+
+/* Übersicht */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr));gap:1rem}
+.card{display:flex;flex-direction:column;gap:.6rem;padding:1.2rem 1.3rem;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);text-decoration:none;min-height:12rem}
+.card:hover{border-color:var(--dim)}
+.card header{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.card h3{font-size:1rem;font-weight:600}
+.card header small{color:var(--dim);font-size:.85rem}
+.card .big{font-family:var(--font-num);font-size:2.6rem;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
+.card .big small{font-size:.4em;color:var(--dim);margin-left:.3em;font-weight:400}
+.card ul{list-style:none;display:grid;gap:.25rem;color:var(--dim);font-size:.92rem;margin-top:auto}
+.card ul b{color:var(--star);font-weight:550;font-variant-numeric:tabular-nums}
+.card .more{color:var(--dim);font-size:.85rem}
+.card:hover .more{color:var(--star)}
+.ok{color:var(--up)}.bad{color:var(--down)}.mid{color:var(--warn)}
+/* Einstellungen: Felder mit Beschriftung */
+.subnav{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:2rem}
+.subnav a{font-size:.9rem;color:var(--dim);text-decoration:none;padding:.3rem .8rem;border:1px solid var(--line);border-radius:999px}
+.subnav a:hover{color:var(--star)}
+.edit .inputs label{display:grid;gap:.15rem;font-size:.75rem;color:var(--dim)}
+.edit .inputs label input{font-size:.92rem;color:var(--star)}
+.edit .inputs input::placeholder{color:var(--off)}
+.hagroup{padding:.7rem 0;border-top:1px solid var(--line)}
+.hagroup:first-child{border-top:0}
+.hagroup>label{display:flex;gap:.6rem;align-items:center;font-weight:550}
+.hagroup>label small{color:var(--dim);font-weight:400}
+.hagroup details{margin:.5rem 0 0 1.7rem}
+.hagroup summary{cursor:pointer;color:var(--dim);font-size:.9rem}
+.hagroup .checks{margin-top:.5rem}
 
 footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 </style>
@@ -238,6 +296,7 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 </header>
 
 <nav class="tabs" role="tablist" aria-label="Bereiche">
+  <button role="tab" id="tab-start" aria-controls="p-start" data-tab="start">Übersicht</button>
   <button role="tab" id="tab-homelab" aria-controls="p-homelab" data-tab="homelab">Homelab</button>
   <button role="tab" id="tab-zuhause" aria-controls="p-zuhause" data-tab="zuhause">Zuhause</button>
   <button role="tab" id="tab-health" aria-controls="p-health" data-tab="health">Gesundheit</button>
@@ -245,6 +304,10 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
   <button role="tab" id="tab-server" aria-controls="p-server" data-tab="server">Server</button>
   <button role="tab" id="tab-settings" aria-controls="p-settings" data-tab="settings" class="gear">Einstellungen</button>
 </nav>
+
+<div role="tabpanel" id="p-start" aria-labelledby="tab-start" hidden>
+  <section><div class="cards" id="start"></div></section>
+</div>
 
 <div role="tabpanel" id="p-homelab" aria-labelledby="tab-homelab">
   <section aria-labelledby="h-dienste">
@@ -283,28 +346,28 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 </div>
 
 <div role="tabpanel" id="p-settings" aria-labelledby="tab-settings" hidden>
-  <section>
+  <nav class="subnav" aria-label="Einstellungen"><a href="#s-allgemein">Allgemein</a><a href="#s-dienste">Dienste</a><a href="#s-websites">Websites</a><a href="#s-lesezeichen">Lesezeichen</a><a href="#s-medien">Medien</a><a href="#s-zuhause">Zuhause</a></nav>
+  <section id="s-allgemein">
     <div class="bar"><h2>Allgemein</h2></div>
     <div class="set">
-      <label class="field"><span>Start-Tab</span><select id="s-start"><option value="homelab">Homelab</option><option value="zuhause">Zuhause</option><option value="health">Gesundheit</option><option value="medien">Medien</option><option value="server">Server</option><option value="zuletzt">der zuletzt offene</option></select></label>
+      <label class="field"><span>Start-Tab</span><select id="s-start"><option value="start">Übersicht</option><option value="homelab">Homelab</option><option value="zuhause">Zuhause</option><option value="health">Gesundheit</option><option value="medien">Medien</option><option value="server">Server</option><option value="zuletzt">der zuletzt offene</option></select></label>
       <label class="field"><span>Sekunden anzeigen</span><input type="checkbox" id="s-sek"></label>
-      <label class="field"><span>Design</span><select id="s-theme"><option value="dunkel">Dunkel</option><option value="hell">Hell</option></select></label>
+      <label class="field"><span>Design</span><select id="s-theme"><option value="apple">Klar (wie das System, hell oder dunkel)</option><option value="terminal">Terminal (Monospace, ASCII-Akzente)</option><option value="dunkel">Nacht (Sternenhimmel)</option><option value="hell">Hell (Papier)</option></select></label>
       <div class="field"><span>Akzentfarbe</span><span><input type="color" id="s-akzent" aria-label="Akzentfarbe"> <button class="btn" type="button" id="s-akzent-reset">Standard</button></span></div>
       <div class="field"><span>Wetter-Ort</span>
         <div><input id="s-ort" placeholder="Ort suchen, z. B. Erlangen" aria-label="Wetter-Ort"> <button class="btn" type="button" id="s-ort-suche">Suchen</button>
           <div class="places" id="s-orte"></div></div></div>
     </div>
   </section>
-  <section><div class="bar"><h2>Dienste</h2></div><div class="set"><p class="note">Ziehen zum Sortieren. Logo: Name von <a href="https://dashboard-icons.homarr.dev" target="_blank" rel="noopener">dashboard-icons</a> (z. B. <code>jellyfin</code>) oder ein Zeichen. Kuma: Name des Monitors.</p><ul class="edit" id="e-dienste"></ul><p><button class="btn" type="button" data-add="dienste">Dienst hinzufügen</button></p></div></section>
-  <section><div class="bar"><h2>Websites</h2></div><div class="set"><p class="note">Ordner = Name im Websites-Stack (für den Status).</p><ul class="edit" id="e-websites"></ul><p><button class="btn" type="button" data-add="websites">Website hinzufügen</button></p></div></section>
-  <section><div class="bar"><h2>Lesezeichen</h2></div><div class="set"><ul class="edit" id="e-lesezeichen"></ul><p><button class="btn" type="button" data-add="lesezeichen">Lesezeichen hinzufügen</button></p></div></section>
-  <section><div class="bar"><h2>Medien</h2></div><div class="set">
-    <p class="note">YouTube: Kanal-ID steht auf der Kanalseite unter „Mehr“ → „Kanal teilen“ → „Kanal-ID kopieren“. Börse: Symbol wie auf finance.yahoo.com.</p>
+  <section id="s-dienste"><div class="bar"><h2>Dienste</h2></div><div class="set"><p class="note">Programme im Heimnetz. Reihenfolge: ziehen oder Pfeile. Logo = Name aus <a href="https://dashboard-icons.homarr.dev" target="_blank" rel="noopener">dashboard-icons</a> oder ein Zeichen. Status = Name des Monitors in Uptime Kuma (leer lassen = kein Status).</p><ul class="edit" id="e-dienste"></ul><p><button class="btn" type="button" data-add="dienste">Dienst hinzufügen</button></p></div></section>
+  <section id="s-websites"><div class="bar"><h2>Websites</h2></div><div class="set"><p class="note">Deine eigenen Seiten. Lokal = Adresse zu Hause, Cloudflare = Adresse von unterwegs, Ordner = Name im Websites-Stack (für den Status).</p><ul class="edit" id="e-websites"></ul><p><button class="btn" type="button" data-add="websites">Website hinzufügen</button></p></div></section>
+  <section id="s-lesezeichen"><div class="bar"><h2>Lesezeichen</h2></div><div class="set"><p class="note">Einfache Links, unten auf „Homelab“.</p><ul class="edit" id="e-lesezeichen"></ul><p><button class="btn" type="button" data-add="lesezeichen">Lesezeichen hinzufügen</button></p></div></section>
+  <section id="s-medien"><div class="bar"><h2>Medien</h2></div><div class="set">
+    <p class="note">YouTube: Kanal-ID steht auf der Kanalseite unter „Mehr“ → „Kanal teilen“ → „Kanal-ID kopieren“.</p>
     <h3>YouTube</h3><ul class="edit" id="e-youtube"></ul><p><button class="btn" type="button" data-add="youtube">Kanal hinzufügen</button></p>
     <h3 style="margin-top:1.2rem">Twitch</h3><ul class="edit" id="e-twitch"></ul><p><button class="btn" type="button" data-add="twitch">Twitch-Kanal hinzufügen</button></p>
-    <h3 style="margin-top:1.2rem">Börse</h3><ul class="edit" id="e-markt"></ul><p><button class="btn" type="button" data-add="markt">Wert hinzufügen</button></p>
   </div></section>
-  <section><div class="bar"><h2>Zuhause</h2><span class="summary">Haken = wird angezeigt</span></div><div class="set" id="e-ha"><p class="note">Lade Home Assistant…</p></div></section>
+  <section id="s-zuhause"><div class="bar"><h2>Zuhause</h2><span class="summary">Bereiche an- oder ausschalten, einzelne Geräte nur bei Bedarf</span></div><div class="set" id="e-ha"><p class="note">Lade Home Assistant…</p></div></section>
   <div class="savebar"><button class="btn main" type="button" id="s-save">Speichern</button><button class="btn" type="button" id="s-undo">Verwerfen</button><span class="msg" id="s-msg" role="status"></span></div>
 </div>
 
@@ -314,7 +377,7 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 <script>
 // ===== Standard-Einstellungen. Geändert wird im Tab „Einstellungen“, gespeichert im Helfer (/_api/settings) =====
 const STANDARD = {
-  start: "zuletzt", sekunden: true, theme: "dunkel", akzent: "",
+  start: "start", sekunden: true, theme: "apple", akzent: "",
   ort: {lat:49.58, lon:10.61, name:"Neustadt a. d. Aisch"},
   // url = Adresse im Heimnetz (unterwegs über Tailscale). Admin-Dienste gibt es seit 12.12. bewusst nicht über Cloudflare.
   dienste: [
@@ -344,22 +407,17 @@ const STANDARD = {
     {id:"UCDoJIpPvtEwFvfNXsZvCqKw", name:"Xander Budnick"},
   ],
   twitch: [{name:"papaplatte"}, {name:"krokoboss"}, {name:"zarbex"}, {name:"trymacs"}, {name:"niekbeats"}],
-  markt: [
-    {symbol:"VWRA.L", name:"FTSE All-World"},
-    {symbol:"BTC-USD", name:"Bitcoin"},
-    {symbol:"ETH-USD", name:"Ethereum"},
-    {symbol:"SOL-USD", name:"Solana"},
-  ],
-  haAus: [],  // entity_ids, die im Tab Zuhause NICHT gezeigt werden
+  haAus: [],
+  haGruppenAus: [],  // Bereiche im Tab Zuhause, die ganz ausgeblendet sind  // entity_ids, die im Tab Zuhause NICHT gezeigt werden
 };
 // Felder der bearbeitbaren Listen: [Schlüssel, Beschriftung]
+// Felder der bearbeitbaren Listen: [Schlüssel, Beschriftung, Beispiel]
 const FELDER = {
-  dienste: [["name","Name"],["url","Adresse"],["icon","Logo"],["kuma","Kuma-Monitor"]],
-  websites: [["name","Name"],["lokal","Lokal"],["cloud","Cloudflare"],["check","Ordner"],["icon","Logo"]],
-  lesezeichen: [["name","Name"],["url","Adresse"]],
-  youtube: [["id","Kanal-ID (UC…)"],["name","Name"]],
-  twitch: [["name","Twitch-Kanal"]],
-  markt: [["symbol","Symbol (Yahoo, z. B. BTC-USD)"],["name","Name"]],
+  dienste: [["name","Name","Jellyfin"],["url","Adresse","http://192.168.178.50:8096"],["icon","Logo","jellyfin"],["kuma","Status (Kuma-Monitor)","Jellyfin"]],
+  websites: [["name","Name","Sternenhimmel"],["lokal","Lokal","http://192.168.178.154:8081"],["cloud","Cloudflare","https://sterne.fm05.link"],["check","Ordner","sterne"],["icon","Logo","✦"]],
+  lesezeichen: [["name","Name","FRITZ!Box"],["url","Adresse","http://192.168.178.1"]],
+  youtube: [["id","Kanal-ID","UCHnyfMqiRRG1u-2MsSQLbXA"],["name","Name","Veritasium"]],
+  twitch: [["name","Kanalname (aus twitch.tv/…)","papaplatte"]],
 };
 // ===========================================
 
@@ -472,6 +530,7 @@ async function loadKuma(){
     kuma = next;
   } catch { kuma = null; }
   renderDienste();
+  if (!$("p-start").hidden) renderStart();
 }
 
 async function loadWebsites(){
@@ -480,6 +539,7 @@ async function loadWebsites(){
     catch { webStatus[w.check] = false; }
   }));
   renderWebsites();
+  if (!$("p-start").hidden) renderStart();
 }
 
 // Wetter von Open-Meteo (kein Schlüssel nötig)
@@ -497,12 +557,13 @@ async function loadWeather(){
 
 // ===== Tabs: gemerkt und per #zuhause verlinkbar =====
 function showTab(name){
-  if (!$("p-" + name)) name = "homelab";
+  if (!$("p-" + name)) name = "start";
   document.querySelectorAll("[role=tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === name));
   document.querySelectorAll("[role=tabpanel]").forEach(p => p.hidden = p.id !== "p-" + name);
   if (name !== "settings") localStorage.setItem("tab", name);
   if (name === "zuhause") loadHA();
   if (name === "server") loadPVE();
+  if (name === "start") loadStart();
   if (name === "health") loadHealth();
   if (name === "medien") loadMedien();
   if (name === "settings") openSettings();
@@ -541,7 +602,7 @@ async function loadHA(){
 
 function renderHA(){
   if (!haStates) return;
-  const [people, temps, lights, power] = HA_GRUPPEN.map(([, f]) => haGruppe(f));
+  const [people, temps, lights, power] = HA_GRUPPEN.map(([t, f]) => cfg.haGruppenAus.includes(t) ? [] : haGruppe(f));
   const valueRows = list => list.map(e => `<li><div><span class="lamp">${e.attributes.device_class === "temperature" ? "°C" : "⚡"}</span>
     <span class="name">${esc(nameOf(e))}</span><span class="host">${esc(e.entity_id)}</span>
     <span class="val">${num(e.state)} ${esc(e.attributes.unit_of_measurement || "")}</span></div></li>`).join("");
@@ -705,7 +766,7 @@ async function loadHealth(){
     return;
   }
   renderHealth();
-  loadTrends();
+  if (!$("p-health").hidden) loadTrends();
 }
 
 function tile(title, value, unit, sub = "", extra = ""){
@@ -850,43 +911,104 @@ function loadTrendsReset(){
   });
 }
 
-// ===== Medien: YouTube, Twitch, Börse (der Helfer holt die Daten, Browser darf das wegen CORS nicht) =====
+// ===== Medien: YouTube, Twitch (der Helfer holt die Daten, Browser darf das wegen CORS nicht) =====
 function vor(iso){
   const m = Math.max(0, (Date.now() - new Date(iso)) / 60000);
   return m < 60 ? `vor ${Math.round(m)} Min` : m < 1440 ? `vor ${Math.round(m / 60)} Std` : m < 2880 ? "gestern" : `vor ${Math.round(m / 1440)} Tagen`;
 }
-const geld = (v, w) => v == null ? "–" : v.toLocaleString("de-DE", {style:"currency", currency:w || "USD", maximumFractionDigits: v < 10 ? 2 : v < 1000 ? 1 : 0});
 async function loadMedien(){
   const q = (art, p, liste) => liste.length
     ? fetch(`/_api/medien/${art}?${p}=${encodeURIComponent(liste.join(","))}`, {cache:"no-store"}).then(r => r.ok ? r.json() : null).catch(() => null)
     : Promise.resolve([]);
-  const [tw, mk, yt] = await Promise.all([
+  const [tw, yt] = await Promise.all([
     q("twitch", "names", cfg.twitch.map(x => x.name)),
-    q("markt", "symbols", cfg.markt.map(x => x.symbol)),
     q("youtube", "ids", cfg.youtube.map(x => x.id)),
   ]);
+  medienDaten = {tw, yt};
   const fehlt = `<p class="hint">Gerade nicht erreichbar.</p>`;
   const live = (tw || []).filter(c => c.live).sort((a, b) => b.zuschauer - a.zuschauer), aus = (tw || []).filter(c => !c.live);
-  const name = sym => (cfg.markt.find(m => m.symbol.toUpperCase() === sym) || {}).name || sym;
   $("medien").innerHTML =
     (cfg.twitch.length ? `<section><div class="bar"><h2>Twitch</h2><span class="summary">${tw ? (live.length ? `${live.length} live` : "gerade keiner live") : ""}</span></div>
       ${!tw ? fehlt : `<div class="streams">${live.map(c => `<a class="stream" href="https://twitch.tv/${esc(c.login)}" target="_blank" rel="noopener">
         <img src="${esc(c.bild)}" alt="" referrerpolicy="no-referrer"><span class="name">${esc(c.name)} <span class="live">LIVE</span></span>
         <small>${esc(c.spiel)}${c.spiel ? " · " : ""}${num(c.zuschauer, 0)} Zuschauer${c.seit ? " · seit " + vor(c.seit).replace("vor ", "") : ""}</small><small>${esc(c.titel)}</small></a>`).join("")}</div>
         ${aus.length ? `<p class="offline">Offline: ${aus.map(c => `<a href="https://twitch.tv/${esc(c.login)}" target="_blank" rel="noopener">${esc(c.name)}</a>`).join(", ")}</p>` : ""}`}</section>` : "") +
-    (cfg.markt.length ? `<section><div class="bar"><h2>Börse</h2><span class="summary">Verlauf 1 Monat, Änderung seit gestern</span></div>
-      ${!mk ? fehlt : `<div class="markets">${mk.map(m => {
-        const v = m.verlauf, lo = Math.min(...v), hi = Math.max(...v), up = (m.aenderung ?? 0) >= 0;
-        const path = v.map((x, i) => `${i ? "L" : "M"}${(i / Math.max(1, v.length - 1) * 100).toFixed(2)} ${(28 - (x - lo) / ((hi - lo) || 1) * 26).toFixed(2)}`).join("");
-        return `<div class="mkt"><span>${esc(name(m.symbol))}</span><b>${geld(m.preis, m.waehrung)}</b>
-          <span class="chg ${up ? "up" : "down"}">${m.aenderung == null ? "" : `${up ? "▲" : "▼"} ${num(Math.abs(m.aenderung), 2)} %`}</span>
-          <svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" style="stroke:var(--${up ? "up" : "down"})"/></svg></div>`;
-      }).join("")}</div>`}</section>` : "") +
     (cfg.youtube.length ? `<section><div class="bar"><h2>YouTube</h2><span class="summary">neueste Videos, ohne Shorts</span></div>
       ${!yt ? fehlt : `<div class="videos">${yt.slice(0, 12).map(v => `<a class="video" href="${esc(v.url)}" target="_blank" rel="noopener">
         <img src="${esc(v.bild)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="t">${esc(v.titel)}</span><small>${esc(v.kanal)} · ${vor(v.zeit)}</small></a>`).join("")}</div>`}</section>` : "") ||
     `<p class="hint">Nichts eingestellt. Im Tab „Einstellungen“ unter „Medien“ Kanäle und Werte eintragen.</p>`;
 }
+
+// ===== Übersicht: von jedem Bereich das Wichtigste, Klick führt zu den Details =====
+let medienDaten = null;
+async function loadStart(){
+  renderStart();
+  await Promise.allSettled([
+    fetch("/_ha/states", {cache:"no-store"}).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => haStates = d),
+    pveGet("cluster/resources").then(d => pve = d),
+    loadMedien(),
+  ]);
+  renderStart();
+}
+function karte(tab, titel, rechts, gross, zeilen){
+  return `<a class="card" href="#${tab}" data-go="${tab}"><header><h3>${titel}</h3><small>${rechts}</small></header>
+    <div class="big">${gross}</div><ul>${zeilen.filter(Boolean).map(z => `<li>${z}</li>`).join("")}</ul><span class="more">Details →</span></a>`;
+}
+function renderStart(){
+  const k = [];
+  // Homelab
+  const st = cfg.dienste.filter(s => s.kuma).map(s => [s.name, s.kuma === "@kuma" ? (kuma ? "up" : "unknown") : kuma?.[s.kuma]?.status || "unknown"]);
+  const bekannt = st.filter(([, x]) => x !== "unknown"), down = bekannt.filter(([, x]) => x !== "up");
+  const web = cfg.websites.filter(w => w.check), webOn = web.filter(w => webStatus[w.check]).length;
+  k.push(karte("homelab", "Homelab", kuma ? "" : "Status lädt…", `${bekannt.length - down.length}<small>von ${bekannt.length} Diensten laufen</small>`, [
+    down.length ? `<span class="bad">● Probleme:</span> <b>${down.map(([n]) => esc(n)).join(", ")}</b>` : kuma ? `<span class="ok">●</span> alles läuft` : "",
+    web.length ? `Websites: <b>${webOn} von ${web.length}</b> online` : "",
+  ]));
+  // Zuhause
+  if (haStates) {
+    const v = id => { const e = haStates.find(x => x.entity_id === id); return e && ok(e) ? Number(e.state) : null; };
+    const lights = haStates.filter(e => e.entity_id.startsWith("light.") && ok(e)), an = lights.filter(e => e.state === "on");
+    const co2 = v("sensor.luftsensor_kohlendioxid"), temp = v("sensor.luftsensor_temperatur");
+    const home = haStates.filter(e => e.entity_id.startsWith("person.") && e.state === "home").map(nameOf);
+    k.push(karte("zuhause", "Zuhause", home.length ? `${esc(home.join(", "))} zu Hause` : "", temp != null ? `${num(temp)}°<small>innen</small>` : `${an.length}<small>Lichter an</small>`, [
+      co2 != null ? `CO₂ <b class="${co2 < 1000 ? "" : co2 < 1400 ? "mid" : "bad"}">${num(co2, 0)} ppm</b>${co2 >= 1000 ? " · lüften" : ""}` : "",
+      `Lichter: <b>${an.length ? an.length + " an" : "alle aus"}</b>${an.length ? " · " + an.slice(0, 3).map(e => esc(nameOf(e))).join(", ") : ""}`,
+    ]));
+    // Gesundheit
+    if (gE("body_battery") || gE("steps")) {
+      const st = gN("steps"), ziel = gN("daily_step_goal");
+      k.push(karte("health", "Gesundheit", "Garmin", `${num(gN("body_battery"), 0)}<small>% Body Battery</small>`, [
+        gE("sleep_score") ? `Schlaf <b>${num(gN("sleep_score"), 0)}</b> · ${hm(gN("sleep_duration"))}` : "",
+        st != null ? `Schritte <b>${num(st, 0)}</b>${ziel ? ` von ${num(ziel, 0)}` : ""}${ziel ? meter(Math.min(1, st / ziel)) : ""}` : "",
+        gE("resting_heart_rate") ? `Ruhepuls <b>${num(gN("resting_heart_rate"), 0)} bpm</b>` : "",
+      ]));
+    }
+  }
+  // Medien
+  if (medienDaten) {
+    const live = (medienDaten.tw || []).filter(c => c.live), neu = (medienDaten.yt || [])[0];
+    k.push(karte("medien", "Medien", "", `${live.length}<small>live auf Twitch</small>`, [
+      live.length ? `<b>${live.slice(0, 3).map(c => esc(c.name)).join(", ")}</b>` : "gerade keiner live",
+      neu ? `Neu: <b>${esc(neu.titel)}</b> · ${esc(neu.kanal)}` : "",
+    ]));
+  }
+  // Server
+  const node = (pve || []).find(x => x.type === "node");
+  if (node) {
+    const g = pve.filter(x => (x.type === "qemu" || x.type === "lxc") && !x.template), an = g.filter(x => x.status === "running").length;
+    const voll = pve.filter(x => x.type === "storage" && x.maxdisk).map(x => [x.storage, pct(x.disk, x.maxdisk)]).sort((a, b) => b[1] - a[1])[0];
+    k.push(karte("server", "Server", esc(node.node), `${pctTxt(node.cpu)}<small>CPU</small>`, [
+      `RAM <b>${pctTxt(pct(node.mem, node.maxmem))}</b> · ${size(node.mem)} von ${size(node.maxmem)}`,
+      `<b>${an} von ${g.length}</b> VMs/Container laufen`,
+      voll ? `Speicher ${esc(voll[0])} <b class="${voll[1] > .9 ? "bad" : voll[1] > .75 ? "mid" : ""}">${pctTxt(voll[1])}</b> voll` : "",
+    ]));
+  }
+  $("start").innerHTML = k.join("");
+}
+$("start").onclick = e => {
+  const a = e.target.closest("[data-go]"); if (!a) return;
+  e.preventDefault(); history.replaceState(null, "", "#" + a.dataset.go); showTab(a.dataset.go);
+};
 
 // ===== Einstellungen =====
 let draft = null; // Arbeitskopie, wird erst mit „Speichern“ übernommen
@@ -896,7 +1018,7 @@ function openSettings(){
   $("s-start").value = draft.start;
   $("s-sek").checked = draft.sekunden;
   $("s-theme").value = draft.theme;
-  $("s-akzent").value = draft.akzent || (draft.theme === "hell" ? "#1b2236" : "#ece6d6");
+  $("s-akzent").value = draft.akzent || {apple:"#0071ec", terminal:"#ffb347", hell:"#1b2236"}[draft.theme] || "#ece6d6";
   $("s-ort").value = draft.ort.name;
   $("s-orte").innerHTML = "";
   $("s-msg").textContent = "";
@@ -909,8 +1031,8 @@ function renderEdit(key){
   const ul = $("e-" + key);
   ul.innerHTML = draft[key].map((item, i) => `<li draggable="true" data-i="${i}">
     <span class="grip" aria-hidden="true">⋮⋮</span>
-    <span class="logo">${{lesezeichen:"↗", youtube:"▶", twitch:"◉", markt:"€"}[key] ?? logoHtml(item.icon)}</span>
-    <span class="inputs">${FELDER[key].map(([f, label]) => `<input data-f="${f}" value="${esc(item[f])}" placeholder="${label}" aria-label="${label}">`).join("")}</span>
+    <span class="logo">${{lesezeichen:"↗", youtube:"▶", twitch:"◉"}[key] ?? logoHtml(item.icon)}</span>
+    <span class="inputs">${FELDER[key].map(([f, label, bsp]) => `<label>${label}<input data-f="${f}" value="${esc(item[f])}" placeholder="z. B. ${esc(bsp)}"></label>`).join("")}</span>
     <span class="ops"><button type="button" data-op="up" aria-label="nach oben">↑</button><button type="button" data-op="down" aria-label="nach unten">↓</button><button type="button" data-op="del" aria-label="löschen">✕</button></span>
   </li>`).join("");
 }
@@ -952,12 +1074,15 @@ async function renderHAChecks(){
   if (!haStates) await loadHA();
   if (!haStates) { $("e-ha").innerHTML = `<p class="note">Home Assistant ist nicht erreichbar.</p>`; return; }
   $("e-ha").innerHTML = HA_GRUPPEN.map(([titel, f]) => {
-    const list = haGruppe(f, true);
-    return list.length ? `<p class="note" style="margin:.8rem 0 .4rem">${titel}</p><div class="checks">${list.map(e =>
-      `<label><input type="checkbox" data-ha="${esc(e.entity_id)}" ${draft.haAus.includes(e.entity_id) ? "" : "checked"}> ${esc(nameOf(e))}</label>`).join("")}</div>` : "";
+    const list = haGruppe(f, true), an = list.filter(e => !draft.haAus.includes(e.entity_id)).length;
+    return list.length ? `<div class="hagroup"><label><input type="checkbox" data-gruppe="${titel}" ${draft.haGruppenAus.includes(titel) ? "" : "checked"}> ${titel} <small>${an} von ${list.length} sichtbar</small></label>
+      <details><summary>Einzelne auswählen</summary><div class="checks">${list.map(e =>
+      `<label><input type="checkbox" data-ha="${esc(e.entity_id)}" ${draft.haAus.includes(e.entity_id) ? "" : "checked"}> ${esc(nameOf(e))}</label>`).join("")}</div></details></div>` : "";
   }).join("");
 }
 $("e-ha").addEventListener("change", e => {
+  const g = e.target.dataset.gruppe;
+  if (g) { draft.haGruppenAus = e.target.checked ? draft.haGruppenAus.filter(x => x !== g) : [...draft.haGruppenAus, g]; return; }
   const id = e.target.dataset.ha; if (!id) return;
   draft.haAus = e.target.checked ? draft.haAus.filter(x => x !== id) : [...draft.haAus, id];
 });
@@ -1006,11 +1131,12 @@ $("s-undo").onclick = () => { applyTheme(); openSettings(); $("s-msg").textConte
 // ===== Start =====
 $("foot").textContent = `Geöffnet über ${location.host}`;
 applyTheme(); renderAll();
-showTab(location.hash.slice(1) || (cfg.start === "zuletzt" ? localStorage.getItem("tab") : cfg.start) || "homelab");
+showTab(location.hash.slice(1) || (cfg.start === "zuletzt" ? localStorage.getItem("tab") : cfg.start) || "start");
 loadCfg().then(() => { loadWeather(); loadWebsites(); });
 loadKuma();
 setInterval(() => { loadKuma(); loadWebsites(); }, 60000);
 setInterval(() => { if (!$("p-zuhause").hidden) loadHA(); }, 30000);
+setInterval(() => { if (!$("p-start").hidden) loadStart(); }, 60000);
 setInterval(() => { if (!$("p-server").hidden) loadPVE(); }, 10000);
 setInterval(() => { if (!$("p-health").hidden) loadHealth(); }, 5 * 60000);
 setInterval(() => { if (!$("p-medien").hidden) loadMedien(); }, 2 * 60000);
