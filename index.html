@@ -56,10 +56,13 @@ h2{font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
 .name{font-weight:550;font-size:1.05rem}
 .host{grid-column:2;color:var(--dim);font-size:.85rem;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .uptime{grid-row:1/3;grid-column:3;color:var(--dim);font-size:.9rem;font-variant-numeric:tabular-nums;text-align:right}
-.dot{grid-row:1/3;width:.7rem;height:.7rem;border-radius:50%;background:var(--off)}
-.dot.up{background:var(--up);box-shadow:0 0 0 4px #7BD88F22}
+/* Logo mit Status-Punkt unten rechts */
+.logo{grid-row:1/3;position:relative;width:2.4rem;height:2.4rem;display:grid;place-items:center;border-radius:10px;background:#0E1528;border:1px solid var(--line);font-size:1.1rem;color:var(--dim)}
+.logo img{width:1.55rem;height:1.55rem;object-fit:contain}
+.dot{position:absolute;right:-.25rem;bottom:-.25rem;width:.75rem;height:.75rem;border-radius:50%;background:var(--off);border:2px solid var(--panel)}
+.dot.up{background:var(--up)}
 .dot.pending{background:var(--warn)}
-.dot.down{background:var(--down);box-shadow:0 0 0 4px #FF6B5E33;animation:blink 1.2s ease-in-out infinite}
+.dot.down{background:var(--down);animation:blink 1.2s ease-in-out infinite}
 @keyframes blink{50%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){.dot.down{animation:none}}
 
@@ -109,19 +112,20 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 <script>
 // ===== Hier Dienste und Links pflegen =====
 // url = Adresse im Heimnetz (von unterwegs über Tailscale). Admin-Dienste gibt es seit 12.12. bewusst nicht über Cloudflare.
+// icon = Datei in icons/ (Logos von github.com/homarr-labs/dashboard-icons)
 // kuma = Name des Monitors in Uptime Kuma (Status-Seite "homelab")
 const DIENSTE = [
-  {name:"Proxmox",        url:"https://192.168.178.130:8006", kuma:"Proxmox"},
-  {name:"Home Assistant", url:"http://192.168.178.131:8123",  kuma:"Home Assistant"},
-  {name:"Immich",         url:"http://192.168.178.124:2283",  kuma:"Immich"},
-  {name:"Dockge",         url:"http://192.168.178.154:5001",  kuma:"Dockge"},
-  {name:"OpenMediaVault", url:"http://192.168.178.124",       kuma:"OpenMediaVault"},
-  {name:"Uptime Kuma",    url:"http://192.168.178.36:3001",   kuma:"@kuma"},
+  {name:"Proxmox", icon:"proxmox.svg",        url:"https://192.168.178.130:8006", kuma:"Proxmox"},
+  {name:"Home Assistant", icon:"home-assistant.svg", url:"http://192.168.178.131:8123",  kuma:"Home Assistant"},
+  {name:"Immich", icon:"immich.svg",         url:"http://192.168.178.124:2283",  kuma:"Immich"},
+  {name:"Dockge", icon:"dockge.svg",         url:"http://192.168.178.154:5001",  kuma:"Dockge"},
+  {name:"OpenMediaVault", icon:"openmediavault.svg", url:"http://192.168.178.124",       kuma:"OpenMediaVault"},
+  {name:"Uptime Kuma", icon:"uptime-kuma.svg",    url:"http://192.168.178.36:3001",   kuma:"@kuma"},
 ];
 // check = Ordner im Websites-Stack (/_check/<ordner>). Klick öffnet passend zur Adresse dieser Seite, beim Drüberfahren kann man wählen.
 const WEBSITES = [
-  {name:"Sternenhimmel", lokal:"http://192.168.178.154:8081", cloud:"https://sterne.fm05.link", check:"sterne"},
-  {name:"Fotos",         lokal:"http://192.168.178.154:8082", cloud:"https://fotos.fm05.link",  check:"fotos"},
+  {name:"Sternenhimmel", icon:"✦", lokal:"http://192.168.178.154:8081", cloud:"https://sterne.fm05.link", check:"sterne"},
+  {name:"Fotos", icon:"◎",       lokal:"http://192.168.178.154:8082", cloud:"https://fotos.fm05.link",  check:"fotos"},
 ];
 const LESEZEICHEN = [
   {name:"FRITZ!Box", url:"http://192.168.178.1"},
@@ -154,8 +158,9 @@ let webStatus = {};  // {ordner: true/false}
 const STATUS_TEXT = {up:"läuft", down:"down", pending:"prüft…", maintenance:"Wartung", unknown:"Status unbekannt"};
 const KUMA_CODE = {0:"down", 1:"up", 2:"pending", 3:"maintenance"};
 
-function row(name, url, state, uptime, extra = ""){
-  return `<li><a href="${url}"><span class="dot ${state}" title="${STATUS_TEXT[state]}" aria-label="${STATUS_TEXT[state]}"></span>
+function row(name, url, state, uptime, extra = "", icon = ""){
+  const logo = icon.endsWith(".svg") ? `<img src="icons/${icon}" alt="">` : icon;
+  return `<li><a href="${url}"><span class="logo">${logo}<span class="dot ${state}" title="${STATUS_TEXT[state]}" aria-label="${STATUS_TEXT[state]}"></span></span>
     <span class="name">${name}</span><span class="host">${host(url)}</span>
     <span class="uptime">${uptime ?? ""}</span></a>${extra}</li>`;
 }
@@ -170,7 +175,7 @@ function renderDienste(){
       if (kuma[s.kuma].uptime != null) uptime = (kuma[s.kuma].uptime * 100).toFixed(kuma[s.kuma].uptime === 1 ? 0 : 1).replace(".", ",") + " %";
     }
     if (state !== "unknown") { known++; if (state === "up") up++; }
-    return row(s.name, s.url, state, uptime);
+    return row(s.name, s.url, state, uptime, "", s.icon);
   }).join("");
   $("summary").textContent = kuma ? (up === known ? `alle ${known} laufen` : `${up} von ${known} laufen`) : "Status nicht erreichbar";
 }
@@ -179,7 +184,7 @@ function renderWebsites(){
   $("websites").innerHTML = WEBSITES.map(w => {
     const st = webStatus[w.check];
     const via = `<span class="via"><a href="${w.lokal}">Lokal</a><a href="${w.cloud}">Cloudflare</a></span>`;
-    return row(w.name, viaCloud ? w.cloud : w.lokal, st === undefined ? "unknown" : st ? "up" : "down", undefined, via);
+    return row(w.name, viaCloud ? w.cloud : w.lokal, st === undefined ? "unknown" : st ? "up" : "down", undefined, via, w.icon);
   }).join("");
 }
 
