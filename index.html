@@ -163,6 +163,35 @@ button.btn.main{background:var(--accent);color:var(--on-accent);border-color:var
 a.btn{text-decoration:none;font-size:.9rem;padding:.4rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--tile)}
 a.btn:hover{border-color:var(--dim)}
 
+/* Gesundheit */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr));gap:.8rem}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;min-width:0}
+.tile>span{color:var(--dim);font-size:.9rem}
+@media(max-width:600px){.tiles{grid-template-columns:1fr 1fr}.tile{padding:.8rem .9rem}.tile b{font-size:1.7rem}}
+.tile b{display:block;font-size:2.1rem;font-weight:300;font-stretch:85%;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile b small{font-size:.5em;color:var(--dim);margin-left:.2em;font-stretch:100%}
+.tile p{color:var(--dim);font-size:.85rem;margin-top:.35rem;font-variant-numeric:tabular-nums}
+.tile .meter i{background:var(--accent)}
+.stack{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:.5rem;background:var(--line)}
+.stack i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:.2rem .8rem;margin-top:.4rem;font-size:.8rem;color:var(--dim)}
+.legend i{display:inline-block;width:.6rem;height:.6rem;border-radius:2px;margin-right:.3rem;vertical-align:-.05em}
+.tips{list-style:none;display:grid;gap:.5rem}
+.tips li{display:flex;gap:.8rem;align-items:baseline;padding:.8rem 1.1rem;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--dim);border-radius:10px}
+.tips li.gut{border-left-color:var(--up)}
+.tips li.achtung{border-left-color:var(--warn)}
+.facts{display:flex;flex-wrap:wrap;gap:.5rem}
+.facts span{padding:.45rem .9rem;background:var(--panel);border:1px solid var(--line);border-radius:999px;font-size:.9rem;color:var(--dim)}
+.facts span b{color:var(--star);font-weight:550;font-variant-numeric:tabular-nums}
+.trends{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr));gap:.8rem}
+.trends .chart{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem}
+.trends .chart svg{height:5rem;touch-action:none}
+.trends .chart line.avg{stroke:var(--dim);opacity:.6}
+.trends .chart line.hv{stroke:var(--dim);stroke-dasharray:none}
+.trends .sub{display:flex;justify-content:space-between;gap:.5rem;margin-top:.35rem;font-size:.8rem;color:var(--dim);font-variant-numeric:tabular-nums}
+.trend.gut{color:var(--up)}
+.trend.schlecht{color:var(--warn)}
+
 footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 </style>
 </head>
@@ -184,6 +213,7 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 <nav class="tabs" role="tablist" aria-label="Bereiche">
   <button role="tab" id="tab-homelab" aria-controls="p-homelab" data-tab="homelab">Homelab</button>
   <button role="tab" id="tab-zuhause" aria-controls="p-zuhause" data-tab="zuhause">Zuhause</button>
+  <button role="tab" id="tab-health" aria-controls="p-health" data-tab="health">Gesundheit</button>
   <button role="tab" id="tab-server" aria-controls="p-server" data-tab="server">Server</button>
   <button role="tab" id="tab-settings" aria-controls="p-settings" data-tab="settings" class="gear">Einstellungen</button>
 </nav>
@@ -207,6 +237,15 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
   <div id="ha"><p class="hint">Lade Home Assistant…</p></div>
 </div>
 
+<div role="tabpanel" id="p-health" aria-labelledby="tab-health" hidden>
+  <div id="health"><p class="hint">Lade Garmin-Werte aus Home Assistant…</p></div>
+  <section>
+    <div class="bar"><h2>Verlauf</h2><span class="summary">Tageswerte, drüberfahren für Details</span>
+      <span class="chips" role="group" aria-label="Zeitraum" id="h-tage"><button type="button" data-t="7">7 Tage</button><button type="button" data-t="30">30 Tage</button><button type="button" data-t="90">90 Tage</button></span></div>
+    <div class="trends" id="trends"><p class="hint">Lade Verlauf…</p></div>
+  </section>
+</div>
+
 <div role="tabpanel" id="p-server" aria-labelledby="tab-server" hidden>
   <div id="pve"><p class="hint">Lade Proxmox…</p></div>
 </div>
@@ -215,7 +254,7 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
   <section>
     <div class="bar"><h2>Allgemein</h2></div>
     <div class="set">
-      <label class="field"><span>Start-Tab</span><select id="s-start"><option value="homelab">Homelab</option><option value="zuhause">Zuhause</option><option value="server">Server</option><option value="zuletzt">der zuletzt offene</option></select></label>
+      <label class="field"><span>Start-Tab</span><select id="s-start"><option value="homelab">Homelab</option><option value="zuhause">Zuhause</option><option value="health">Gesundheit</option><option value="server">Server</option><option value="zuletzt">der zuletzt offene</option></select></label>
       <label class="field"><span>Sekunden anzeigen</span><input type="checkbox" id="s-sek"></label>
       <label class="field"><span>Design</span><select id="s-theme"><option value="dunkel">Dunkel</option><option value="hell">Hell</option></select></label>
       <div class="field"><span>Akzentfarbe</span><span><input type="color" id="s-akzent" aria-label="Akzentfarbe"> <button class="btn" type="button" id="s-akzent-reset">Standard</button></span></div>
@@ -408,6 +447,7 @@ function showTab(name){
   if (name !== "settings") localStorage.setItem("tab", name);
   if (name === "zuhause") loadHA();
   if (name === "server") loadPVE();
+  if (name === "health") loadHealth();
   if (name === "settings") openSettings();
 }
 document.querySelectorAll("[role=tab]").forEach(b => b.onclick = () => { history.replaceState(null, "", "#" + b.dataset.tab); showTab(b.dataset.tab); });
@@ -575,6 +615,184 @@ $("pve").onclick = e => {
   }
 };
 
+// ===== Gesundheit: Garmin Connect über Home Assistant =====
+const GC = "sensor.garmin_connect_";
+const gE = id => { const e = (haStates || []).find(x => x.entity_id === GC + id); return e && ok(e) ? e : null; };
+const gN = id => { const e = gE(id); return e && !isNaN(e.state) ? Number(e.state) : null; };
+const hm = m => m == null ? "–" : `${Math.floor(m / 60)}:${pad(Math.round(m % 60))} Std`;
+const DE = {balanced:"ausgeglichen", unbalanced:"unausgeglichen", low:"niedrig", poor:"schlecht", calm:"ruhig", stressful:"stressig", very_stressful:"sehr stressig",
+  maintaining:"Form halten", productive:"produktiv", peaking:"Höchstform", recovery:"Erholung", unproductive:"unproduktiv", detraining:"Formverlust", overreaching:"Überlastung", strained:"überlastet", no_status:"kein Status"};
+const de = t => DE[String(t).toLowerCase()] || String(t).replace(/_/g, " ").toLowerCase();
+let healthTage = +localStorage.getItem("healthTage") || 30;
+const trendCache = {};
+// Verlauf: [Titel, Sensor, Einheit, Format, besser wenn ("hoch"/"runter"/"")]
+const TRENDS = [
+  ["Ruhepuls", "resting_heart_rate", "bpm", v => num(v, 0), "runter"],
+  ["HRV letzte Nacht", "hrv_last_night_average", "ms", v => num(v, 0), "hoch"],
+  ["Schlaf-Score", "sleep_score", "", v => num(v, 0), "hoch"],
+  ["Schlafdauer", "sleep_duration", "Std", v => hm(v).replace(" Std", ""), "hoch"],
+  ["Schritte", "steps", "", v => num(v, 0), "hoch"],
+  ["Body Battery Höchstwert", "body_battery_highest", "%", v => num(v, 0), "hoch"],
+  ["Stress Ø", "average_stress_level", "", v => num(v, 0), "runter"],
+  ["Trainingsbereitschaft", "training_readiness", "%", v => num(v, 0), "hoch"],
+  ["Gewicht", "weight", "kg", v => num(v, 1), ""],
+];
+
+async function loadHealth(){
+  try {
+    const r = await fetch("/_ha/states", {cache:"no-store"});
+    if (!r.ok) throw r.status;
+    haStates = await r.json();
+  } catch (e) {
+    $("health").innerHTML = `<p class="hint">Home Assistant ist gerade nicht erreichbar.</p>`;
+    return;
+  }
+  renderHealth();
+  loadTrends();
+}
+
+function tile(title, value, unit, sub = "", extra = ""){
+  return `<div class="tile"><span>${title}</span><b>${value}${unit ? `<small>${unit}</small>` : ""}</b>${extra}${sub ? `<p>${sub}</p>` : ""}</div>`;
+}
+
+// Faustregeln aus den Werten von heute (keine ärztliche Einschätzung)
+function hinweise(){
+  const t = [], add = (art, text) => t.push(`<li class="${art}">${text}</li>`);
+  const rhr = gN("resting_heart_rate"), rhr7 = gN("7_day_average_resting_heart_rate");
+  if (rhr != null && rhr7 != null) {
+    if (rhr - rhr7 >= 5) add("achtung", `Ruhepuls ${num(rhr - rhr7, 0)} Schläge über deinem 7-Tage-Schnitt. Das kann an Stress, wenig Schlaf oder einem Infekt liegen: heute lieber locker.`);
+    else if (rhr7 - rhr >= 3) add("gut", `Ruhepuls ${num(rhr7 - rhr, 0)} Schläge unter deinem 7-Tage-Schnitt: gut erholt.`);
+  }
+  const hrv = gE("hrv_status");
+  if (hrv && ["low", "unbalanced", "poor"].includes(hrv.state)) add("achtung", `HRV ist ${de(hrv.state)}: dein Körper erholt sich gerade schlechter als sonst.`);
+  const schlaf = gN("sleep_duration"), bedarf = gN("sleep_need");
+  if (schlaf != null && bedarf != null && bedarf - schlaf >= 45) add("achtung", `Letzte Nacht ${hm(bedarf - schlaf).replace(" Std", "")} Std weniger geschlafen als Garmin für dich empfiehlt. Heute früher ins Bett?`);
+  const opt = gE("optimal_bedtime");
+  if (opt && new Date().getHours() >= 18) add("", `Ideale Schlafenszeit heute: ${new Date(opt.state).toLocaleTimeString("de-DE", {hour:"2-digit", minute:"2-digit"})} Uhr.`);
+  const bb = gN("body_battery");
+  if (bb != null && bb < 25) add("achtung", `Body Battery nur noch ${bb} %. Plane heute nichts Anstrengendes mehr.`);
+  const tr = gN("training_readiness"), rec = gN("recovery_time");
+  if (tr != null && tr >= 75 && !(rec > 0)) add("gut", `Trainingsbereitschaft ${tr} %: guter Tag für ein hartes Training.`);
+  else if (tr != null && tr < 40) add("achtung", `Trainingsbereitschaft nur ${tr} %${rec > 0 ? `, Erholung noch ${num(rec, 0)} Std` : ""}: heute eher locker bewegen.`);
+  const st = gN("steps"), ziel = gN("daily_step_goal");
+  if (st != null && ziel && new Date().getHours() >= 17 && st < ziel) add("", `Noch ${num(ziel - st, 0)} Schritte bis zum Tagesziel, etwa ${num((ziel - st) / 110, 0)} Minuten Spaziergang.`);
+  if (!t.length) add("gut", "Alles im grünen Bereich. 👍");
+  return t.join("");
+}
+
+function renderHealth(){
+  if (!gE("steps") && !gE("body_battery")) {
+    $("health").innerHTML = `<p class="hint">Keine Garmin-Werte in Home Assistant gefunden (Sensoren <code>${GC}…</code>).</p>`;
+    return;
+  }
+  const bb = gN("body_battery"), st = gN("steps"), ziel = gN("daily_step_goal");
+  const deep = gN("deep_sleep") || 0, light = gN("light_sleep") || 0, rem = gN("rem_sleep") || 0, wach = gN("awake_duration") || gN("awake_time") || 0;
+  const ges = deep + light + rem + wach;
+  const PH = [["Tief", deep, "#5B6CFF"], ["Leicht", light, "#8FA3FF"], ["REM", rem, "#C58BFF"], ["Wach", wach, "var(--off)"]];
+  const sync = gE("last_synced");
+  const minAgo = sync ? Math.round((Date.now() - new Date(sync.state)) / 60000) : null;
+  const iMin = gN("intensity_minutes"), iZiel = gN("intensity_minutes_goal");
+  const bp = ["systolisch", "diastolisch"].map(k => (haStates || []).find(e => e.entity_id === "input_number.blutdruck_eingabe_" + k)).filter(e => e && ok(e));
+  const facts = [
+    ["SpO₂ Ø", gN("average_spo2"), " %"], ["Atmung", gN("latest_respiration"), " /min"], ["VO₂max", gN("vo2_max"), ""],
+    ["Fitnessalter", gN("fitness_age"), ` (echt ${num(gN("chronological_age"), 0)})`], ["Gewicht", gN("weight"), " kg"],
+    ["Intensitätsminuten Woche", iMin, iZiel ? ` / ${num(iZiel, 0)}` : ""], ["Etagen", gN("floors_ascended"), ""],
+  ].filter(([, v]) => v != null);
+  if (bp.length === 2) facts.push(["Blutdruck", `${num(bp[0].state, 0)}/${num(bp[1].state, 0)}`, ""]);
+
+  $("health").innerHTML = `<section><div class="bar"><h2>Heute</h2><span class="summary">${minAgo == null ? "" : `Garmin synchronisiert vor ${minAgo < 60 ? minAgo + " Min" : dauer(minAgo * 60)}`}</span></div>
+    <div class="tiles">
+      ${bb == null ? "" : tile("Body Battery", num(bb, 0), "%", `heute ${num(gN("body_battery_lowest"), 0)} bis ${num(gN("body_battery_highest"), 0)} % · +${num(gN("body_battery_charged"), 0)} / −${num(gN("body_battery_drained"), 0)}`, meter(bb / 100))}
+      ${gE("sleep_score") ? tile("Schlaf", num(gN("sleep_score"), 0), "Punkte", `${hm(gN("sleep_duration"))}${gN("sleep_need") ? ` · Bedarf ${hm(gN("sleep_need"))}` : ""}`,
+        ges ? `<span class="stack">${PH.map(([n, v, c]) => `<i style="width:${(v / ges * 100).toFixed(1)}%;background:${c}" title="${n} ${hm(v)}"></i>`).join("")}</span>
+        <span class="legend">${PH.filter(([, v]) => v).map(([n, v, c]) => `<span><i style="background:${c}"></i>${n} ${hm(v).replace(" Std", "")}</span>`).join("")}</span>` : "") : ""}
+      ${st == null ? "" : tile("Schritte", num(st, 0), "", `Ziel ${num(ziel, 0)} · gestern ${num(gN("yesterday_steps"), 0)}`, ziel ? meter(Math.min(1, st / ziel)) : "")}
+      ${gE("resting_heart_rate") ? tile("Ruhepuls", num(gN("resting_heart_rate"), 0), "bpm", `Ø 7 Tage ${num(gN("7_day_average_resting_heart_rate"), 0)} · heute ${num(gN("min_heart_rate"), 0)}–${num(gN("max_heart_rate"), 0)}`) : ""}
+      ${gE("hrv_last_night_average") ? tile("HRV letzte Nacht", num(gN("hrv_last_night_average"), 0), "ms", `${gE("hrv_status") ? de(gE("hrv_status").state) + " · " : ""}Wochen-Ø ${num(gN("hrv_weekly_average"), 0)} ms`) : ""}
+      ${gE("average_stress_level") ? tile("Stress Ø", num(gN("average_stress_level"), 0), "", `${gE("stress_qualifier") ? de(gE("stress_qualifier").state) + " · " : ""}Ruhe ${num(gN("rest_stress_percentage"), 0)} % des Tages`, meter(gN("average_stress_level") / 100)) : ""}
+      ${gE("training_readiness") ? tile("Trainingsbereitschaft", num(gN("training_readiness"), 0), "%", `${gE("training_status") ? de(gE("training_status").state) : ""}${gN("recovery_time") > 0 ? ` · Erholung noch ${num(gN("recovery_time"), 0)} Std` : ""}`, meter(gN("training_readiness") / 100)) : ""}
+    </div></section>
+    <section><div class="bar"><h2>Hinweise</h2><span class="summary">Faustregeln, keine ärztliche Einschätzung</span></div><ul class="tips">${hinweise()}</ul></section>
+    ${facts.length ? `<section><div class="facts">${facts.map(([n, v, u]) => `<span>${n} <b>${typeof v === "number" ? num(v, 1) : v}</b>${u}</span>`).join("")}</div></section>` : ""}`;
+}
+
+// Tageswert = letzter Stundenwert des Tages (Garmin-Werte ändern sich meist einmal am Tag)
+function tageswerte(liste){
+  const tage = {};
+  for (const p of liste || []) {
+    const v = p.mean ?? p.state;
+    if (v == null) continue;
+    const t = new Date(p.start);
+    tage[t.toLocaleDateString("sv")] = {t, v};
+  }
+  return Object.values(tage).sort((a, b) => a.t - b.t);
+}
+const trendDaten = [];
+function trendChart(titel, pts, einheit, fmt, besser){
+  if (pts.length < 2) return `<figure class="chart"><figcaption><span>${titel}</span></figcaption><p class="note">Noch zu wenig Daten.</p></figure>`;
+  const v = pts.map(p => p.v), lo = Math.min(...v), hi = Math.max(...v), rand = (hi - lo) * .15 || 1;
+  const y = x => (38 - (x - lo + rand) / (hi - lo + 2 * rand) * 36).toFixed(2);
+  const xs = i => (i / (pts.length - 1) * 100).toFixed(2);
+  const avg = v.reduce((a, b) => a + b, 0) / v.length;
+  // Trend: letzte 7 Tage gegen den Rest des Zeitraums
+  const neu = v.slice(-7), alt = v.slice(0, -7);
+  let trend = "";
+  if (alt.length >= 3) {
+    const a = alt.reduce((s, x) => s + x, 0) / alt.length, n = neu.reduce((s, x) => s + x, 0) / neu.length, d = (n - a) / (Math.abs(a) || 1);
+    const art = Math.abs(d) < .03 || !besser ? "" : (d > 0) === (besser === "hoch") ? "gut" : "schlecht";
+    trend = `<span class="trend ${art}">${Math.abs(d) < .03 ? "→ stabil" : `${d > 0 ? "↗" : "↘"} ${num(Math.abs(d) * 100, 0)} %`} (7 Tage)</span>`;
+  }
+  const k = trendDaten.push({pts, fmt, einheit}) - 1;
+  const last = pts[pts.length - 1];
+  return `<figure class="chart" data-k="${k}"><figcaption><span>${titel}</span><b>${fmt(last.v)}${einheit ? " " + einheit : ""}</b><small class="hvtxt">Ø ${fmt(avg)}</small></figcaption>
+    <svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="${titel}: zuletzt ${fmt(last.v)}, Schnitt ${fmt(avg)}, ${fmt(lo)} bis ${fmt(hi)}">
+      <line class="avg" x1="0" x2="100" y1="${y(avg)}" y2="${y(avg)}"/><line class="hv" x1="-5" x2="-5" y1="0" y2="40"/>
+      <path d="${pts.map((p, i) => `${i ? "L" : "M"}${xs(i)} ${y(p.v)}`).join("")}"/></svg>
+    <div class="sub"><span>${pts[0].t.toLocaleDateString("de-DE", {day:"numeric", month:"short"})}</span>${trend}<span>${fmt(lo)}–${fmt(hi)}</span></div></figure>`;
+}
+async function loadTrends(){
+  document.querySelectorAll("#h-tage button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.t === healthTage));
+  const ids = TRENDS.map(([, id]) => GC + id).join(",");
+  const key = healthTage;
+  try {
+    if (!trendCache[key] || Date.now() - trendCache[key].zeit > 600000) {
+      const r = await fetch(`/_api/ha/stats?ids=${ids}&days=${healthTage}&period=hour`, {cache:"no-store"});
+      if (!r.ok) throw r.status;
+      trendCache[key] = {zeit: Date.now(), d: await r.json()};
+    }
+  } catch (e) {
+    $("trends").innerHTML = `<p class="hint">${e === 401 ? "Der Helfer braucht den HA-Token: in Dockge beim Service „helfer“ <code>HA_TOKEN</code> durchreichen." : "Verlauf gerade nicht erreichbar (Helfer oder Home Assistant)."}</p>`;
+    return;
+  }
+  trendDaten.length = 0;
+  const d = trendCache[key].d;
+  const html = TRENDS.map(([t, id, e, f, b]) => d[GC + id] ? trendChart(t, tageswerte(d[GC + id]), e, f, b) : "").join("");
+  $("trends").innerHTML = html || `<p class="hint">Home Assistant hat für diese Werte noch keine Langzeit-Statistik.</p>`;
+}
+$("h-tage").onclick = e => {
+  const b = e.target.closest("[data-t]");
+  if (!b) return;
+  healthTage = +b.dataset.t; localStorage.setItem("healthTage", healthTage); loadTrends();
+};
+// Drüberfahren: Wert des Tages unter dem Zeiger zeigen
+$("trends").onpointermove = e => {
+  const svg = e.target.closest("svg"), fig = svg?.closest("[data-k]");
+  if (!fig) return;
+  const {pts, fmt, einheit} = trendDaten[fig.dataset.k], r = svg.getBoundingClientRect();
+  const i = Math.max(0, Math.min(pts.length - 1, Math.round((e.clientX - r.left) / r.width * (pts.length - 1))));
+  const x = (i / (pts.length - 1) * 100).toFixed(2);
+  svg.querySelector(".hv").setAttribute("x1", x); svg.querySelector(".hv").setAttribute("x2", x);
+  fig.querySelector(".hvtxt").textContent = `${pts[i].t.toLocaleDateString("de-DE", {weekday:"short", day:"numeric", month:"short"})}: ${fmt(pts[i].v)}${einheit ? " " + einheit : ""}`;
+};
+$("trends").onpointerleave = () => loadTrendsReset();
+function loadTrendsReset(){
+  document.querySelectorAll("#trends [data-k]").forEach(fig => {
+    const {pts, fmt} = trendDaten[fig.dataset.k];
+    fig.querySelector(".hv").setAttribute("x1", -5); fig.querySelector(".hv").setAttribute("x2", -5);
+    fig.querySelector(".hvtxt").textContent = "Ø " + fmt(pts.reduce((s, p) => s + p.v, 0) / pts.length);
+  });
+}
+
 // ===== Einstellungen =====
 let draft = null; // Arbeitskopie, wird erst mit „Speichern“ übernommen
 
@@ -699,6 +917,7 @@ loadKuma();
 setInterval(() => { loadKuma(); loadWebsites(); }, 60000);
 setInterval(() => { if (!$("p-zuhause").hidden) loadHA(); }, 30000);
 setInterval(() => { if (!$("p-server").hidden) loadPVE(); }, 10000);
+setInterval(() => { if (!$("p-health").hidden) loadHealth(); }, 5 * 60000);
 setInterval(loadWeather, 30 * 60000);
 </script>
 </body>
