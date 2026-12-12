@@ -153,9 +153,9 @@ def gecacht(art, key, sekunden, fn):
     try:
         wert = fn(key)
     except Exception:
-        if alt:  # lieber alte Daten als gar keine
-            return alt[1]
-        return None
+        # lieber alte Daten als gar keine; ohne alte Daten 60 s warten statt den Dienst zu bestürmen
+        MEDIEN_CACHE[(art, key)] = (time.time() - sekunden + 60, alt[1] if alt else None)
+        return alt[1] if alt else None
     MEDIEN_CACHE[(art, key)] = (time.time(), wert)
     return wert
 
@@ -213,8 +213,14 @@ def twitch_parsen(login, antwort):
 
 
 def markt(symbol):
-    d = json.loads(holen(f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=1mo&interval=1d"))
-    return markt_parsen(symbol, d)
+    for server in ("query1", "query2"):  # Yahoo lehnt manchmal einen der beiden ab
+        try:
+            d = json.loads(holen(f"https://{server}.finance.yahoo.com/v8/finance/chart/{symbol}?range=1mo&interval=1d"))
+            return markt_parsen(symbol, d)
+        except Exception:
+            if server == "query2":
+                raise
+            time.sleep(0.5)
 
 
 def markt_parsen(symbol, d):
@@ -236,7 +242,10 @@ MEDIEN = {  # art -> (Parameter, Muster, Cache-Sekunden, Abruf)
 
 def medien(art, liste):
     _, _, sek, fn = MEDIEN[art]
-    werte = list(POOL.map(lambda k: gecacht(art, k, sek, fn), liste))
+    if art == "markt":  # Yahoo mag keine parallelen Anfragen
+        werte = [gecacht(art, k, sek, fn) for k in liste]
+    else:
+        werte = list(POOL.map(lambda k: gecacht(art, k, sek, fn), liste))
     if art == "youtube":
         alle = [v for w in werte if w for v in w]
         return sorted(alle, key=lambda v: v["zeit"], reverse=True)[:30]
