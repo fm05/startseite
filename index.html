@@ -39,25 +39,30 @@ header+section{margin-top:3.5rem}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem;margin-bottom:.8rem}
 h2{font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
 .summary{color:var(--dim);font-size:.95rem}
-.bar .switch{margin-left:auto}
 
-.switch{display:inline-flex;padding:3px;background:var(--panel);border:1px solid var(--line);border-radius:999px}
-.switch button{font:inherit;font-size:.9rem;color:var(--dim);background:none;border:0;border-radius:999px;padding:.3rem .9rem;cursor:pointer}
-.switch button[aria-pressed=true]{background:var(--star);color:var(--night);font-weight:600}
+/* Websites: beim Drüberfahren Weg wählen (Lokal oder Cloudflare) */
+.list li{position:relative}
+.via{position:absolute;right:1.2rem;top:50%;transform:translateY(-50%);display:flex;gap:.4rem;opacity:0;pointer-events:none;transition:opacity .15s}
+.list li:hover .via,.list li:focus-within .via{opacity:1;pointer-events:auto}
+@media(hover:none){.via{opacity:1;pointer-events:auto}}
+.via a{padding:.3rem .8rem;font-size:.85rem;color:var(--dim);background:var(--night);border:1px solid var(--line);border-radius:999px;text-decoration:none}
+.via a:hover,.via a:focus-visible{color:var(--night);background:var(--star);border-color:var(--star)}
 
 .list{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .list li{border-bottom:1px solid var(--line)}
 @media(min-width:880px){.list li:nth-child(odd){border-right:1px solid var(--line)}}
-.list a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.25rem 1rem;padding:.95rem 1.2rem;text-decoration:none}
-.list a:hover{background:#18223B}
+.list li>a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.25rem 1rem;padding:.95rem 1.2rem;text-decoration:none}
+.list li>a:hover{background:#18223B}
 .name{font-weight:550;font-size:1.05rem}
 .host{grid-column:2;color:var(--dim);font-size:.85rem;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.host .only{color:var(--warn)}
 .uptime{grid-row:1/3;grid-column:3;color:var(--dim);font-size:.9rem;font-variant-numeric:tabular-nums;text-align:right}
-.dot{grid-row:1/3;width:.7rem;height:.7rem;border-radius:50%;background:var(--off)}
-.dot.up{background:var(--up);box-shadow:0 0 0 4px #7BD88F22}
+/* Logo mit Status-Punkt unten rechts */
+.logo{grid-row:1/3;position:relative;width:2.4rem;height:2.4rem;display:grid;place-items:center;border-radius:10px;background:#0E1528;border:1px solid var(--line);font-size:1.1rem;color:var(--dim)}
+.logo img{width:1.55rem;height:1.55rem;object-fit:contain}
+.dot{position:absolute;right:-.25rem;bottom:-.25rem;width:.75rem;height:.75rem;border-radius:50%;background:var(--off);border:2px solid var(--panel)}
+.dot.up{background:var(--up)}
 .dot.pending{background:var(--warn)}
-.dot.down{background:var(--down);box-shadow:0 0 0 4px #FF6B5E33;animation:blink 1.2s ease-in-out infinite}
+.dot.down{background:var(--down);animation:blink 1.2s ease-in-out infinite}
 @keyframes blink{50%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){.dot.down{animation:none}}
 
@@ -87,10 +92,6 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
   <div class="bar">
     <h2 id="h-dienste">Dienste</h2>
     <span class="summary" id="summary"></span>
-    <div class="switch" role="group" aria-label="Links öffnen über">
-      <button type="button" data-mode="lokal">Lokal</button>
-      <button type="button" data-mode="cloud">Cloudflare</button>
-    </div>
   </div>
   <ul class="list" id="dienste"></ul>
 </section>
@@ -110,20 +111,21 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 
 <script>
 // ===== Hier Dienste und Links pflegen =====
-// lokal = Adresse im Heimnetz/Tailscale, cloud = Adresse über Cloudflare (leer = nur Tailscale, seit 12.12. für alle Admin-Dienste so gewollt)
+// url = Adresse im Heimnetz (von unterwegs über Tailscale). Admin-Dienste gibt es seit 12.12. bewusst nicht über Cloudflare.
+// icon = Datei in icons/ (Logos von github.com/homarr-labs/dashboard-icons)
 // kuma = Name des Monitors in Uptime Kuma (Status-Seite "homelab")
 const DIENSTE = [
-  {name:"Proxmox",        lokal:"https://192.168.178.130:8006", cloud:"", kuma:"Proxmox"},
-  {name:"Home Assistant", lokal:"http://192.168.178.131:8123",  cloud:"", kuma:"Home Assistant"},
-  {name:"Immich",         lokal:"http://192.168.178.124:2283",  cloud:"", kuma:"Immich"},
-  {name:"Dockge",         lokal:"http://192.168.178.154:5001",  cloud:"", kuma:"Dockge"},
-  {name:"OpenMediaVault", lokal:"http://192.168.178.124",       cloud:"", kuma:"OpenMediaVault"},
-  {name:"Uptime Kuma",    lokal:"http://192.168.178.36:3001",   cloud:"", kuma:"@kuma"},
+  {name:"Proxmox", icon:"proxmox.svg",        url:"https://192.168.178.130:8006", kuma:"Proxmox"},
+  {name:"Home Assistant", icon:"home-assistant.svg", url:"http://192.168.178.131:8123",  kuma:"Home Assistant"},
+  {name:"Immich", icon:"immich.svg",         url:"http://192.168.178.124:2283",  kuma:"Immich"},
+  {name:"Dockge", icon:"dockge.svg",         url:"http://192.168.178.154:5001",  kuma:"Dockge"},
+  {name:"OpenMediaVault", icon:"openmediavault.svg", url:"http://192.168.178.124",       kuma:"OpenMediaVault"},
+  {name:"Uptime Kuma", icon:"uptime-kuma.svg",    url:"http://192.168.178.36:3001",   kuma:"@kuma"},
 ];
-// check = Ordner im Websites-Stack, wird über /_check/<ordner> geprüft. Lokal hat jede Website einen eigenen Port.
+// check = Ordner im Websites-Stack (/_check/<ordner>). Klick öffnet passend zur Adresse dieser Seite, beim Drüberfahren kann man wählen.
 const WEBSITES = [
-  {name:"Sternenhimmel", lokal:"http://192.168.178.154:8081", cloud:"https://sterne.fm05.link", check:"sterne"},
-  {name:"Fotos",         lokal:"http://192.168.178.154:8082", cloud:"https://fotos.fm05.link",  check:"fotos"},
+  {name:"Sternenhimmel", icon:"✦", lokal:"http://192.168.178.154:8081", cloud:"https://sterne.fm05.link", check:"sterne"},
+  {name:"Fotos", icon:"◎",       lokal:"http://192.168.178.154:8082", cloud:"https://fotos.fm05.link",  check:"fotos"},
 ];
 const LESEZEICHEN = [
   {name:"FRITZ!Box", url:"http://192.168.178.1"},
@@ -147,12 +149,8 @@ function tick(){
 tick(); setInterval(tick, 1000);
 
 
-// Lokal / Cloudflare: gemerkt; ohne Wahl entscheidet die Adresse, über die die Seite geöffnet wurde
-const auto = location.hostname.endsWith("fm05.link") ? "cloud" : "lokal";
-let mode = localStorage.getItem("zugang") || auto;
-document.querySelectorAll(".switch button").forEach(b => b.onclick = () => {
-  mode = b.dataset.mode; localStorage.setItem("zugang", mode); renderDienste(); renderWebsites();
-});
+// Websites: Klick öffnet über Cloudflare, wenn diese Seite über fm05.link offen ist, sonst lokal
+const viaCloud = location.hostname.endsWith("fm05.link");
 
 let kuma = null;     // {name: {status, uptime}} oder null, wenn Kuma nicht erreichbar
 let webStatus = {};  // {ordner: true/false}
@@ -160,18 +158,16 @@ let webStatus = {};  // {ordner: true/false}
 const STATUS_TEXT = {up:"läuft", down:"down", pending:"prüft…", maintenance:"Wartung", unknown:"Status unbekannt"};
 const KUMA_CODE = {0:"down", 1:"up", 2:"pending", 3:"maintenance"};
 
-function row(name, url, hostHtml, state, uptime){
-  return `<li><a href="${url}"><span class="dot ${state}" title="${STATUS_TEXT[state]}" aria-label="${STATUS_TEXT[state]}"></span>
-    <span class="name">${name}</span><span class="host">${hostHtml}</span>
-    <span class="uptime">${uptime ?? ""}</span></a></li>`;
+function row(name, url, state, uptime, extra = "", icon = ""){
+  const logo = icon.endsWith(".svg") ? `<img src="icons/${icon}" alt="">` : icon;
+  return `<li><a href="${url}"><span class="logo">${logo}<span class="dot ${state}" title="${STATUS_TEXT[state]}" aria-label="${STATUS_TEXT[state]}"></span></span>
+    <span class="name">${name}</span><span class="host">${host(url)}</span>
+    <span class="uptime">${uptime ?? ""}</span></a>${extra}</li>`;
 }
 
 function renderDienste(){
-  document.querySelectorAll(".switch button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
   let up = 0, known = 0;
   $("dienste").innerHTML = DIENSTE.map(s => {
-    const url = (mode === "cloud" && s.cloud) || s.lokal;
-    const nurLokal = mode === "cloud" && !s.cloud;
     let state = "unknown", uptime;
     if (s.kuma === "@kuma") state = kuma ? "up" : "unknown";
     else if (kuma && kuma[s.kuma]) {
@@ -179,8 +175,7 @@ function renderDienste(){
       if (kuma[s.kuma].uptime != null) uptime = (kuma[s.kuma].uptime * 100).toFixed(kuma[s.kuma].uptime === 1 ? 0 : 1).replace(".", ",") + " %";
     }
     if (state !== "unknown") { known++; if (state === "up") up++; }
-    const hostHtml = host(url) + (nurLokal ? ` <span class="only">· nur Heimnetz/Tailscale</span>` : "");
-    return row(s.name, url, hostHtml, state, uptime);
+    return row(s.name, s.url, state, uptime, "", s.icon);
   }).join("");
   $("summary").textContent = kuma ? (up === known ? `alle ${known} laufen` : `${up} von ${known} laufen`) : "Status nicht erreichbar";
 }
@@ -188,8 +183,8 @@ function renderDienste(){
 function renderWebsites(){
   $("websites").innerHTML = WEBSITES.map(w => {
     const st = webStatus[w.check];
-    const url = mode === "cloud" ? w.cloud : w.lokal;
-    return row(w.name, url, host(url), st === undefined ? "unknown" : st ? "up" : "down");
+    const via = `<span class="via"><a href="${w.lokal}">Lokal</a><a href="${w.cloud}">Cloudflare</a></span>`;
+    return row(w.name, viaCloud ? w.cloud : w.lokal, st === undefined ? "unknown" : st ? "up" : "down", undefined, via, w.icon);
   }).join("");
 }
 
