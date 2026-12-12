@@ -1,72 +1,111 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-stil="ruhig">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Desktop</title>
 <!-- Hintergrund für Wallpaper Engine (Web-Wallpaper): http://192.168.178.154:8080/desktop/ . Nichts klickbar.
-     Bewusst statisch: Wallpaper Engine lädt keine Daten nach. Nur die Uhr läuft (rechnet im Browser).
-     Die Karte unten von Hand pflegen, wenn sich im Homelab etwas ändert. -->
+     Uhr rechnet im Browser. Wetter (Open-Meteo) und Einstellungen (Tab „Einstellungen“ → Desktop) holt die Seite
+     beim Laden und alle 30 Minuten; klappt das nicht, bleibt einfach nur die Uhr. -->
 <style>
-:root{--bg:#0A0A0A;--line:#2E2E2E;--fg:#E8E6E1;--dim:#8A8883;--acc:#FFB347}
+:root{--bg:#F2EDE6;--fg:#1D1B18;--dim:#6E675E;--line:#E2DAD0;--acc:#1D1B18;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --num:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--num-w:400}
+[data-stil=glas]{--bg:#2A2F55;--fg:#fff;--dim:#E1E4F2bb;--line:#ffffff33;--acc:#fff;--num:var(--sans);--num-w:200}
+[data-stil=brutal]{--bg:#F1ECE1;--fg:#000;--dim:#3A3A3A;--line:#000;--acc:#FF4A1C;--sans:"Arial Narrow","Helvetica Neue",Arial,sans-serif;--num:Impact,"Arial Narrow Bold",Arial,sans-serif}
+[data-stil=nacht]{--bg:#0C1222;--fg:#ECE6D6;--dim:#8E98AE;--line:#222D48;--acc:#ECE6D6;--num:var(--sans);--num-w:250}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;cursor:default;user-select:none;pointer-events:none}
-body{background:var(--bg);color:var(--fg);font:400 .9vw/1.5 ui-monospace,"Cascadia Mono","JetBrains Mono",Consolas,Menlo,monospace}
-/* feines Raster wie Millimeterpapier */
-body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:4vw 4vw;opacity:.25}
+body{background:var(--bg);color:var(--fg);font:400 1vw/1.4 var(--sans)}
+[data-stil=glas] body{background:radial-gradient(40% 50% at 15% 20%,#FF8FB1aa,transparent 70%),radial-gradient(45% 55% at 85% 15%,#7FB8FFaa,transparent 70%),radial-gradient(50% 60% at 60% 90%,#B69CFFaa,transparent 70%),var(--bg)}
+[data-stil=nacht] body{background:radial-gradient(ellipse 90% 60% at 80% -10%,#1B2750,transparent 70%),var(--bg)}
 
-.time{position:fixed;left:6vw;bottom:8vh}
-.clock{font-size:10vw;font-weight:300;line-height:.85;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
-.date{margin-top:1.4vw;font-size:1.3vw;color:var(--dim);letter-spacing:.04em}
-.date b{color:var(--acc);font-weight:400}
+.time{position:fixed;left:6vw;bottom:9vh}
+.clock{font-family:var(--num);font-weight:var(--num-w);font-size:11vw;line-height:.85;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.clock small{font-size:.25em;color:var(--dim);letter-spacing:0;margin-left:.2em}
+.date{margin-top:1.6vw;font-size:1.5vw;color:var(--dim)}
 
-.map{position:fixed;right:5vw;top:9vh;white-space:pre;font-size:.82vw;line-height:1.55;color:var(--dim)}
-.map b{color:var(--fg);font-weight:500}
-.map i{color:var(--acc);font-style:normal}
-.map u{text-decoration:none;color:#5E5C58}
+.wx{position:fixed;right:6vw;bottom:9vh;text-align:right}
+.wx[hidden]{display:none}
+.now{display:flex;align-items:center;justify-content:flex-end;gap:1.2vw}
+.now .ico{font-size:4.5vw;line-height:1}
+.now .temp{font-family:var(--num);font-weight:var(--num-w);font-size:6vw;line-height:.9;font-variant-numeric:tabular-nums}
+.what{margin-top:.6vw;font-size:1.4vw}
+.meta{margin-top:.3vw;font-size:1.05vw;color:var(--dim);font-variant-numeric:tabular-nums}
+.days{display:flex;justify-content:flex-end;gap:.8vw;margin-top:2vw}
+.day{width:5.2vw;padding:.8vw 0;text-align:center;border:1px solid var(--line);border-radius:1vw;font-variant-numeric:tabular-nums}
+.day b{display:block;font-weight:500;font-size:.95vw}
+.day span{display:block;font-size:1.6vw;line-height:1.5}
+.day small{font-size:.9vw;color:var(--dim)}
+[data-stil=glas] .day{background:#ffffff1f;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+[data-stil=brutal] .day{border:.2vw solid #000;border-radius:0;background:#fff;box-shadow:.35vw .35vw 0 #000}
+[data-stil=brutal] .clock,[data-stil=brutal] .now .temp{letter-spacing:-.01em}
+[data-stil=brutal] .date{color:var(--fg);text-transform:uppercase;letter-spacing:.06em}
+[data-stil=brutal] .what{color:var(--acc);text-transform:uppercase;font-weight:700}
 </style>
 </head>
 <body>
-
-<pre class="map" aria-hidden="true"><i>// homelab</i>
-
-<b>internet</b>
-   │
-   ├─ cloudflare ── fm05.link · sterne · fotos   <u>(nur mit Login)</u>
-   │
-<b>fritz!box</b> ─────────────────────────── .1
-   │
-   └─ <b>pve</b>  proxmox ve ─────────────────── .130
-        │
-        ├─ vm 100  haos ............ .131   home assistant
-        ├─ vm 107  omv ............. .124   nas · immich
-        ├─ ct 101  docker .......... .154   dockge · websites
-        ├─ ct 102  immich-ml ....... .100   ki-erkennung (gpu)
-        ├─ ct 104  uptimekuma ...... .36    überwachung
-        ├─ ct 105  cloudflared ..... .161   tunnel
-        └─ ct 120  tailscale ....... .120   von unterwegs
-
-<u>192.168.178.0/24</u></pre>
-
 <div class="time">
   <div class="clock" id="clock">--:--</div>
   <div class="date" id="date"></div>
 </div>
+<div class="wx" id="wx" hidden></div>
 
 <script>
+// gleiche Standardwerte wie in index.html (STANDARD.ort / STANDARD.desktop)
+let ort = {lat:49.58, lon:10.61, name:"Neustadt a. d. Aisch"};
+let d = {stil:"ruhig", tage:5, sonne:true, sekunden:false};
+const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");
+const hm = iso => iso ? iso.slice(11, 16) : "–";
+
 function tick(){
-  const d = new Date();
-  document.getElementById("clock").textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const n = new Date();
+  $("clock").innerHTML = `${pad(n.getHours())}:${pad(n.getMinutes())}` + (d.sekunden ? `<small>${pad(n.getSeconds())}</small>` : "");
   // Kalenderwoche nach ISO 8601
-  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const t = new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()));
   t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
   const kw = Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7);
-  document.getElementById("date").innerHTML = `${d.toLocaleDateString("de-DE", {weekday:"long", day:"numeric", month:"long"}).toLowerCase()} <b>·</b> kw ${kw}`;
+  $("date").textContent = `${n.toLocaleDateString("de-DE", {weekday:"long", day:"numeric", month:"long"})} · KW ${kw}`;
 }
-tick();
+
+// WMO-Wettercodes → Zeichen + Text
+function wetter(c){
+  if (c === 0) return ["☀", "Klar"];
+  if (c <= 2) return ["⛅", "Leicht bewölkt"];
+  if (c === 3) return ["☁", "Bedeckt"];
+  if (c <= 48) return ["🌫", "Nebel"];
+  if (c <= 57) return ["🌦", "Nieselregen"];
+  if (c <= 67 || (c >= 80 && c <= 82)) return ["🌧", "Regen"];
+  if (c <= 77 || c === 85 || c === 86) return ["❄", "Schnee"];
+  return ["⛈", "Gewitter"];
+}
+
+async function laden(){
+  try {
+    const s = await (await fetch("/_api/settings", {cache:"no-store"})).json();
+    if (s.ort) ort = s.ort;
+    d = {...d, ...s.desktop};
+  } catch {}
+  document.documentElement.dataset.stil = d.stil;
+  tick();
+  try {
+    const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${ort.lat}&longitude=${ort.lon}&current=temperature_2m,apparent_temperature,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&timezone=Europe%2FBerlin&forecast_days=8`)).json();
+    const [ico, txt] = wetter(w.current.weather_code), t = w.daily, r = Math.round;
+    const tage = t.time.slice(1, 1 + +d.tage).map((x, i) => `<div class="day"><b>${new Date(x).toLocaleDateString("de-DE", {weekday:"short"})}</b>
+      <span>${wetter(t.weather_code[i + 1])[0]}</span><small>${r(t.temperature_2m_max[i + 1])}° / ${r(t.temperature_2m_min[i + 1])}°</small></div>`).join("");
+    $("wx").innerHTML = `<div class="now"><span class="ico">${ico}</span><span class="temp">${r(w.current.temperature_2m)}°</span></div>
+      <div class="what">${txt} in ${ort.name}</div>
+      <div class="meta">gefühlt ${r(w.current.apparent_temperature)}° · heute ${r(t.temperature_2m_min[0])}° bis ${r(t.temperature_2m_max[0])}° · Regen ${t.precipitation_probability_max[0] ?? 0} %</div>
+      ${d.sonne ? `<div class="meta">Sonne ${hm(t.sunrise[0])} – ${hm(t.sunset[0])}</div>` : ""}
+      ${tage ? `<div class="days">${tage}</div>` : ""}`;
+    $("wx").hidden = false;
+  } catch { $("wx").hidden = true; }
+}
+laden();
 setInterval(tick, 1000);
+setInterval(laden, 30 * 60000);
 </script>
 </body>
 </html>

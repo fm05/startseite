@@ -10,9 +10,9 @@ Homelab-Dashboard (ersetzt Glance). Wird vom Dockge-Stack `websites` (CT 101) je
 - Websites-Status: `/_check/<ordner>` vom selben nginx
 - Wetter: Open-Meteo (ohne Schlüssel)
 - Tabs: Übersicht (von jedem Bereich das Wichtigste), Homelab, Zuhause, Gesundheit, Medien, Server, Einstellungen. Gemerkt und verlinkbar (`#zuhause`). Ab 1100 px Breite als Leiste links.
-- Designs (Einstellungen → Design): Klar (Systemschrift, folgt hell/dunkel des Systems), Terminal (Monospace, ASCII-Akzente), Nacht, Hell. Farben als CSS-Variablen je `data-theme`.
+- Designs (Einstellungen → Design): Klar (Systemschrift, folgt hell/dunkel des Systems), Terminal (Monospace, ASCII-Akzente), Nacht, Hell, Ruhig (Creme, Serifen), Brutal (dicke Rahmen, Orange), Glas (Farbverlauf, durchscheinend). Farben als CSS-Variablen je `data-theme`.
 - Zuhause: Home Assistant über nginx `/_ha/states` (nur GET). Token `HA_TOKEN` in der Dockge-.env des Stacks `websites`, er bleibt auf dem Server.
 - Server: Proxmox über nginx `/_pve/…` (nur GET, nur `cluster/resources` und `rrddata`). Token `PVE_TOKEN=root@pam!dashboard=…` (Rolle PVEAuditor, nur lesen) in derselben .env. Neue VMs/CTs erscheinen von selbst.
 - Gesundheit: Garmin Connect über Home Assistant (`sensor.garmin_connect_*`). Heute-Werte aus `/_ha/states`, Verlauf aus der HA-Langzeit-Statistik über den Helfer (`/_api/ha/stats`, braucht `HA_TOKEN` im Service `helfer`). Hinweise sind einfache Faustregeln im Script (`hinweise()`).
 - Medien: YouTube (RSS, ohne Shorts), und Twitch (live?) holt der Helfer (`/_api/medien/…`, mit Cache). Kanäle im Tab Einstellungen.
-- Desktop-Hintergrund: `desktop/index.html`, für Wallpaper Engine per „Von URL öffnen“ `http://192.168.178.154:8080/desktop/` (lokal, ohne Login). Bewusst statisch: Uhr, Datum, Kalenderwoche und eine ASCII-Karte des Homelabs. Die Karte von Hand pflegen, wenn sich etwas ändert.
+- Desktop-Hintergrund: `desktop/index.html`, für Wallpaper Engine per „Von URL öffnen“ `http://192.168.178.154:8080/desktop/` (lokal, ohne Login). Uhr, Datum, Kalenderwoche und Wetter (Open-Meteo, alle 30 Min.). Design, Vorhersage-Tage, Sonnenzeiten und Sekunden unter Einstellungen → Desktop (`desktop` in den Settings). Ohne Netz bleibt nur die Uhr.

@@ -37,7 +37,6 @@
   --night:#0A0A0A;--panel:#0A0A0A;--tile:#111111;--hover:#161616;--line:#2E2E2E;--star:#E8E6E1;--dim:#9A9893;--off:#4D4C49;--glow:transparent;
   --up:#8FE388;--warn:#FFB347;--down:#FF6B5E;--accent:#FFB347;--on-accent:#0A0A0A;
 }
-:root:is([data-theme=apple],[data-theme=terminal]) .sky{display:none}
 :root[data-theme=terminal] h2{font-size:.95rem;text-transform:uppercase;letter-spacing:.12em;font-weight:500}
 :root[data-theme=terminal] h2::before{content:"// ";color:var(--accent)}
 :root[data-theme=terminal] .meter{height:8px;border-radius:0;background:repeating-linear-gradient(90deg,var(--line) 0 5px,transparent 5px 7px)}
@@ -46,6 +45,39 @@
 :root[data-theme=terminal] .meter.bad i{color:var(--down)}
 :root[data-theme=terminal] .tabs button[aria-selected=true]::before{content:"> "}
 :root[data-theme=terminal] .clock{font-stretch:100%;letter-spacing:-.04em}
+/* Ruhig: warmes Creme, dunkle Schrift, große Serifen-Überschriften (Mac-App-Werbeseiten) */
+:root[data-theme=ruhig]{
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--font-num:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --r:18px;--clock-w:400;
+  --night:#F2EDE6;--panel:#FBF8F3;--tile:#EFE9E0;--hover:#F5F0E8;--line:#E2DAD0;--star:#1D1B18;--dim:#6E675E;--off:#B8AFA3;--glow:transparent;
+  --up:#3F8A4E;--warn:#B06A1B;--down:#C2412D;--accent:#1D1B18;--on-accent:#F2EDE6;
+}
+:root[data-theme=ruhig] h2,:root[data-theme=ruhig] .card h3{font-family:var(--font-num);font-weight:500;letter-spacing:-.01em}
+:root[data-theme=ruhig] :is(.list,.set,.card,.hint,.guests,.savebar){box-shadow:0 1px 2px #1d1b180a,0 8px 24px #1d1b180d}
+/* Brutal: Creme, dicke schwarze Rahmen, harte Schatten, Signal-Orange */
+:root[data-theme=brutal]{
+  --font:"Arial Narrow","Helvetica Neue",Arial,system-ui,sans-serif;--font-num:Impact,"Arial Narrow Bold","Helvetica Neue",Arial,sans-serif;
+  --r:0px;--clock-w:400;
+  --night:#F1ECE1;--panel:#FFFFFF;--tile:#F1ECE1;--hover:#FFE3D6;--line:#000000;--star:#000000;--dim:#3A3A3A;--off:#9A9A9A;--glow:transparent;
+  --up:#00A33C;--warn:#E08A00;--down:#FF2A00;--accent:#FF4A1C;--on-accent:#000000;
+}
+:root[data-theme=brutal] :is(.list,.set,.card,.hint,.guests,.savebar,.person){border-width:3px;box-shadow:6px 6px 0 #000}
+:root[data-theme=brutal] :is(.card,.list li>a):hover{background:var(--accent)}
+:root[data-theme=brutal] h2{font-family:var(--font-num);font-size:2rem;text-transform:uppercase;letter-spacing:.01em;font-weight:400}
+:root[data-theme=brutal] .clock{letter-spacing:-.02em}
+:root[data-theme=brutal] .tabs button[aria-selected=true]{background:#000;color:#fff}
+:root[data-theme=brutal] :is(.logo,.lamp,input,select,button.btn,.marks a,.chips button){border:2px solid #000;border-radius:0}
+/* Glas: weicher Farbverlauf, durchscheinende, unscharfe Flächen */
+:root[data-theme=glas]{
+  --r:22px;--clock-w:300;
+  --night:#1B1F3A;--panel:#ffffff1f;--tile:#ffffff14;--hover:#ffffff2e;--line:#ffffff33;--star:#FFFFFF;--dim:#E1E4F2bb;--off:#ffffff55;--glow:transparent;
+  --up:#7CF2B0;--warn:#FFD27A;--down:#FF8A80;--accent:#FFFFFF;--on-accent:#1B1F3A;
+}
+:root[data-theme=glas] body{background:radial-gradient(40% 50% at 15% 20%,#FF8FB1aa,transparent 70%),radial-gradient(45% 55% at 85% 15%,#7FB8FFaa,transparent 70%),radial-gradient(50% 60% at 60% 90%,#B69CFFaa,transparent 70%),#2A2F55;background-attachment:fixed}
+:root[data-theme=glas] :is(.list,.set,.card,.hint,.guests,.savebar,.person,.tabs){-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);box-shadow:0 10px 40px #0a0f2a33}
+:root[data-theme=glas] .tabs{background:var(--panel);border:1px solid var(--line)!important;border-radius:var(--r);padding:.6rem}
+:root[data-theme=glas] select option{color:#000}
+:root:is([data-theme=apple],[data-theme=terminal],[data-theme=ruhig],[data-theme=brutal],[data-theme=glas]) .sky{display:none}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--night)}
 body{min-height:100vh;color:var(--star);font:400 1rem/1.5 var(--font);font-optical-sizing:auto;
@@ -346,13 +378,13 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 </div>
 
 <div role="tabpanel" id="p-settings" aria-labelledby="tab-settings" hidden>
-  <nav class="subnav" aria-label="Einstellungen"><a href="#s-allgemein">Allgemein</a><a href="#s-dienste">Dienste</a><a href="#s-websites">Websites</a><a href="#s-lesezeichen">Lesezeichen</a><a href="#s-medien">Medien</a><a href="#s-zuhause">Zuhause</a></nav>
+  <nav class="subnav" aria-label="Einstellungen"><a href="#s-allgemein">Allgemein</a><a href="#s-dienste">Dienste</a><a href="#s-websites">Websites</a><a href="#s-lesezeichen">Lesezeichen</a><a href="#s-medien">Medien</a><a href="#s-zuhause">Zuhause</a><a href="#s-desktop">Desktop</a></nav>
   <section id="s-allgemein">
     <div class="bar"><h2>Allgemein</h2></div>
     <div class="set">
       <label class="field"><span>Start-Tab</span><select id="s-start"><option value="start">Übersicht</option><option value="homelab">Homelab</option><option value="zuhause">Zuhause</option><option value="health">Gesundheit</option><option value="medien">Medien</option><option value="server">Server</option><option value="zuletzt">der zuletzt offene</option></select></label>
       <label class="field"><span>Sekunden anzeigen</span><input type="checkbox" id="s-sek"></label>
-      <label class="field"><span>Design</span><select id="s-theme"><option value="apple">Klar (wie das System, hell oder dunkel)</option><option value="terminal">Terminal (Monospace, ASCII-Akzente)</option><option value="dunkel">Nacht (Sternenhimmel)</option><option value="hell">Hell (Papier)</option></select></label>
+      <label class="field"><span>Design</span><select id="s-theme"><option value="apple">Klar (wie das System, hell oder dunkel)</option><option value="terminal">Terminal (Monospace, ASCII-Akzente)</option><option value="dunkel">Nacht (Sternenhimmel)</option><option value="hell">Hell (Papier)</option><option value="ruhig">Ruhig (Creme, Serifen)</option><option value="brutal">Brutal (dicke Rahmen, Orange)</option><option value="glas">Glas (Farbverlauf, durchscheinend)</option></select></label>
       <div class="field"><span>Akzentfarbe</span><span><input type="color" id="s-akzent" aria-label="Akzentfarbe"> <button class="btn" type="button" id="s-akzent-reset">Standard</button></span></div>
       <div class="field"><span>Wetter-Ort</span>
         <div><input id="s-ort" placeholder="Ort suchen, z. B. Erlangen" aria-label="Wetter-Ort"> <button class="btn" type="button" id="s-ort-suche">Suchen</button>
@@ -368,6 +400,13 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
     <h3 style="margin-top:1.2rem">Twitch</h3><ul class="edit" id="e-twitch"></ul><p><button class="btn" type="button" data-add="twitch">Twitch-Kanal hinzufügen</button></p>
   </div></section>
   <section id="s-zuhause"><div class="bar"><h2>Zuhause</h2><span class="summary">Bereiche an- oder ausschalten, einzelne Geräte nur bei Bedarf</span></div><div class="set" id="e-ha"><p class="note">Lade Home Assistant…</p></div></section>
+  <section id="s-desktop"><div class="bar"><h2>Desktop</h2><span class="summary">Hintergrund für Wallpaper Engine: <a href="desktop/" target="_blank" rel="noopener">Vorschau öffnen</a></span></div><div class="set">
+    <p class="note">Gilt nach spätestens 30 Minuten oder sofort nach Neustart von Wallpaper Engine. Wetter-Ort wie oben unter Allgemein.</p>
+    <label class="field"><span>Design</span><select id="d-stil"><option value="ruhig">Ruhig (Creme, Serifen)</option><option value="glas">Glas (Farbverlauf)</option><option value="brutal">Brutal (dicke Rahmen, Orange)</option><option value="nacht">Nacht (dunkelblau)</option></select></label>
+    <label class="field"><span>Vorhersage</span><select id="d-tage"><option value="0">keine</option><option value="3">3 Tage</option><option value="5">5 Tage</option><option value="7">7 Tage</option></select></label>
+    <label class="field"><span>Sonnenauf- und -untergang</span><input type="checkbox" id="d-sonne"></label>
+    <label class="field"><span>Sekunden anzeigen</span><input type="checkbox" id="d-sek"></label>
+  </div></section>
   <div class="savebar"><button class="btn main" type="button" id="s-save">Speichern</button><button class="btn" type="button" id="s-undo">Verwerfen</button><span class="msg" id="s-msg" role="status"></span></div>
 </div>
 
@@ -408,6 +447,7 @@ const STANDARD = {
   ],
   twitch: [{name:"papaplatte"}, {name:"krokoboss"}, {name:"zarbex"}, {name:"trymacs"}, {name:"niekbeats"}],
   haAus: [],
+  desktop: {stil:"ruhig", tage:5, sonne:true, sekunden:false},  // gleiche Werte stehen in desktop/index.html
   haGruppenAus: [],  // Bereiche im Tab Zuhause, die ganz ausgeblendet sind  // entity_ids, die im Tab Zuhause NICHT gezeigt werden
 };
 // Felder der bearbeitbaren Listen: [Schlüssel, Beschriftung]
@@ -1018,8 +1058,10 @@ function openSettings(){
   $("s-start").value = draft.start;
   $("s-sek").checked = draft.sekunden;
   $("s-theme").value = draft.theme;
-  $("s-akzent").value = draft.akzent || {apple:"#0071ec", terminal:"#ffb347", hell:"#1b2236"}[draft.theme] || "#ece6d6";
+  $("s-akzent").value = draft.akzent || {apple:"#0071ec", terminal:"#ffb347", hell:"#1b2236", ruhig:"#1d1b18", brutal:"#ff4a1c", glas:"#ffffff"}[draft.theme] || "#ece6d6";
   $("s-ort").value = draft.ort.name;
+  $("d-stil").value = draft.desktop.stil; $("d-tage").value = draft.desktop.tage;
+  $("d-sonne").checked = draft.desktop.sonne; $("d-sek").checked = draft.desktop.sekunden;
   $("s-orte").innerHTML = "";
   $("s-msg").textContent = "";
   Object.keys(FELDER).forEach(renderEdit);
@@ -1089,6 +1131,10 @@ $("e-ha").addEventListener("change", e => {
 
 $("s-start").onchange = e => draft.start = e.target.value;
 $("s-sek").onchange = e => draft.sekunden = e.target.checked;
+$("d-stil").onchange = e => draft.desktop.stil = e.target.value;
+$("d-tage").onchange = e => draft.desktop.tage = +e.target.value;
+$("d-sonne").onchange = e => draft.desktop.sonne = e.target.checked;
+$("d-sek").onchange = e => draft.desktop.sekunden = e.target.checked;
 $("s-theme").onchange = e => { draft.theme = e.target.value; document.documentElement.dataset.theme = draft.theme; };
 $("s-akzent").oninput = e => { draft.akzent = e.target.value; document.documentElement.style.setProperty("--accent", draft.akzent); };
 $("s-akzent-reset").onclick = () => { draft.akzent = ""; document.documentElement.style.removeProperty("--accent"); };
