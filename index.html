@@ -95,6 +95,7 @@ h2{font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
 
 /* Einstellungen */
 .set{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.2rem}
+.set h3{font-size:.95rem;font-weight:600;margin:.3rem 0 .5rem}
 .set p.note{color:var(--dim);font-size:.9rem;margin-bottom:.8rem}
 .field{display:grid;grid-template-columns:11rem 1fr;align-items:center;gap:.5rem 1rem;padding:.45rem 0}
 @media(max-width:600px){.field{grid-template-columns:1fr}}
@@ -192,6 +193,32 @@ a.btn:hover{border-color:var(--dim)}
 .trend.gut{color:var(--up)}
 .trend.schlecht{color:var(--warn)}
 
+/* Medien */
+.streams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr));gap:.8rem}
+.stream{display:grid;grid-template-columns:auto 1fr;gap:.2rem .9rem;align-items:center;padding:.9rem 1rem;background:var(--panel);border:1px solid var(--line);border-radius:14px;text-decoration:none}
+.stream:hover{border-color:var(--dim)}
+.stream img{grid-row:1/4;width:3rem;height:3rem;border-radius:50%;border:2px solid var(--down)}
+.stream .name{display:flex;gap:.5rem;align-items:center}
+.stream .live{font-size:.7rem;font-weight:700;letter-spacing:.06em;color:#fff;background:var(--down);border-radius:4px;padding:0 .35rem}
+.stream small{color:var(--dim);font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.offline{margin-top:.7rem;color:var(--dim);font-size:.9rem}
+.offline a{color:var(--dim)}
+.markets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,13rem),1fr));gap:.8rem}
+.mkt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem}
+.mkt>span{color:var(--dim);font-size:.9rem}
+.mkt b{display:block;font-size:1.6rem;font-weight:300;font-stretch:85%;font-variant-numeric:tabular-nums}
+.mkt .chg{font-size:.9rem;font-variant-numeric:tabular-nums}
+.mkt .chg.up{color:var(--up)}
+.mkt .chg.down{color:var(--down)}
+.mkt svg{display:block;width:100%;height:2.6rem;margin-top:.4rem}
+.mkt path{fill:none;stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:1rem}
+.video{text-decoration:none;display:grid;gap:.4rem}
+.video img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:var(--tile);border:1px solid var(--line)}
+.video:hover img{border-color:var(--dim)}
+.video .t{font-weight:550;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.video small{color:var(--dim);font-size:.85rem}
+
 footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 </style>
 </head>
@@ -214,6 +241,7 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
   <button role="tab" id="tab-homelab" aria-controls="p-homelab" data-tab="homelab">Homelab</button>
   <button role="tab" id="tab-zuhause" aria-controls="p-zuhause" data-tab="zuhause">Zuhause</button>
   <button role="tab" id="tab-health" aria-controls="p-health" data-tab="health">Gesundheit</button>
+  <button role="tab" id="tab-medien" aria-controls="p-medien" data-tab="medien">Medien</button>
   <button role="tab" id="tab-server" aria-controls="p-server" data-tab="server">Server</button>
   <button role="tab" id="tab-settings" aria-controls="p-settings" data-tab="settings" class="gear">Einstellungen</button>
 </nav>
@@ -246,6 +274,10 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
   </section>
 </div>
 
+<div role="tabpanel" id="p-medien" aria-labelledby="tab-medien" hidden>
+  <div id="medien"><p class="hint">Lade Medien…</p></div>
+</div>
+
 <div role="tabpanel" id="p-server" aria-labelledby="tab-server" hidden>
   <div id="pve"><p class="hint">Lade Proxmox…</p></div>
 </div>
@@ -254,7 +286,7 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
   <section>
     <div class="bar"><h2>Allgemein</h2></div>
     <div class="set">
-      <label class="field"><span>Start-Tab</span><select id="s-start"><option value="homelab">Homelab</option><option value="zuhause">Zuhause</option><option value="health">Gesundheit</option><option value="server">Server</option><option value="zuletzt">der zuletzt offene</option></select></label>
+      <label class="field"><span>Start-Tab</span><select id="s-start"><option value="homelab">Homelab</option><option value="zuhause">Zuhause</option><option value="health">Gesundheit</option><option value="medien">Medien</option><option value="server">Server</option><option value="zuletzt">der zuletzt offene</option></select></label>
       <label class="field"><span>Sekunden anzeigen</span><input type="checkbox" id="s-sek"></label>
       <label class="field"><span>Design</span><select id="s-theme"><option value="dunkel">Dunkel</option><option value="hell">Hell</option></select></label>
       <div class="field"><span>Akzentfarbe</span><span><input type="color" id="s-akzent" aria-label="Akzentfarbe"> <button class="btn" type="button" id="s-akzent-reset">Standard</button></span></div>
@@ -266,6 +298,12 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
   <section><div class="bar"><h2>Dienste</h2></div><div class="set"><p class="note">Ziehen zum Sortieren. Logo: Name von <a href="https://dashboard-icons.homarr.dev" target="_blank" rel="noopener">dashboard-icons</a> (z. B. <code>jellyfin</code>) oder ein Zeichen. Kuma: Name des Monitors.</p><ul class="edit" id="e-dienste"></ul><p><button class="btn" type="button" data-add="dienste">Dienst hinzufügen</button></p></div></section>
   <section><div class="bar"><h2>Websites</h2></div><div class="set"><p class="note">Ordner = Name im Websites-Stack (für den Status).</p><ul class="edit" id="e-websites"></ul><p><button class="btn" type="button" data-add="websites">Website hinzufügen</button></p></div></section>
   <section><div class="bar"><h2>Lesezeichen</h2></div><div class="set"><ul class="edit" id="e-lesezeichen"></ul><p><button class="btn" type="button" data-add="lesezeichen">Lesezeichen hinzufügen</button></p></div></section>
+  <section><div class="bar"><h2>Medien</h2></div><div class="set">
+    <p class="note">YouTube: Kanal-ID steht auf der Kanalseite unter „Mehr“ → „Kanal teilen“ → „Kanal-ID kopieren“. Börse: Symbol wie auf finance.yahoo.com.</p>
+    <h3>YouTube</h3><ul class="edit" id="e-youtube"></ul><p><button class="btn" type="button" data-add="youtube">Kanal hinzufügen</button></p>
+    <h3 style="margin-top:1.2rem">Twitch</h3><ul class="edit" id="e-twitch"></ul><p><button class="btn" type="button" data-add="twitch">Twitch-Kanal hinzufügen</button></p>
+    <h3 style="margin-top:1.2rem">Börse</h3><ul class="edit" id="e-markt"></ul><p><button class="btn" type="button" data-add="markt">Wert hinzufügen</button></p>
+  </div></section>
   <section><div class="bar"><h2>Zuhause</h2><span class="summary">Haken = wird angezeigt</span></div><div class="set" id="e-ha"><p class="note">Lade Home Assistant…</p></div></section>
   <div class="savebar"><button class="btn main" type="button" id="s-save">Speichern</button><button class="btn" type="button" id="s-undo">Verwerfen</button><span class="msg" id="s-msg" role="status"></span></div>
 </div>
@@ -297,6 +335,21 @@ const STANDARD = {
     {name:"GitHub", url:"https://github.com/fm05"},
     {name:"Proxmox Helper Scripts", url:"https://community-scripts.org"},
   ],
+  youtube: [
+    {id:"UCKGMHVipEvuZudhHD05FOYA", name:"Simplicissimus"},
+    {id:"UCHnyfMqiRRG1u-2MsSQLbXA", name:"Veritasium"},
+    {id:"UCODHrzPMGbNv67e84WDZhQQ", name:"fern"},
+    {id:"UChuDUAo3Hfr_0dn54GpwdUQ", name:"vince"},
+    {id:"UCWV9B7SsnzZV8FkThkUT2vA", name:"Christopher Balladarez"},
+    {id:"UCDoJIpPvtEwFvfNXsZvCqKw", name:"Xander Budnick"},
+  ],
+  twitch: [{name:"papaplatte"}, {name:"krokoboss"}, {name:"zarbex"}, {name:"trymacs"}, {name:"niekbeats"}],
+  markt: [
+    {symbol:"VWRA.L", name:"FTSE All-World"},
+    {symbol:"BTC-USD", name:"Bitcoin"},
+    {symbol:"ETH-USD", name:"Ethereum"},
+    {symbol:"SOL-USD", name:"Solana"},
+  ],
   haAus: [],  // entity_ids, die im Tab Zuhause NICHT gezeigt werden
 };
 // Felder der bearbeitbaren Listen: [Schlüssel, Beschriftung]
@@ -304,6 +357,9 @@ const FELDER = {
   dienste: [["name","Name"],["url","Adresse"],["icon","Logo"],["kuma","Kuma-Monitor"]],
   websites: [["name","Name"],["lokal","Lokal"],["cloud","Cloudflare"],["check","Ordner"],["icon","Logo"]],
   lesezeichen: [["name","Name"],["url","Adresse"]],
+  youtube: [["id","Kanal-ID (UC…)"],["name","Name"]],
+  twitch: [["name","Twitch-Kanal"]],
+  markt: [["symbol","Symbol (Yahoo, z. B. BTC-USD)"],["name","Name"]],
 };
 // ===========================================
 
@@ -448,6 +504,7 @@ function showTab(name){
   if (name === "zuhause") loadHA();
   if (name === "server") loadPVE();
   if (name === "health") loadHealth();
+  if (name === "medien") loadMedien();
   if (name === "settings") openSettings();
 }
 document.querySelectorAll("[role=tab]").forEach(b => b.onclick = () => { history.replaceState(null, "", "#" + b.dataset.tab); showTab(b.dataset.tab); });
@@ -793,6 +850,44 @@ function loadTrendsReset(){
   });
 }
 
+// ===== Medien: YouTube, Twitch, Börse (der Helfer holt die Daten, Browser darf das wegen CORS nicht) =====
+function vor(iso){
+  const m = Math.max(0, (Date.now() - new Date(iso)) / 60000);
+  return m < 60 ? `vor ${Math.round(m)} Min` : m < 1440 ? `vor ${Math.round(m / 60)} Std` : m < 2880 ? "gestern" : `vor ${Math.round(m / 1440)} Tagen`;
+}
+const geld = (v, w) => v == null ? "–" : v.toLocaleString("de-DE", {style:"currency", currency:w || "USD", maximumFractionDigits: v < 10 ? 2 : v < 1000 ? 1 : 0});
+async function loadMedien(){
+  const q = (art, p, liste) => liste.length
+    ? fetch(`/_api/medien/${art}?${p}=${encodeURIComponent(liste.join(","))}`, {cache:"no-store"}).then(r => r.ok ? r.json() : null).catch(() => null)
+    : Promise.resolve([]);
+  const [tw, mk, yt] = await Promise.all([
+    q("twitch", "names", cfg.twitch.map(x => x.name)),
+    q("markt", "symbols", cfg.markt.map(x => x.symbol)),
+    q("youtube", "ids", cfg.youtube.map(x => x.id)),
+  ]);
+  const fehlt = `<p class="hint">Gerade nicht erreichbar.</p>`;
+  const live = (tw || []).filter(c => c.live).sort((a, b) => b.zuschauer - a.zuschauer), aus = (tw || []).filter(c => !c.live);
+  const name = sym => (cfg.markt.find(m => m.symbol.toUpperCase() === sym) || {}).name || sym;
+  $("medien").innerHTML =
+    (cfg.twitch.length ? `<section><div class="bar"><h2>Twitch</h2><span class="summary">${tw ? (live.length ? `${live.length} live` : "gerade keiner live") : ""}</span></div>
+      ${!tw ? fehlt : `<div class="streams">${live.map(c => `<a class="stream" href="https://twitch.tv/${esc(c.login)}" target="_blank" rel="noopener">
+        <img src="${esc(c.bild)}" alt="" referrerpolicy="no-referrer"><span class="name">${esc(c.name)} <span class="live">LIVE</span></span>
+        <small>${esc(c.spiel)}${c.spiel ? " · " : ""}${num(c.zuschauer, 0)} Zuschauer${c.seit ? " · seit " + vor(c.seit).replace("vor ", "") : ""}</small><small>${esc(c.titel)}</small></a>`).join("")}</div>
+        ${aus.length ? `<p class="offline">Offline: ${aus.map(c => `<a href="https://twitch.tv/${esc(c.login)}" target="_blank" rel="noopener">${esc(c.name)}</a>`).join(", ")}</p>` : ""}`}</section>` : "") +
+    (cfg.markt.length ? `<section><div class="bar"><h2>Börse</h2><span class="summary">Verlauf 1 Monat, Änderung seit gestern</span></div>
+      ${!mk ? fehlt : `<div class="markets">${mk.map(m => {
+        const v = m.verlauf, lo = Math.min(...v), hi = Math.max(...v), up = (m.aenderung ?? 0) >= 0;
+        const path = v.map((x, i) => `${i ? "L" : "M"}${(i / Math.max(1, v.length - 1) * 100).toFixed(2)} ${(28 - (x - lo) / ((hi - lo) || 1) * 26).toFixed(2)}`).join("");
+        return `<div class="mkt"><span>${esc(name(m.symbol))}</span><b>${geld(m.preis, m.waehrung)}</b>
+          <span class="chg ${up ? "up" : "down"}">${m.aenderung == null ? "" : `${up ? "▲" : "▼"} ${num(Math.abs(m.aenderung), 2)} %`}</span>
+          <svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" style="stroke:var(--${up ? "up" : "down"})"/></svg></div>`;
+      }).join("")}</div>`}</section>` : "") +
+    (cfg.youtube.length ? `<section><div class="bar"><h2>YouTube</h2><span class="summary">neueste Videos, ohne Shorts</span></div>
+      ${!yt ? fehlt : `<div class="videos">${yt.slice(0, 12).map(v => `<a class="video" href="${esc(v.url)}" target="_blank" rel="noopener">
+        <img src="${esc(v.bild)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="t">${esc(v.titel)}</span><small>${esc(v.kanal)} · ${vor(v.zeit)}</small></a>`).join("")}</div>`}</section>` : "") ||
+    `<p class="hint">Nichts eingestellt. Im Tab „Einstellungen“ unter „Medien“ Kanäle und Werte eintragen.</p>`;
+}
+
 // ===== Einstellungen =====
 let draft = null; // Arbeitskopie, wird erst mit „Speichern“ übernommen
 
@@ -814,7 +909,7 @@ function renderEdit(key){
   const ul = $("e-" + key);
   ul.innerHTML = draft[key].map((item, i) => `<li draggable="true" data-i="${i}">
     <span class="grip" aria-hidden="true">⋮⋮</span>
-    <span class="logo">${key === "lesezeichen" ? "↗" : logoHtml(item.icon)}</span>
+    <span class="logo">${{lesezeichen:"↗", youtube:"▶", twitch:"◉", markt:"€"}[key] ?? logoHtml(item.icon)}</span>
     <span class="inputs">${FELDER[key].map(([f, label]) => `<input data-f="${f}" value="${esc(item[f])}" placeholder="${label}" aria-label="${label}">`).join("")}</span>
     <span class="ops"><button type="button" data-op="up" aria-label="nach oben">↑</button><button type="button" data-op="down" aria-label="nach unten">↓</button><button type="button" data-op="del" aria-label="löschen">✕</button></span>
   </li>`).join("");
@@ -891,7 +986,7 @@ $("s-ort-suche").onclick = async () => {
 
 $("s-save").onclick = async () => {
   // leere Zeilen weglassen
-  for (const key of Object.keys(FELDER)) draft[key] = draft[key].filter(x => x.name?.trim());
+  for (const key of Object.keys(FELDER)) draft[key] = draft[key].filter(x => x[FELDER[key][0][0]]?.trim());
   const ortNeu = JSON.stringify(draft.ort) !== JSON.stringify(cfg.ort);
   $("s-msg").textContent = "Speichere…";
   try {
@@ -918,6 +1013,7 @@ setInterval(() => { loadKuma(); loadWebsites(); }, 60000);
 setInterval(() => { if (!$("p-zuhause").hidden) loadHA(); }, 30000);
 setInterval(() => { if (!$("p-server").hidden) loadPVE(); }, 10000);
 setInterval(() => { if (!$("p-health").hidden) loadHealth(); }, 5 * 60000);
+setInterval(() => { if (!$("p-medien").hidden) loadMedien(); }, 2 * 60000);
 setInterval(loadWeather, 30 * 60000);
 </script>
 </body>
