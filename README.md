@@ -8,3 +8,5 @@ Homelab-Dashboard (ersetzt Glance). Wird vom Dockge-Stack `websites` (CT 101) je
 - Status: Uptime Kuma, Status-Seite `homelab`. Das nginx reicht sie unter `/_status/homelab` und `/_status/heartbeat/homelab` durch (nur lesen). Neuer Monitor in Kuma → auf der Status-Seite hinzufügen und hier bei `kuma:` den Namen eintragen.
 - Websites-Status: `/_check/<ordner>` vom selben nginx
 - Wetter: Open-Meteo (ohne Schlüssel)
+- Tabs: Homelab und Zuhause (gemerkt, verlinkbar mit `#zuhause`)
+- Zuhause: Home Assistant über nginx `/_ha/states` (nur GET). Token `HA_TOKEN` in der Dockge-.env des Stacks `websites`, er bleibt auf dem Server.
