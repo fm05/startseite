@@ -529,7 +529,7 @@ function chart(title, d, f){
 function guestRow(g){
   const an = g.status === "running", offen = pveOffen.has(g.id), base = `nodes/${g.node}/${g.id}`;
   const konsole = `${PVE_URL}/?console=${g.type === "lxc" ? "lxc&xtermjs=1" : "kvm&novnc=1"}&vmid=${g.vmid}&node=${encodeURIComponent(g.node)}`;
-  const tags = g.tags ? " · " + esc(g.tags.split(";").join(", ")) : "";
+  const tags = (g.tags || "").split(/[;,\s]+/).filter(Boolean).map(esc).join(", ").replace(/^./, " · $&");
   return `<li class="${an ? "" : "aus"}"><button type="button" class="g" data-id="${esc(g.id)}" aria-expanded="${offen}">
     <span class="logo">${g.type === "lxc" ? "CT" : "VM"}<span class="dot ${an ? "up" : "unknown"}" aria-label="${an ? "läuft" : "aus"}"></span></span>
     <span class="gname"><span class="name">${esc(g.name || g.id)}</span><span class="host">#${g.vmid}${tags} · ${an ? "seit " + dauer(g.uptime) : "aus"}</span></span>
