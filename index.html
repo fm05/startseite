@@ -110,15 +110,15 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 
 <script>
 // ===== Hier Dienste und Links pflegen =====
-// lokal = Adresse im Heimnetz/Tailscale, cloud = Adresse über Cloudflare (leer lassen, wenn es keine gibt)
+// lokal = Adresse im Heimnetz/Tailscale, cloud = Adresse über Cloudflare (leer = nur Tailscale, seit 12.12. für alle Admin-Dienste so gewollt)
 // kuma = Name des Monitors in Uptime Kuma (Status-Seite "homelab")
 const DIENSTE = [
-  {name:"Proxmox",        lokal:"https://192.168.178.130:8006", cloud:"https://pve.fm05.link",    kuma:"Proxmox"},
-  {name:"Home Assistant", lokal:"http://192.168.178.131:8123",  cloud:"https://ha.fm05.link",     kuma:"Home Assistant"},
-  {name:"Immich",         lokal:"http://192.168.178.124:2283",  cloud:"https://immich.fm05.link", kuma:"Immich"},
-  {name:"Dockge",         lokal:"http://192.168.178.154:5001",  cloud:"https://docker.fm05.link", kuma:"Dockge"},
-  {name:"OpenMediaVault", lokal:"http://192.168.178.124",       cloud:"",                         kuma:"OpenMediaVault"},
-  {name:"Uptime Kuma",    lokal:"http://192.168.178.36:3001",   cloud:"",                         kuma:"@kuma"},
+  {name:"Proxmox",        lokal:"https://192.168.178.130:8006", cloud:"", kuma:"Proxmox"},
+  {name:"Home Assistant", lokal:"http://192.168.178.131:8123",  cloud:"", kuma:"Home Assistant"},
+  {name:"Immich",         lokal:"http://192.168.178.124:2283",  cloud:"", kuma:"Immich"},
+  {name:"Dockge",         lokal:"http://192.168.178.154:5001",  cloud:"", kuma:"Dockge"},
+  {name:"OpenMediaVault", lokal:"http://192.168.178.124",       cloud:"", kuma:"OpenMediaVault"},
+  {name:"Uptime Kuma",    lokal:"http://192.168.178.36:3001",   cloud:"", kuma:"@kuma"},
 ];
 // check = Ordner im Websites-Stack, wird über /_check/<ordner> geprüft. Lokal hat jede Website einen eigenen Port.
 const WEBSITES = [
@@ -179,7 +179,7 @@ function renderDienste(){
       if (kuma[s.kuma].uptime != null) uptime = (kuma[s.kuma].uptime * 100).toFixed(kuma[s.kuma].uptime === 1 ? 0 : 1).replace(".", ",") + " %";
     }
     if (state !== "unknown") { known++; if (state === "up") up++; }
-    const hostHtml = host(url) + (nurLokal ? ` <span class="only">· nur lokal</span>` : "");
+    const hostHtml = host(url) + (nurLokal ? ` <span class="only">· nur Heimnetz/Tailscale</span>` : "");
     return row(s.name, url, hostHtml, state, uptime);
   }).join("");
   $("summary").textContent = kuma ? (up === known ? `alle ${known} laufen` : `${up} von ${known} laufen`) : "Status nicht erreichbar";
