@@ -27,14 +27,14 @@
   --up:#248A3D;--warn:#B25000;--down:#D70015;--accent:#0071EC;--on-accent:#FFFFFF;
 }
 @media(prefers-color-scheme:dark){:root[data-theme=apple]{
-  --night:#000000;--panel:#1C1C1E;--tile:#2C2C2E;--hover:#242426;--line:#38383A;--star:#FFFFFF;--dim:#98989F;--off:#636366;
+  --night:#1A1A1D;--panel:#242428;--tile:#2E2E33;--hover:#2C2C31;--line:#3A3A40;--star:#FFFFFF;--dim:#98989F;--off:#636366;
   --up:#30D158;--warn:#FF9F0A;--down:#FF453A;--accent:#0A84FF;--on-accent:#FFFFFF;
 }}
 /* Terminal: Monospace, Raster, ASCII-Akzente */
 :root[data-theme=terminal]{
   --font:ui-monospace,"Cascadia Mono","JetBrains Mono",Menlo,Consolas,monospace;--font-num:var(--font);
   --r:0px;--clock-w:400;
-  --night:#0A0A0A;--panel:#0A0A0A;--tile:#111111;--hover:#161616;--line:#2E2E2E;--star:#E8E6E1;--dim:#9A9893;--off:#4D4C49;--glow:transparent;
+  --night:#1A1A1C;--panel:#1A1A1C;--tile:#222225;--hover:#26262A;--line:#38383C;--star:#E8E6E1;--dim:#9A9893;--off:#4D4C49;--glow:transparent;
   --up:#8FE388;--warn:#FFB347;--down:#FF6B5E;--accent:#FFB347;--on-accent:#0A0A0A;
 }
 :root[data-theme=terminal] h2{font-size:.95rem;text-transform:uppercase;letter-spacing:.12em;font-weight:500}
@@ -54,6 +54,26 @@
 }
 :root[data-theme=ruhig] h2,:root[data-theme=ruhig] .card h3{font-family:var(--font-num);font-weight:500;letter-spacing:-.01em}
 :root[data-theme=ruhig] :is(.list,.set,.card,.hint,.guests,.savebar){box-shadow:0 1px 2px #1d1b180a,0 8px 24px #1d1b180d}
+/* Glance-Stil: dunkles Grau-Violett, Monospace, kleine Schrift, gedämpftes Gold */
+:root[data-theme=glance]{
+  font-size:14px;
+  --font:"JetBrains Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;--font-num:var(--font);
+  --r:5px;--clock-w:400;
+  --night:#151519;--panel:#17171C;--tile:#1E1E24;--hover:#1C1C22;--line:#1E1E24;--star:#D6D6DC;--dim:#8B8B9C;--off:#525260;--glow:transparent;
+  --up:#D9C38C;--warn:#E0B070;--down:#E88A8A;--accent:#D9C38C;--on-accent:#151519;
+}
+:root[data-theme=glance] :is(.list,.set,.card,.hint,.guests,.savebar,.box,.dash .list li){box-shadow:0 3px 0 #141417}
+:root[data-theme=glance] :is(h2,.w>.wh){font-size:1rem;font-weight:400;text-transform:uppercase;letter-spacing:0;color:var(--dim)}
+:root[data-theme=glance] .name,:root[data-theme=glance] .card h3{font-weight:400;color:var(--star)}
+:root[data-theme=glance] .tabs button[aria-selected=true]{font-weight:400}
+/* Ruhig dunkel: warmes Dunkelgrau statt Schwarz, Creme-Schrift */
+:root[data-theme=ruhig-dunkel]{
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--font-num:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --r:18px;--clock-w:400;
+  --night:#23211E;--panel:#2C2A26;--tile:#34312C;--hover:#322F2A;--line:#3F3B35;--star:#F2EDE6;--dim:#ABA397;--off:#6B655C;--glow:transparent;
+  --up:#7CC48A;--warn:#E0A456;--down:#E8725E;--accent:#E8C9A0;--on-accent:#23211E;
+}
+:root[data-theme=ruhig-dunkel] h2,:root[data-theme=ruhig-dunkel] .card h3{font-family:var(--font-num);font-weight:500;letter-spacing:-.01em}
 /* Brutal: Creme, dicke schwarze Rahmen, harte Schatten, Signal-Orange */
 :root[data-theme=brutal]{
   --font:"Arial Narrow","Helvetica Neue",Arial,system-ui,sans-serif;--font-num:Impact,"Arial Narrow Bold","Helvetica Neue",Arial,sans-serif;
@@ -77,13 +97,13 @@
 :root[data-theme=glas] :is(.list,.set,.card,.hint,.guests,.savebar,.person,.tabs){-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);box-shadow:0 10px 40px #0a0f2a33}
 :root[data-theme=glas] .tabs{background:var(--panel);border:1px solid var(--line)!important;border-radius:var(--r);padding:.6rem}
 :root[data-theme=glas] select option{color:#000}
-:root:is([data-theme=apple],[data-theme=terminal],[data-theme=ruhig],[data-theme=brutal],[data-theme=glas]) .sky{display:none}
+:root:is([data-theme=apple],[data-theme=terminal],[data-theme=ruhig],[data-theme=ruhig-dunkel],[data-theme=glance],[data-theme=brutal],[data-theme=glas]) .sky{display:none}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--night)}
 body{min-height:100vh;color:var(--star);font:400 1rem/1.5 var(--font);font-optical-sizing:auto;
   background:radial-gradient(ellipse 90% 60% at 80% -10%,var(--glow) 0%,transparent 70%),var(--night)}
 .sky{position:fixed;inset:0;pointer-events:none;opacity:.7;background-image:radial-gradient(1px 1px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 78% 12%,#fffa,transparent),radial-gradient(1.5px 1.5px at 33% 70%,#fff6,transparent),radial-gradient(1px 1px at 88% 64%,#fff7,transparent),radial-gradient(1px 1px at 55% 35%,#fff5,transparent),radial-gradient(1.5px 1.5px at 22% 88%,#fff6,transparent),radial-gradient(1px 1px at 67% 85%,#fff8,transparent),radial-gradient(1px 1px at 5% 50%,#fff5,transparent),radial-gradient(1px 1px at 95% 30%,#fff6,transparent),radial-gradient(1px 1px at 44% 8%,#fff7,transparent)}
-main{position:relative;max-width:2000px;margin:0 auto;padding:clamp(1.5rem,5vw,4rem) clamp(1rem,4vw,2rem) 3rem}
+main{position:relative;max-width:1900px;margin:0 auto;padding:clamp(1.5rem,5vw,4rem) clamp(1rem,4vw,2rem) 3rem}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
 
@@ -104,21 +124,11 @@ h2{font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
 .summary{color:var(--dim);font-size:.95rem}
 
 /* Tabs */
-.tabs{display:flex;gap:1.8rem;margin-top:2.8rem;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:1.8rem;margin-bottom:2.2rem;border-bottom:1px solid var(--line)}
 .tabs button{font:inherit;font-size:1.05rem;color:var(--dim);background:none;border:0;padding:.6rem 0;margin-bottom:-1px;border-bottom:2px solid transparent;cursor:pointer}
 .tabs button[aria-selected=true]{color:var(--star);border-bottom-color:var(--accent);font-weight:550}
 .tabs button:hover{color:var(--star)}
 .tabs .gear{margin-left:auto}
-/* Breite Bildschirme: Bereiche links als Seitenleiste, Inhalt nutzt die Breite */
-@media(min-width:1100px){
-  main{display:grid;grid-template-columns:12rem minmax(0,1fr);column-gap:clamp(2rem,4vw,5rem);align-items:start}
-  main>header,main>[role=tabpanel],main>footer{grid-column:2}
-  .tabs{grid-column:1;grid-row:1/span 9;position:sticky;top:2rem;flex-direction:column;gap:.2rem;margin-top:.4rem;border-bottom:0;border-right:1px solid var(--line);padding-right:1rem}
-  .tabs button{text-align:left;padding:.55rem .8rem;margin:0;border:0;border-radius:8px}
-  .tabs button[aria-selected=true]{background:var(--hover);border:0}
-  .tabs .gear{margin:1.5rem 0 0}
-  [role=tabpanel]>section:first-child,[role=tabpanel]>div>section:first-child{margin-top:2.2rem}
-}
 @media(max-width:600px){.tabs{gap:1.1rem;overflow-x:auto;scrollbar-width:none}.tabs button{white-space:nowrap}}
 [role=tabpanel]>section:first-child{margin-top:2rem}
 
@@ -269,7 +279,7 @@ a.btn:hover{border-color:var(--dim)}
 .stream:hover{border-color:var(--dim)}
 .stream img{grid-row:1/4;width:3rem;height:3rem;border-radius:50%;border:2px solid var(--down)}
 .stream .name{display:flex;gap:.5rem;align-items:center}
-.stream .live{font-size:.7rem;font-weight:700;letter-spacing:.06em;color:#fff;background:var(--down);border-radius:4px;padding:0 .35rem}
+.live{font-size:.7rem;font-weight:700;letter-spacing:.06em;color:#fff;background:var(--down);border-radius:4px;padding:0 .35rem}
 .stream small{color:var(--dim);font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .offline{margin-top:.7rem;color:var(--dim);font-size:.9rem}
 .offline a{color:var(--dim)}
@@ -280,6 +290,49 @@ a.btn:hover{border-color:var(--dim)}
 .video .t{font-weight:550;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .video small{color:var(--dim);font-size:.85rem}
 
+/* Übersicht: 3 Spalten wie ein Armaturenbrett, Kopf (große Uhr) dort ausgeblendet */
+main:has(#p-start:not([hidden]))>header{display:none}
+.dash{display:grid;gap:1.6rem;align-items:start}
+@media(min-width:1250px){.dash{grid-template-columns:19rem minmax(0,1fr) 21rem}}
+.dash .col{display:grid;gap:1.6rem;align-content:start;min-width:0}
+.w>.wh{display:flex;gap:.8rem;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);text-decoration:none;margin-bottom:.6rem}
+.w>a.wh:hover{color:var(--star)}
+.w>a.wh::after{content:"→";margin-left:auto;opacity:0;transition:opacity .15s}
+.w>a.wh:hover::after{opacity:1}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:1rem 1.1rem}
+.dash .list{background:none;border:0;border-radius:0;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));overflow:visible}
+.dash .list li{border:1px solid var(--line)!important;background:var(--panel);border-radius:var(--r);overflow:hidden}
+.dash .list li>a,.dash .list li>div{padding:.7rem .9rem}
+.dash .videos{grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:.8rem}
+.dash .card{min-height:0}
+.uhr{display:flex;justify-content:space-between;align-items:baseline}
+.uhr b{font-family:var(--font-num);font-size:1.5rem;font-weight:500;font-variant-numeric:tabular-nums}
+.uhr small{display:block;color:var(--dim);font-size:.85rem}
+.kal header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem;font-weight:550}
+.kal header button{font:inherit;color:var(--dim);background:none;border:0;cursor:pointer;padding:0 .4rem}
+.kal header button:hover{color:var(--star)}
+.kal table{width:100%;border-collapse:collapse;text-align:center;font-size:.9rem;font-variant-numeric:tabular-nums}
+.kal th{color:var(--off);font-weight:400;font-size:.75rem;padding-bottom:.3rem}
+.kal td{padding:.28rem 0}
+.kal td.fremd{color:var(--off)}
+.kal td.heute span{display:inline-block;min-width:1.9em;border-radius:6px;background:var(--accent);color:var(--on-accent);font-weight:600}
+.wet{text-align:center}
+.wet .jetzt{font-family:var(--font-num);font-size:2.4rem;font-weight:300;line-height:1.1}
+.wet .was{font-weight:550}
+.wet small{color:var(--dim);font-size:.85rem}
+.bars{display:flex;align-items:flex-end;gap:3px;height:4.5rem;margin:1rem 0 .3rem}
+.bars i{flex:1;min-height:4px;background:var(--line);border-radius:3px}
+.bars i.jetzt{background:var(--accent)}
+.bars-x{display:flex;justify-content:space-between;color:var(--off);font-size:.72rem;font-variant-numeric:tabular-nums}
+.tw{list-style:none;display:grid;gap:.15rem}
+.tw a{display:grid;grid-template-columns:auto 1fr;gap:0 .8rem;align-items:center;padding:.45rem .3rem;border-radius:8px;text-decoration:none}
+.tw a:hover{background:var(--hover)}
+.tw img{grid-row:1/3;width:2.4rem;height:2.4rem;border-radius:50%;border:2px solid transparent;background:var(--tile)}
+.tw .an img{border-color:var(--down)}
+.tw small{color:var(--dim);font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tw .an small{color:var(--star)}
+.dash .marks{flex-direction:column;gap:.1rem}
+.dash .marks a{border:0;padding:.3rem .2rem;border-radius:6px}
 /* Übersicht */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr));gap:1rem}
 .card{display:flex;flex-direction:column;gap:.6rem;padding:1.2rem 1.3rem;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);text-decoration:none;min-height:12rem}
@@ -315,6 +368,15 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 <body>
 <div class="sky"></div>
 <main>
+<nav class="tabs" role="tablist" aria-label="Bereiche">
+  <button role="tab" id="tab-start" aria-controls="p-start" data-tab="start">Übersicht</button>
+  <button role="tab" id="tab-homelab" aria-controls="p-homelab" data-tab="homelab">Homelab</button>
+  <button role="tab" id="tab-zuhause" aria-controls="p-zuhause" data-tab="zuhause">Zuhause</button>
+  <button role="tab" id="tab-health" aria-controls="p-health" data-tab="health">Gesundheit</button>
+  <button role="tab" id="tab-medien" aria-controls="p-medien" data-tab="medien">Medien</button>
+  <button role="tab" id="tab-server" aria-controls="p-server" data-tab="server">Server</button>
+  <button role="tab" id="tab-settings" aria-controls="p-settings" data-tab="settings" class="gear">Einstellungen</button>
+</nav>
 <header>
   <div>
     <div class="clock" id="clock">--:--</div>
@@ -327,18 +389,25 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
   </div>
 </header>
 
-<nav class="tabs" role="tablist" aria-label="Bereiche">
-  <button role="tab" id="tab-start" aria-controls="p-start" data-tab="start">Übersicht</button>
-  <button role="tab" id="tab-homelab" aria-controls="p-homelab" data-tab="homelab">Homelab</button>
-  <button role="tab" id="tab-zuhause" aria-controls="p-zuhause" data-tab="zuhause">Zuhause</button>
-  <button role="tab" id="tab-health" aria-controls="p-health" data-tab="health">Gesundheit</button>
-  <button role="tab" id="tab-medien" aria-controls="p-medien" data-tab="medien">Medien</button>
-  <button role="tab" id="tab-server" aria-controls="p-server" data-tab="server">Server</button>
-  <button role="tab" id="tab-settings" aria-controls="p-settings" data-tab="settings" class="gear">Einstellungen</button>
-</nav>
 
 <div role="tabpanel" id="p-start" aria-labelledby="tab-start" hidden>
-  <section><div class="cards" id="start"></div></section>
+  <div class="dash">
+    <div class="col">
+      <section class="w"><div class="wh">Uhr</div><div class="box uhr"><span><b id="d-datum"></b><small id="d-jahr"></small></span><span style="text-align:right"><b id="d-zeit"></b><small id="d-tag"></small></span></div></section>
+      <section class="w"><div class="wh">Kalender</div><div class="box kal" id="d-kal"></div></section>
+      <section class="w" id="d-wetter-w" hidden><div class="wh">Wetter</div><div class="box wet" id="d-wetter"></div></section>
+    </div>
+    <div class="col">
+      <section class="w"><a class="wh" href="#homelab" data-go="homelab">Dienste <span id="d-sum" style="text-transform:none;letter-spacing:0"></span></a><ul class="list" id="d-dienste"></ul></section>
+      <section class="w"><a class="wh" href="#homelab" data-go="homelab">Websites</a><ul class="list" id="d-websites"></ul></section>
+      <section class="w" id="d-yt-w"><a class="wh" href="#medien" data-go="medien">YouTube</a><div class="videos" id="d-yt"></div></section>
+    </div>
+    <div class="col">
+      <section class="w" id="d-tw-w"><a class="wh" href="#medien" data-go="medien">Twitch</a><div class="box"><ul class="tw" id="d-tw"></ul></div></section>
+      <div class="col" id="d-karten"></div>
+      <section class="w"><a class="wh" href="#homelab" data-go="homelab">Lesezeichen</a><div class="box"><nav class="marks" id="d-marks"></nav></div></section>
+    </div>
+  </div>
 </div>
 
 <div role="tabpanel" id="p-homelab" aria-labelledby="tab-homelab">
@@ -384,7 +453,7 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
     <div class="set">
       <label class="field"><span>Start-Tab</span><select id="s-start"><option value="start">Übersicht</option><option value="homelab">Homelab</option><option value="zuhause">Zuhause</option><option value="health">Gesundheit</option><option value="medien">Medien</option><option value="server">Server</option><option value="zuletzt">der zuletzt offene</option></select></label>
       <label class="field"><span>Sekunden anzeigen</span><input type="checkbox" id="s-sek"></label>
-      <label class="field"><span>Design</span><select id="s-theme"><option value="apple">Klar (wie das System, hell oder dunkel)</option><option value="terminal">Terminal (Monospace, ASCII-Akzente)</option><option value="dunkel">Nacht (Sternenhimmel)</option><option value="hell">Hell (Papier)</option><option value="ruhig">Ruhig (Creme, Serifen)</option><option value="brutal">Brutal (dicke Rahmen, Orange)</option><option value="glas">Glas (Farbverlauf, durchscheinend)</option></select></label>
+      <label class="field"><span>Design</span><select id="s-theme"><option value="glance">Glance-Stil (dunkel, Monospace)</option><option value="apple">Klar (wie das System, hell oder dunkel)</option><option value="terminal">Terminal (Monospace, ASCII-Akzente)</option><option value="dunkel">Nacht (Sternenhimmel)</option><option value="hell">Hell (Papier)</option><option value="ruhig">Ruhig (Creme, Serifen)</option><option value="ruhig-dunkel">Ruhig dunkel (warmes Dunkelgrau)</option><option value="brutal">Brutal (dicke Rahmen, Orange)</option><option value="glas">Glas (Farbverlauf, durchscheinend)</option></select></label>
       <div class="field"><span>Akzentfarbe</span><span><input type="color" id="s-akzent" aria-label="Akzentfarbe"> <button class="btn" type="button" id="s-akzent-reset">Standard</button></span></div>
       <div class="field"><span>Wetter-Ort</span>
         <div><input id="s-ort" placeholder="Ort suchen, z. B. Erlangen" aria-label="Wetter-Ort"> <button class="btn" type="button" id="s-ort-suche">Suchen</button>
@@ -402,7 +471,7 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
   <section id="s-zuhause"><div class="bar"><h2>Zuhause</h2><span class="summary">Bereiche an- oder ausschalten, einzelne Geräte nur bei Bedarf</span></div><div class="set" id="e-ha"><p class="note">Lade Home Assistant…</p></div></section>
   <section id="s-desktop"><div class="bar"><h2>Desktop</h2><span class="summary">Hintergrund für Wallpaper Engine: <a href="desktop/" target="_blank" rel="noopener">Vorschau öffnen</a></span></div><div class="set">
     <p class="note">Gilt nach spätestens 30 Minuten oder sofort nach Neustart von Wallpaper Engine. Wetter-Ort wie oben unter Allgemein.</p>
-    <label class="field"><span>Design</span><select id="d-stil"><option value="ruhig">Ruhig (Creme, Serifen)</option><option value="glas">Glas (Farbverlauf)</option><option value="brutal">Brutal (dicke Rahmen, Orange)</option><option value="nacht">Nacht (dunkelblau)</option></select></label>
+    <label class="field"><span>Design</span><select id="d-stil"><option value="ruhig-dunkel">Ruhig dunkel (warmes Dunkelgrau)</option><option value="ruhig">Ruhig (Creme, Serifen)</option><option value="glas">Glas (Farbverlauf)</option><option value="brutal">Brutal (dicke Rahmen, Orange)</option><option value="nacht">Nacht (dunkelblau)</option></select></label>
     <label class="field"><span>Vorhersage</span><select id="d-tage"><option value="0">keine</option><option value="3">3 Tage</option><option value="5">5 Tage</option><option value="7">7 Tage</option></select></label>
     <label class="field"><span>Sonnenauf- und -untergang</span><input type="checkbox" id="d-sonne"></label>
     <label class="field"><span>Sekunden anzeigen</span><input type="checkbox" id="d-sek"></label>
@@ -416,7 +485,7 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 <script>
 // ===== Standard-Einstellungen. Geändert wird im Tab „Einstellungen“, gespeichert im Helfer (/_api/settings) =====
 const STANDARD = {
-  start: "start", sekunden: true, theme: "apple", akzent: "",
+  start: "start", sekunden: true, theme: "glance", akzent: "",
   ort: {lat:49.58, lon:10.61, name:"Neustadt a. d. Aisch"},
   // url = Adresse im Heimnetz (unterwegs über Tailscale). Admin-Dienste gibt es seit 12.12. bewusst nicht über Cloudflare.
   dienste: [
@@ -447,7 +516,7 @@ const STANDARD = {
   ],
   twitch: [{name:"papaplatte"}, {name:"krokoboss"}, {name:"zarbex"}, {name:"trymacs"}, {name:"niekbeats"}],
   haAus: [],
-  desktop: {stil:"ruhig", tage:5, sonne:true, sekunden:false},  // gleiche Werte stehen in desktop/index.html
+  desktop: {stil:"ruhig-dunkel", tage:5, sonne:true, sekunden:false},  // gleiche Werte stehen in desktop/index.html
   haGruppenAus: [],  // Bereiche im Tab Zuhause, die ganz ausgeblendet sind  // entity_ids, die im Tab Zuhause NICHT gezeigt werden
 };
 // Felder der bearbeitbaren Listen: [Schlüssel, Beschriftung]
@@ -500,8 +569,30 @@ function tick(){
   const d = new Date();
   $("clock").innerHTML = `${pad(d.getHours())}:${pad(d.getMinutes())}` + (cfg.sekunden ? `<span class="sec">${pad(d.getSeconds())}</span>` : "");
   $("today").textContent = d.toLocaleDateString("de-DE", {weekday:"long", day:"numeric", month:"long"});
+  $("d-zeit").textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  $("d-datum").textContent = d.toLocaleDateString("de-DE", {day:"numeric", month:"long"});
+  $("d-jahr").textContent = d.getFullYear();
+  $("d-tag").textContent = d.toLocaleDateString("de-DE", {weekday:"long"});
+  if (d.getSeconds() === 0 && d.getHours() === 0 && d.getMinutes() === 0) renderKal();
 }
 setInterval(tick, 1000);
+
+// Kalender (Woche beginnt Montag), Pfeile blättern Monate
+let kalVersatz = 0;
+function renderKal(){
+  const heute = new Date(), m = new Date(heute.getFullYear(), heute.getMonth() + kalVersatz, 1);
+  const start = new Date(m); start.setDate(1 - (m.getDay() + 6) % 7);
+  let zellen = "";
+  for (let i = 0; i < 42; i++) {
+    const t = new Date(start); t.setDate(start.getDate() + i);
+    const cls = t.toDateString() === heute.toDateString() ? "heute" : t.getMonth() !== m.getMonth() ? "fremd" : "";
+    zellen += (i % 7 ? "" : "<tr>") + `<td class="${cls}"><span>${t.getDate()}</span></td>` + (i % 7 === 6 ? "</tr>" : "");
+  }
+  $("d-kal").innerHTML = `<header><span>${m.toLocaleDateString("de-DE", {month:"long", year:"numeric"})}</span>
+    <span><button type="button" data-k="-1" aria-label="Monat zurück">‹</button><button type="button" data-k="0" aria-label="heute">●</button><button type="button" data-k="1" aria-label="Monat vor">›</button></span></header>
+    <table><thead><tr>${["Mo","Di","Mi","Do","Fr","Sa","So"].map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${zellen}</tbody></table>`;
+}
+$("d-kal").onclick = e => { const k = e.target.dataset.k; if (k === undefined) return; kalVersatz = +k ? kalVersatz + +k : 0; renderKal(); };
 
 // Websites: Klick öffnet über Cloudflare, wenn diese Seite über fm05.link offen ist, sonst lokal
 const viaCloud = location.hostname.endsWith("fm05.link");
@@ -539,7 +630,8 @@ function renderDienste(){
     if (state !== "unknown") { known++; if (state === "up") up++; }
     return row(s.name, s.url, state, uptime, "", s.icon);
   }).join("");
-  $("summary").textContent = kuma ? (up === known ? `alle ${known} laufen` : `${up} von ${known} laufen`) : "Status nicht erreichbar";
+  $("d-dienste").innerHTML = $("dienste").innerHTML;
+  $("summary").textContent = $("d-sum").textContent = kuma ? (up === known ? `alle ${known} laufen` : `${up} von ${known} laufen`) : "Status nicht erreichbar";
 }
 
 function renderWebsites(){
@@ -548,11 +640,13 @@ function renderWebsites(){
     const via = w.lokal && w.cloud ? `<span class="via"><a href="${esc(w.lokal)}">Lokal</a><a href="${esc(w.cloud)}">Cloudflare</a></span>` : "";
     return row(w.name, (viaCloud ? w.cloud : w.lokal) || w.lokal || w.cloud, st === undefined ? "unknown" : st ? "up" : "down", undefined, via, w.icon);
   }).join("");
+  $("d-websites").innerHTML = $("websites").innerHTML;
 }
 
 function renderAll(){
   tick(); renderDienste(); renderWebsites();
-  $("marks").innerHTML = cfg.lesezeichen.map(l => `<a href="${esc(l.url)}">${esc(l.name)}</a>`).join("");
+  $("marks").innerHTML = $("d-marks").innerHTML = cfg.lesezeichen.map(l => `<a href="${esc(l.url)}">${esc(l.name)} ↗</a>`).join("");
+  renderKal();
   if (!$("p-zuhause").hidden) renderHA();
 }
 
@@ -587,11 +681,18 @@ const WMO = [[0,"klar"],[1,"meist klar"],[2,"teils bewölkt"],[3,"bedeckt"],[48,
 async function loadWeather(){
   try {
     const o = cfg.ort;
-    const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${o.lat}&longitude=${o.lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FBerlin&forecast_days=1`)).json();
+    const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${o.lat}&longitude=${o.lon}&current=temperature_2m,apparent_temperature,weather_code&hourly=temperature_2m&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FBerlin&forecast_days=1`)).json();
     $("w-temp").textContent = Math.round(w.current.temperature_2m) + "°";
     $("w-what").textContent = `${(WMO.find(([c]) => w.current.weather_code <= c) || [, ""])[1]}, ${o.name}`;
     $("w-range").textContent = `${Math.round(w.daily.temperature_2m_min[0])}° bis ${Math.round(w.daily.temperature_2m_max[0])}°`;
     $("weather").hidden = false;
+    // Übersicht: Tagesverlauf als Balken, aktuelle Stunde hervorgehoben
+    const h = w.hourly.temperature_2m, lo = Math.min(...h), hi = Math.max(...h), jetzt = new Date().getHours();
+    $("d-wetter").innerHTML = `<div class="was">${esc($("w-what").textContent.split(",")[0])}</div><div class="jetzt">${Math.round(w.current.temperature_2m)}°</div>
+      <small>gefühlt ${Math.round(w.current.apparent_temperature)}° · ${Math.round(lo)}° bis ${Math.round(hi)}°</small>
+      <div class="bars">${h.map((t, i) => `<i class="${i === jetzt ? "jetzt" : ""}" style="height:${15 + 85 * (t - lo) / ((hi - lo) || 1)}%" title="${i}:00 · ${Math.round(t)}°"></i>`).join("")}</div>
+      <div class="bars-x"><span>0</span><span>6</span><span>12</span><span>18</span><span>23</span></div><small>${esc(o.name)}</small>`;
+    $("d-wetter-w").hidden = false;
   } catch {}
 }
 
@@ -965,6 +1066,12 @@ async function loadMedien(){
     q("youtube", "ids", cfg.youtube.map(x => x.id)),
   ]);
   medienDaten = {tw, yt};
+  $("d-tw-w").hidden = !cfg.twitch.length; $("d-yt-w").hidden = !cfg.youtube.length;
+  $("d-tw").innerHTML = !tw ? `<li class="note">Gerade nicht erreichbar.</li>` : [...tw].sort((a, b) => b.live - a.live || (b.zuschauer || 0) - (a.zuschauer || 0)).map(c => `<li class="${c.live ? "an" : ""}"><a href="https://twitch.tv/${esc(c.login)}" target="_blank" rel="noopener">
+    <img src="${esc(c.bild)}" alt="" referrerpolicy="no-referrer"><span class="name">${esc(c.name)}${c.live ? ` <span class="live">LIVE</span>` : ""}</span>
+    <small>${c.live ? `${esc(c.spiel)}${c.spiel ? " · " : ""}${num(c.zuschauer, 0)} Zuschauer` : "offline"}</small></a></li>`).join("");
+  $("d-yt").innerHTML = !yt ? `<p class="hint">Gerade nicht erreichbar.</p>` : yt.slice(0, 12).map(v => `<a class="video" href="${esc(v.url)}" target="_blank" rel="noopener">
+    <img src="${esc(v.bild)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="t">${esc(v.titel)}</span><small>${esc(v.kanal)} · ${vor(v.zeit)}</small></a>`).join("");
   const fehlt = `<p class="hint">Gerade nicht erreichbar.</p>`;
   const live = (tw || []).filter(c => c.live).sort((a, b) => b.zuschauer - a.zuschauer), aus = (tw || []).filter(c => !c.live);
   $("medien").innerHTML =
@@ -996,14 +1103,6 @@ function karte(tab, titel, rechts, gross, zeilen){
 }
 function renderStart(){
   const k = [];
-  // Homelab
-  const st = cfg.dienste.filter(s => s.kuma).map(s => [s.name, s.kuma === "@kuma" ? (kuma ? "up" : "unknown") : kuma?.[s.kuma]?.status || "unknown"]);
-  const bekannt = st.filter(([, x]) => x !== "unknown"), down = bekannt.filter(([, x]) => x !== "up");
-  const web = cfg.websites.filter(w => w.check), webOn = web.filter(w => webStatus[w.check]).length;
-  k.push(karte("homelab", "Homelab", kuma ? "" : "Status lädt…", `${bekannt.length - down.length}<small>von ${bekannt.length} Diensten laufen</small>`, [
-    down.length ? `<span class="bad">● Probleme:</span> <b>${down.map(([n]) => esc(n)).join(", ")}</b>` : kuma ? `<span class="ok">●</span> alles läuft` : "",
-    web.length ? `Websites: <b>${webOn} von ${web.length}</b> online` : "",
-  ]));
   // Zuhause
   if (haStates) {
     const v = id => { const e = haStates.find(x => x.entity_id === id); return e && ok(e) ? Number(e.state) : null; };
@@ -1024,14 +1123,6 @@ function renderStart(){
       ]));
     }
   }
-  // Medien
-  if (medienDaten) {
-    const live = (medienDaten.tw || []).filter(c => c.live), neu = (medienDaten.yt || [])[0];
-    k.push(karte("medien", "Medien", "", `${live.length}<small>live auf Twitch</small>`, [
-      live.length ? `<b>${live.slice(0, 3).map(c => esc(c.name)).join(", ")}</b>` : "gerade keiner live",
-      neu ? `Neu: <b>${esc(neu.titel)}</b> · ${esc(neu.kanal)}` : "",
-    ]));
-  }
   // Server
   const node = (pve || []).find(x => x.type === "node");
   if (node) {
@@ -1043,9 +1134,9 @@ function renderStart(){
       voll ? `Speicher ${esc(voll[0])} <b class="${voll[1] > .9 ? "bad" : voll[1] > .75 ? "mid" : ""}">${pctTxt(voll[1])}</b> voll` : "",
     ]));
   }
-  $("start").innerHTML = k.join("");
+  $("d-karten").innerHTML = k.join("");
 }
-$("start").onclick = e => {
+document.querySelector(".dash").onclick = e => {
   const a = e.target.closest("[data-go]"); if (!a) return;
   e.preventDefault(); history.replaceState(null, "", "#" + a.dataset.go); showTab(a.dataset.go);
 };
@@ -1058,7 +1149,7 @@ function openSettings(){
   $("s-start").value = draft.start;
   $("s-sek").checked = draft.sekunden;
   $("s-theme").value = draft.theme;
-  $("s-akzent").value = draft.akzent || {apple:"#0071ec", terminal:"#ffb347", hell:"#1b2236", ruhig:"#1d1b18", brutal:"#ff4a1c", glas:"#ffffff"}[draft.theme] || "#ece6d6";
+  $("s-akzent").value = draft.akzent || {apple:"#0071ec", terminal:"#ffb347", hell:"#1b2236", glance:"#d9c38c", ruhig:"#1d1b18", "ruhig-dunkel":"#e8c9a0", brutal:"#ff4a1c", glas:"#ffffff"}[draft.theme] || "#ece6d6";
   $("s-ort").value = draft.ort.name;
   $("d-stil").value = draft.desktop.stil; $("d-tage").value = draft.desktop.tage;
   $("d-sonne").checked = draft.desktop.sonne; $("d-sek").checked = draft.desktop.sekunden;
