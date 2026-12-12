@@ -7,10 +7,16 @@ nginx reicht /_api/<pfad> hierher durch. Bisher:
                   -> Tages- oder Stundenwerte (mean/min/max/state/change) aus der Langzeit-Statistik von Home Assistant.
                      Die gibt es nur über den WebSocket von HA, deshalb hier und nicht im nginx.
                      Braucht HA_TOKEN (und HA_URL, Standard http://192.168.178.131:8123).
+  GET  /medien/youtube?ids=UC…,UC…   -> neueste Videos (RSS, ohne Shorts)
+  GET  /medien/twitch?names=a,b      -> wer ist live (öffentliche Twitch-GQL wie bei Glance)
+  GET  /medien/markt?symbols=BTC-USD -> Kurs + Verlauf 1 Monat (Yahoo Finance)
 Daten liegen in /data (Ordner ./data im Stack). Der Code kommt per git aus dem Repo startseite;
 ändert sich diese Datei, beendet sich der Helfer und Docker startet ihn mit dem neuen Code neu.
 """
 import base64, json, os, re, socket, threading, time
+import urllib.request
+import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
@@ -128,6 +134,115 @@ def ha_stats(ids, days, period="day"):
     return res
 
 
+# ---------- Medien: YouTube, Twitch, Börse (nur lesen, mit Cache) ----------
+UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+MEDIEN_CACHE = {}  # (art, schlüssel) -> (zeit, daten)
+POOL = ThreadPoolExecutor(8)
+
+
+def holen(url, daten=None, kopf=None, timeout=10):
+    req = urllib.request.Request(url, data=daten, headers={"User-Agent": UA, **(kopf or {})})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def gecacht(art, key, sekunden, fn):
+    alt = MEDIEN_CACHE.get((art, key))
+    if alt and time.time() - alt[0] < sekunden:
+        return alt[1]
+    try:
+        wert = fn(key)
+    except Exception:
+        if alt:  # lieber alte Daten als gar keine
+            return alt[1]
+        return None
+    MEDIEN_CACHE[(art, key)] = (time.time(), wert)
+    return wert
+
+
+YT = {"a": "http://www.w3.org/2005/Atom", "m": "http://search.yahoo.com/mrss/"}
+
+
+def youtube_kanal(cid):
+    # UULF… = nur lange Videos (ohne Shorts), so macht es Glance auch
+    xml = holen("https://www.youtube.com/feeds/videos.xml?playlist_id=UULF" + cid[2:])
+    return youtube_parsen(xml)
+
+
+def youtube_parsen(xml):
+    root = ET.fromstring(xml)
+    kanal = root.findtext("a:author/a:name", "", YT)
+    out = []
+    for e in root.findall("a:entry", YT):
+        link = e.find("a:link", YT)
+        thumb = e.find("m:group/m:thumbnail", YT)
+        out.append({"titel": e.findtext("a:title", "", YT), "url": link.get("href") if link is not None else "",
+                    "bild": thumb.get("url") if thumb is not None else "", "zeit": e.findtext("a:published", "", YT),
+                    "kanal": kanal or e.findtext("a:author/a:name", "", YT)})
+    return out
+
+
+TWITCH_GQL = ('[{"operationName":"ChannelShell","variables":{"login":"%s"},"extensions":{"persistedQuery":{"version":1,'
+              '"sha256Hash":"580ab410bcd0c1ad194224957ae2241e5d252b2c5173d8e0cce9d32d5bb14efe"}}},'
+              '{"operationName":"StreamMetadata","variables":{"channelLogin":"%s"},"extensions":{"persistedQuery":{"version":1,'
+              '"sha256Hash":"676ee2f834ede42eb4514cdb432b3134fefc12590080c9a2c9bb44a2a4a63266"}}}]')
+
+
+def twitch_kanal(login):
+    # shortcut: öffentliche Client-ID der Twitch-Website (wie Glance); bricht, wenn Twitch sie ändert
+    antwort = json.loads(holen("https://gql.twitch.tv/gql", (TWITCH_GQL % (login, login)).encode(),
+                               {"Client-ID": "kimne78kx3ncx6brgo4mv6wki5h1ko", "Content-Type": "application/json"}))
+    return twitch_parsen(login, antwort)
+
+
+def twitch_parsen(login, antwort):
+    shell = meta = {}
+    for teil in antwort:
+        name = (teil.get("extensions") or {}).get("operationName")
+        if name == "ChannelShell":
+            shell = (teil.get("data") or {}).get("userOrError") or {}
+        elif name == "StreamMetadata":
+            meta = (teil.get("data") or {}).get("user") or {}
+    r = {"login": login, "name": shell.get("displayName") or login, "bild": shell.get("profileImageURL") or "", "live": False}
+    if shell.get("stream"):
+        stream = meta.get("stream") or {}
+        r.update(live=True, zuschauer=shell["stream"].get("viewersCount", 0),
+                 titel=(meta.get("lastBroadcast") or {}).get("title") or "",
+                 spiel=(stream.get("game") or {}).get("name") or "", seit=stream.get("createdAt") or "")
+    return r
+
+
+def markt(symbol):
+    d = json.loads(holen(f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=1mo&interval=1d"))
+    return markt_parsen(symbol, d)
+
+
+def markt_parsen(symbol, d):
+    res = d["chart"]["result"][0]
+    meta = res["meta"]
+    kurse = [k for k in res["indicators"]["quote"][0].get("close") or [] if k]
+    preis = meta.get("regularMarketPrice")
+    vorher = kurse[-2] if len(kurse) >= 2 else meta.get("chartPreviousClose")
+    return {"symbol": symbol, "name": meta.get("shortName") or symbol, "preis": preis, "waehrung": meta.get("currency", ""),
+            "aenderung": (preis / vorher - 1) * 100 if preis and vorher else None, "verlauf": kurse}
+
+
+MEDIEN = {  # art -> (Parameter, Muster, Cache-Sekunden, Abruf)
+    "youtube": ("ids", re.compile(r"^UC[\w-]{22}$"), 900, youtube_kanal),
+    "twitch": ("names", re.compile(r"^[a-z0-9_]{2,25}$"), 120, twitch_kanal),
+    "markt": ("symbols", re.compile(r"^[A-Z0-9.^=-]{1,15}$"), 600, markt),
+}
+
+
+def medien(art, liste):
+    _, _, sek, fn = MEDIEN[art]
+    werte = list(POOL.map(lambda k: gecacht(art, k, sek, fn), liste))
+    if art == "youtube":
+        alle = [v for w in werte if w for v in w]
+        return sorted(alle, key=lambda v: v["zeit"], reverse=True)[:30]
+    return [w for w in werte if w]
+
+
 class Handler(BaseHTTPRequestHandler):
     def send(self, code, obj):
         body = json.dumps(obj, ensure_ascii=False).encode()
@@ -139,6 +254,18 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        m = re.match(r"^/medien/(youtube|twitch|markt)\?", self.path)
+        if m:
+            art = m.group(1)
+            param, muster, _, _ = MEDIEN[art]
+            liste = [x.strip() for x in parse_qs(urlsplit(self.path).query).get(param, [""])[0].split(",") if x.strip()]
+            if art == "twitch":
+                liste = [x.lower() for x in liste]
+            if art == "markt":
+                liste = [x.upper() for x in liste]
+            if not liste or len(liste) > 30 or not all(muster.match(x) for x in liste):
+                return self.send(400, {"fehler": f"{param} prüfen (max. 30)"})
+            return self.send(200, medien(art, liste))
         if self.path.startswith("/ha/stats?"):
             q = parse_qs(urlsplit(self.path).query)
             ids = [i for i in (q.get("ids", [""])[0]).split(",") if i]

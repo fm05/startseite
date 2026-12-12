@@ -1,5 +1,30 @@
 """Selbsttest: python3 .helfer/test_helfer.py /tmp/irgendein-leerer-ordner"""
 import json, os, subprocess, time, urllib.request, sys
+# Parser mit Beispielantworten (Aufbau wie die echten Antworten von YouTube, Twitch, Yahoo)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import helfer
+yt = helfer.youtube_parsen(b"""<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <title>Uploads</title><author><name>Veritasium</name><uri>https://www.youtube.com/channel/UCHnyfMqiRRG1u-2MsSQLbXA</uri></author>
+ <entry><yt:videoId>abc</yt:videoId><title>Warum &amp; wie</title><link rel="alternate" href="https://www.youtube.com/watch?v=abc"/>
+  <published>2026-12-10T15:00:00+00:00</published>
+  <media:group><media:title>x</media:title><media:thumbnail url="https://i1.ytimg.com/vi/abc/hqdefault.jpg" width="480" height="360"/></media:group></entry>
+</feed>""")
+assert yt == [{"titel": "Warum & wie", "url": "https://www.youtube.com/watch?v=abc", "bild": "https://i1.ytimg.com/vi/abc/hqdefault.jpg",
+               "zeit": "2026-12-10T15:00:00+00:00", "kanal": "Veritasium"}], yt
+tw = helfer.twitch_parsen("papaplatte", [
+    {"data": {"userOrError": {"__typename": "User", "displayName": "Papaplatte", "profileImageURL": "https://x/a.png", "stream": {"viewersCount": 12000}}},
+     "extensions": {"operationName": "ChannelShell"}},
+    {"data": {"user": {"stream": {"createdAt": "2026-12-12T18:00:00Z", "game": {"name": "Just Chatting"}}, "lastBroadcast": {"title": "Hallo"}}},
+     "extensions": {"operationName": "StreamMetadata"}}])
+assert tw["live"] and tw["zuschauer"] == 12000 and tw["spiel"] == "Just Chatting" and tw["titel"] == "Hallo", tw
+off = helfer.twitch_parsen("zarbex", [{"data": {"userOrError": {"displayName": "Zarbex", "stream": None}}, "extensions": {"operationName": "ChannelShell"}},
+                                      {"data": {"user": {"stream": None}}, "extensions": {"operationName": "StreamMetadata"}}])
+assert off["live"] is False and off["name"] == "Zarbex", off
+mk = helfer.markt_parsen("BTC-USD", {"chart": {"result": [{"meta": {"regularMarketPrice": 110.0, "currency": "USD", "shortName": "Bitcoin USD"},
+                                                          "indicators": {"quote": [{"close": [90.0, None, 100.0, 110.0]}]}}]}})
+assert mk["verlauf"] == [90.0, 100.0, 110.0] and abs(mk["aenderung"] - 10) < 1e-9, mk
+
 env = dict(os.environ, DATA_DIR=sys.argv[1], HA_TOKEN="", HA_URL="http://127.0.0.1:9")
 p = subprocess.Popen([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "helfer.py")], env=env)
 time.sleep(0.8)
@@ -23,6 +48,9 @@ try:
     assert req("GET", pfad="/ha/stats?ids=sensor.a&days=7&period=woche")[0] == 400
     assert req("GET", pfad="/ha/stats?ids=sensor.a&days=7&period=hour")[0] == 401
     assert req("GET", pfad="/ha/stats?ids=sensor.a&days=7")[0] == 401, "ohne Token: 401"
+    assert req("GET", pfad="/medien/youtube?ids=@kanal")[0] == 400
+    assert req("GET", pfad="/medien/twitch?names=")[0] == 400
+    assert req("GET", pfad="/medien/markt?symbols=" + ",".join(["A"] * 31))[0] == 400
     print("helfer ok")
 finally:
     p.terminate()
