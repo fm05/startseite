@@ -3,49 +3,240 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>fm05</title>
+<meta name="robots" content="noindex">
+<title>Homelab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3l3 10 10 3-10 3-3 10-3-10-10-3 10-3z' fill='%23ECE6D6'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{--bg:#070b16;--card:#0f1628;--line:#1e2a44;--text:#e6ebf5;--muted:#8b97b0;--accent:#7aa2ff}
+@font-face{font-family:"Bricolage";src:url(fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%;font-display:swap}
+:root{
+  --night:#0C1222;--panel:#121A2E;--line:#222D48;--star:#ECE6D6;--dim:#8E98AE;
+  --up:#7BD88F;--warn:#F2B950;--down:#FF6B5E;--off:#4A5570;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#16224a 0%,var(--bg) 60%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center;padding:2rem;overflow-x:hidden}
-.sky{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1px 1px at 12% 18%,#fff8,transparent),radial-gradient(1px 1px at 78% 12%,#fff9,transparent),radial-gradient(1.5px 1.5px at 33% 70%,#fff6,transparent),radial-gradient(1px 1px at 88% 64%,#fff7,transparent),radial-gradient(1px 1px at 55% 35%,#fff5,transparent),radial-gradient(1.5px 1.5px at 22% 88%,#fff6,transparent),radial-gradient(1px 1px at 67% 85%,#fff8,transparent),radial-gradient(1px 1px at 5% 50%,#fff5,transparent),radial-gradient(1px 1px at 95% 30%,#fff6,transparent)}
-main{position:relative;width:100%;max-width:560px}
-h1{font-size:clamp(2.4rem,8vw,3.4rem);font-weight:700;letter-spacing:-.03em}
-h1 span{color:var(--accent)}
-.lead{color:var(--muted);font-size:1.05rem;line-height:1.6;margin:.8rem 0 2.2rem}
-.links{display:grid;gap:.75rem}
-a.card{display:flex;align-items:center;gap:1rem;padding:1rem 1.2rem;background:var(--card);border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none;transition:border-color .2s,transform .2s}
-a.card:hover{border-color:var(--accent);transform:translateY(-2px)}
-.icon{font-size:1.5rem;width:2.2rem;text-align:center}
-.card strong{display:block;font-weight:600}
-.card small{color:var(--muted)}
-.arrow{margin-left:auto;color:var(--muted)}
-footer{margin-top:2.5rem;color:var(--muted);font-size:.85rem}
+html{background:var(--night)}
+body{min-height:100vh;color:var(--star);font:400 1rem/1.5 "Bricolage",system-ui,sans-serif;font-optical-sizing:auto;
+  background:radial-gradient(ellipse 90% 60% at 80% -10%,#1B2750 0%,transparent 70%),var(--night)}
+.sky{position:fixed;inset:0;pointer-events:none;opacity:.7;background-image:radial-gradient(1px 1px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 78% 12%,#fffa,transparent),radial-gradient(1.5px 1.5px at 33% 70%,#fff6,transparent),radial-gradient(1px 1px at 88% 64%,#fff7,transparent),radial-gradient(1px 1px at 55% 35%,#fff5,transparent),radial-gradient(1.5px 1.5px at 22% 88%,#fff6,transparent),radial-gradient(1px 1px at 67% 85%,#fff8,transparent),radial-gradient(1px 1px at 5% 50%,#fff5,transparent),radial-gradient(1px 1px at 95% 30%,#fff6,transparent),radial-gradient(1px 1px at 44% 8%,#fff7,transparent)}
+main{position:relative;max-width:980px;margin:0 auto;padding:clamp(1.5rem,5vw,4rem) clamp(1rem,4vw,2rem) 3rem}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--star);outline-offset:3px;border-radius:6px}
+
+/* Kopf: Uhr ist das eine laute Element der Seite */
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem 2rem}
+.clock{font-size:clamp(4.5rem,17vw,9.5rem);font-weight:250;font-stretch:75%;line-height:.82;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.clock .sec{font-size:.28em;font-weight:400;color:var(--dim);letter-spacing:0;margin-left:.15em;vertical-align:.12em}
+.today{margin-top:.9rem;font-size:1.15rem;color:var(--dim)}
+.weather{text-align:right;min-width:10rem}
+.weather .temp{font-size:2.4rem;font-weight:300;font-stretch:85%;line-height:1}
+.weather .what{color:var(--dim)}
+.weather .range{color:var(--dim);font-size:.9rem;font-variant-numeric:tabular-nums}
+
+
+/* Abschnitte */
+section{margin-top:2.5rem}
+header+section{margin-top:3.5rem}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem;margin-bottom:.8rem}
+h2{font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
+.summary{color:var(--dim);font-size:.95rem}
+.bar .switch{margin-left:auto}
+
+.switch{display:inline-flex;padding:3px;background:var(--panel);border:1px solid var(--line);border-radius:999px}
+.switch button{font:inherit;font-size:.9rem;color:var(--dim);background:none;border:0;border-radius:999px;padding:.3rem .9rem;cursor:pointer}
+.switch button[aria-pressed=true]{background:var(--star);color:var(--night);font-weight:600}
+
+.list{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.list li{border-bottom:1px solid var(--line)}
+@media(min-width:880px){.list li:nth-child(odd){border-right:1px solid var(--line)}}
+.list a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.25rem 1rem;padding:.95rem 1.2rem;text-decoration:none}
+.list a:hover{background:#18223B}
+.name{font-weight:550;font-size:1.05rem}
+.host{grid-column:2;color:var(--dim);font-size:.85rem;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.host .only{color:var(--warn)}
+.uptime{grid-row:1/3;grid-column:3;color:var(--dim);font-size:.9rem;font-variant-numeric:tabular-nums;text-align:right}
+.dot{grid-row:1/3;width:.7rem;height:.7rem;border-radius:50%;background:var(--off)}
+.dot.up{background:var(--up);box-shadow:0 0 0 4px #7BD88F22}
+.dot.pending{background:var(--warn)}
+.dot.down{background:var(--down);box-shadow:0 0 0 4px #FF6B5E33;animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.dot.down{animation:none}}
+
+.marks{display:flex;flex-wrap:wrap;gap:.6rem}
+.marks a{padding:.5rem .95rem;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--dim);font-size:.95rem}
+.marks a:hover{color:var(--star);border-color:var(--dim)}
+footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 </style>
 </head>
 <body>
 <div class="sky"></div>
 <main>
-<h1>Hallo, hier ist <span>fm05</span>.</h1>
-<p class="lead">Willkommen auf meiner kleinen Ecke im Netz. Hier laufen Projekte, die ich selbst auf meinem Homeserver hoste.</p>
-<div class="links">
-<a class="card" href="https://sterne.fm05.link">
-<div class="icon">✦</div>
-<div><strong>Sternenhimmel</strong><small>Astrofoto-Vorhersage für Sterne und Milchstraße</small></div>
-<div class="arrow">→</div>
-</a>
-<a class="card" href="https://fotos.fm05.link">
-<div class="icon">◎</div>
-<div><strong>Fotos</strong><small>Bilder, die ich selbst gemacht habe</small></div>
-<div class="arrow">→</div>
-</a>
-<a class="card" href="https://github.com/fm05">
-<div class="icon">⌘</div>
-<div><strong>GitHub</strong><small>Code und Projekte</small></div>
-<div class="arrow">→</div>
-</a>
-</div>
-<footer>Selbst gehostet mit Proxmox, Docker und Cloudflare.</footer>
+<header>
+  <div>
+    <div class="clock" id="clock">--:--</div>
+    <div class="today" id="today"></div>
+  </div>
+  <div class="weather" id="weather" hidden>
+    <div class="temp" id="w-temp"></div>
+    <div class="what" id="w-what"></div>
+    <div class="range" id="w-range"></div>
+  </div>
+</header>
+
+
+<section aria-labelledby="h-dienste">
+  <div class="bar">
+    <h2 id="h-dienste">Dienste</h2>
+    <span class="summary" id="summary"></span>
+    <div class="switch" role="group" aria-label="Links öffnen über">
+      <button type="button" data-mode="lokal">Lokal</button>
+      <button type="button" data-mode="cloud">Cloudflare</button>
+    </div>
+  </div>
+  <ul class="list" id="dienste"></ul>
+</section>
+
+<section aria-labelledby="h-web">
+  <div class="bar"><h2 id="h-web">Websites</h2></div>
+  <ul class="list" id="websites"></ul>
+</section>
+
+<section aria-labelledby="h-marks">
+  <div class="bar"><h2 id="h-marks">Lesezeichen</h2></div>
+  <nav class="marks" id="marks"></nav>
+</section>
+
+<footer id="foot"></footer>
 </main>
+
+<script>
+// ===== Hier Dienste und Links pflegen =====
+// lokal = Adresse im Heimnetz/Tailscale, cloud = Adresse über Cloudflare (leer lassen, wenn es keine gibt)
+// kuma = Name des Monitors in Uptime Kuma (Status-Seite "homelab")
+const DIENSTE = [
+  {name:"Proxmox",        lokal:"https://192.168.178.130:8006", cloud:"https://pve.fm05.link",    kuma:"Proxmox"},
+  {name:"Home Assistant", lokal:"http://192.168.178.131:8123",  cloud:"https://ha.fm05.link",     kuma:"Home Assistant"},
+  {name:"Immich",         lokal:"http://192.168.178.124:2283",  cloud:"https://immich.fm05.link", kuma:"Immich"},
+  {name:"Dockge",         lokal:"http://192.168.178.154:5001",  cloud:"https://docker.fm05.link", kuma:"Dockge"},
+  {name:"OpenMediaVault", lokal:"http://192.168.178.124",       cloud:"",                         kuma:"OpenMediaVault"},
+  {name:"Uptime Kuma",    lokal:"http://192.168.178.36:3001",   cloud:"",                         kuma:"@kuma"},
+];
+// check = Ordner im Websites-Stack, wird über /_check/<ordner> geprüft
+const WEBSITES = [
+  {name:"Sternenhimmel", url:"https://sterne.fm05.link", check:"sterne"},
+  {name:"Fotos",         url:"https://fotos.fm05.link",  check:"fotos"},
+];
+const LESEZEICHEN = [
+  {name:"FRITZ!Box", url:"http://192.168.178.1"},
+  {name:"Cloudflare", url:"https://dash.cloudflare.com"},
+  {name:"GitHub", url:"https://github.com/fm05"},
+  {name:"Proxmox Helper Scripts", url:"https://community-scripts.org"},
+];
+const ORT = {lat:49.58, lon:10.61, name:"Neustadt a. d. Aisch"};
+// ===========================================
+
+const $ = id => document.getElementById(id);
+const host = u => u.replace(/^https?:\/\//, "");
+
+// Uhr
+const pad = n => String(n).padStart(2, "0");
+function tick(){
+  const d = new Date();
+  $("clock").innerHTML = `${pad(d.getHours())}:${pad(d.getMinutes())}<span class="sec">${pad(d.getSeconds())}</span>`;
+  $("today").textContent = d.toLocaleDateString("de-DE", {weekday:"long", day:"numeric", month:"long"});
+}
+tick(); setInterval(tick, 1000);
+
+
+// Lokal / Cloudflare: gemerkt; ohne Wahl entscheidet die Adresse, über die die Seite geöffnet wurde
+const auto = location.hostname.endsWith("fm05.link") ? "cloud" : "lokal";
+let mode = localStorage.getItem("zugang") || auto;
+document.querySelectorAll(".switch button").forEach(b => b.onclick = () => {
+  mode = b.dataset.mode; localStorage.setItem("zugang", mode); renderDienste();
+});
+
+let kuma = null;     // {name: {status, uptime}} oder null, wenn Kuma nicht erreichbar
+let webStatus = {};  // {ordner: true/false}
+
+const STATUS_TEXT = {up:"läuft", down:"down", pending:"prüft…", maintenance:"Wartung", unknown:"Status unbekannt"};
+const KUMA_CODE = {0:"down", 1:"up", 2:"pending", 3:"maintenance"};
+
+function row(name, url, hostHtml, state, uptime){
+  return `<li><a href="${url}"><span class="dot ${state}" title="${STATUS_TEXT[state]}" aria-label="${STATUS_TEXT[state]}"></span>
+    <span class="name">${name}</span><span class="host">${hostHtml}</span>
+    <span class="uptime">${uptime ?? ""}</span></a></li>`;
+}
+
+function renderDienste(){
+  document.querySelectorAll(".switch button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
+  let up = 0, known = 0;
+  $("dienste").innerHTML = DIENSTE.map(s => {
+    const url = (mode === "cloud" && s.cloud) || s.lokal;
+    const nurLokal = mode === "cloud" && !s.cloud;
+    let state = "unknown", uptime;
+    if (s.kuma === "@kuma") state = kuma ? "up" : "unknown";
+    else if (kuma && kuma[s.kuma]) {
+      state = kuma[s.kuma].status;
+      if (kuma[s.kuma].uptime != null) uptime = (kuma[s.kuma].uptime * 100).toFixed(kuma[s.kuma].uptime === 1 ? 0 : 1).replace(".", ",") + " %";
+    }
+    if (state !== "unknown") { known++; if (state === "up") up++; }
+    const hostHtml = host(url) + (nurLokal ? ` <span class="only">· nur lokal</span>` : "");
+    return row(s.name, url, hostHtml, state, uptime);
+  }).join("");
+  $("summary").textContent = kuma ? (up === known ? `alle ${known} laufen` : `${up} von ${known} laufen`) : "Status nicht erreichbar";
+}
+
+function renderWebsites(){
+  $("websites").innerHTML = WEBSITES.map(w => {
+    const st = webStatus[w.check];
+    return row(w.name, w.url, host(w.url), st === undefined ? "unknown" : st ? "up" : "down");
+  }).join("");
+}
+
+$("marks").innerHTML = LESEZEICHEN.map(l => `<a href="${l.url}">${l.name}</a>`).join("");
+
+// Status aus Uptime Kuma, über das eigene nginx (/_status/…), damit Kuma selbst nicht nach außen muss
+async function loadKuma(){
+  try {
+    const [page, beats] = await Promise.all(["homelab", "heartbeat/homelab"].map(p =>
+      fetch("/_status/" + p, {cache:"no-store"}).then(r => { if (!r.ok) throw r.status; return r.json(); })));
+    const next = {};
+    for (const g of page.publicGroupList) for (const m of g.monitorList) {
+      const list = beats.heartbeatList[m.id] || [];
+      const last = list[list.length - 1];
+      next[m.name] = {status: last ? KUMA_CODE[last.status] || "unknown" : "unknown", uptime: beats.uptimeList[m.id + "_24"]};
+    }
+    kuma = next;
+  } catch { kuma = null; }
+  renderDienste();
+}
+
+async function loadWebsites(){
+  await Promise.all(WEBSITES.map(async w => {
+    try { webStatus[w.check] = (await fetch("/_check/" + w.check, {method:"HEAD", cache:"no-store"})).ok; }
+    catch { webStatus[w.check] = false; }
+  }));
+  renderWebsites();
+}
+
+// Wetter von Open-Meteo (kein Schlüssel nötig)
+const WMO = [[0,"klar"],[1,"meist klar"],[2,"teils bewölkt"],[3,"bedeckt"],[48,"Nebel"],[57,"Nieselregen"],[67,"Regen"],[77,"Schnee"],[82,"Regenschauer"],[86,"Schneeschauer"],[99,"Gewitter"]];
+async function loadWeather(){
+  try {
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${ORT.lat}&longitude=${ORT.lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FBerlin&forecast_days=1`);
+    const w = await r.json();
+    const code = w.current.weather_code;
+    $("w-temp").textContent = Math.round(w.current.temperature_2m) + "°";
+    $("w-what").textContent = `${(WMO.find(([c]) => code <= c) || [, ""])[1]}, ${ORT.name}`;
+    $("w-range").textContent = `${Math.round(w.daily.temperature_2m_min[0])}° bis ${Math.round(w.daily.temperature_2m_max[0])}°`;
+    $("weather").hidden = false;
+  } catch {}
+}
+
+$("foot").textContent = `Geöffnet über ${location.host}`;
+renderDienste(); renderWebsites();
+loadKuma(); loadWebsites(); loadWeather();
+setInterval(() => { loadKuma(); loadWebsites(); }, 60000);
+setInterval(loadWeather, 30 * 60000);
+</script>
 </body>
 </html>
