@@ -137,6 +137,35 @@
 :root[data-mode=hell][data-bg=sterne] body::before,:root[data-mode=hell][data-bg=sterne] body::after{--s:color-mix(in srgb,var(--dim) 45%,transparent)}
 /* Wellen: feine Ringe wie Höhenlinien */
 :root[data-bg=wellen] body::before{background:repeating-radial-gradient(circle at 85% 0%,transparent 0 38px,var(--bg-l) 39px 40px),repeating-radial-gradient(circle at 5% 110%,transparent 0 46px,var(--bg-l) 47px 48px);-webkit-mask:linear-gradient(160deg,#000,transparent 45%,transparent 55%,#000);mask:linear-gradient(160deg,#000,transparent 45%,transparent 55%,#000)}
+/* Nebel: große, weiche Wolken über die ganze Fläche */
+:root[data-bg=nebel] body::before{inset:-25%;filter:blur(80px);background:radial-gradient(25% 30% at 20% 30%,var(--bg-b),transparent 70%),radial-gradient(30% 25% at 70% 20%,var(--bg-a),transparent 70%),radial-gradient(30% 30% at 40% 75%,var(--bg-b),transparent 70%),radial-gradient(25% 25% at 85% 70%,var(--bg-a),transparent 70%);animation:bg-drift 90s ease-in-out infinite alternate}
+:root[data-bg=nebel] body::after{inset:-25%;filter:blur(80px);opacity:.6;background:radial-gradient(30% 25% at 60% 50%,var(--bg-b),transparent 70%),radial-gradient(25% 30% at 10% 80%,var(--bg-a),transparent 70%);animation:bg-drift 70s ease-in-out infinite alternate-reverse}
+/* Glas-Blobs: wenige klare Farbkugeln, stark weichgezeichnet */
+:root[data-bg=blobs] body::before,:root[data-bg=blobs] body::after{inset:auto;width:38vmax;height:38vmax;border-radius:50%;filter:blur(70px);opacity:.55}
+:root[data-bg=blobs] body::before{left:-8vmax;top:-6vmax;background:var(--accent);animation:bg-blob 50s ease-in-out infinite alternate}
+:root[data-bg=blobs] body::after{right:-10vmax;bottom:-12vmax;background:color-mix(in srgb,var(--up) 70%,var(--accent));animation:bg-blob 65s ease-in-out infinite alternate-reverse}
+:root[data-mode=hell][data-bg=blobs] body::before,:root[data-mode=hell][data-bg=blobs] body::after{opacity:.3}
+/* Tageszeit: --tageszeit setzt designs.js je nach Uhrzeit */
+:root[data-bg=tageszeit] body::before{background:radial-gradient(90% 60% at 50% -10%,color-mix(in srgb,var(--tageszeit,#1B2A6B) 45%,transparent),transparent 75%),linear-gradient(to top,color-mix(in srgb,var(--tageszeit,#1B2A6B) 14%,transparent),transparent 60%)}
+:root[data-mode=hell][data-bg=tageszeit] body::before{opacity:.6}
+/* Wetter: Sonne und Wolken hier, Regen und Schnee zeichnet designs.js */
+:root[data-bg=wetter][data-wetter=sonne] body::before{background:radial-gradient(45% 55% at 85% -5%,color-mix(in srgb,#FFC163 32%,transparent),transparent 70%)}
+:root[data-bg=wetter][data-wetter=wolken] body::before{inset:-20%;filter:blur(70px);background:radial-gradient(30% 18% at 25% 15%,var(--bg-l),transparent 70%),radial-gradient(35% 20% at 70% 10%,var(--bg-l),transparent 70%),radial-gradient(30% 15% at 50% 35%,var(--bg-l),transparent 70%);animation:bg-drift 80s ease-in-out infinite alternate}
+:root[data-bg=wetter]:is([data-wetter=regen],[data-wetter=schnee]) body::before{background:linear-gradient(to bottom,var(--bg-l),transparent 50%);opacity:.6}
+/* Bauplan: Haupt- und Feinraster, dazu Maßlinien in der Ecke */
+:root[data-bg=bauplan] body::before{background:linear-gradient(var(--bg-l) 1px,transparent 1px) 0 0/120px 120px,linear-gradient(90deg,var(--bg-l) 1px,transparent 1px) 0 0/120px 120px,linear-gradient(color-mix(in srgb,var(--dim) 9%,transparent) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,color-mix(in srgb,var(--dim) 9%,transparent) 1px,transparent 1px) 0 0/24px 24px}
+:root[data-bg=bauplan] body::after{inset:auto 3vw 3vw auto;width:300px;height:200px;background:color-mix(in srgb,var(--dim) 35%,transparent);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M20 170H280M20 162v16M280 162v16M30 165l-10 5 10 5M270 165l10 5-10 5M260 20V140M252 20h16M252 140h16M255 30l5-10 5 10M255 130l5 10 5-10'/%3E%3Ccircle cx='120' cy='80' r='40'/%3E%3Cpath d='M70 80h100M120 30v100'/%3E%3C/svg%3E") no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M20 170H280M20 162v16M280 162v16M30 165l-10 5 10 5M270 165l10 5-10 5M260 20V140M252 20h16M252 140h16M255 30l5-10 5 10M255 130l5 10 5-10'/%3E%3Ccircle cx='120' cy='80' r='40'/%3E%3Cpath d='M70 80h100M120 30v100'/%3E%3C/svg%3E") no-repeat}
+/* Hexagon: Wabenmuster als Maske, Farbe aus dem Design */
+:root[data-bg=hexagon] body::before{background:var(--bg-l);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' fill='none' stroke='%23000' stroke-width='1'%3E%3Cpath d='M28 0v16L0 32v33l28 16 28-16V32L28 16M28 97V81'/%3E%3C/svg%3E") 0 0/56px 97px,radial-gradient(ellipse 80% 70% at 50% 40%,#000 25%,transparent 100%);-webkit-mask-composite:source-in;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' fill='none' stroke='%23000' stroke-width='1'%3E%3Cpath d='M28 0v16L0 32v33l28 16 28-16V32L28 16M28 97V81'/%3E%3C/svg%3E") 0 0/56px 97px,radial-gradient(ellipse 80% 70% at 50% 40%,#000 25%,transparent 100%);mask-composite:intersect}
+/* Höhenlinien: Rauschen in Stufen, nur die Kanten bleiben als feine Linien */
+:root[data-bg=hoehenlinien] body::before{background:color-mix(in srgb,var(--dim) 16%,transparent);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000'%3E%3Cfilter id='h' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0016' numOctaves='1' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 0 0 0 -.3'/%3E%3CfeGaussianBlur stdDeviation='8'/%3E%3CfeComponentTransfer result='b'%3E%3CfeFuncA type='discrete' tableValues='0 1 0 1 0 1 0 1 0 1 0 1 0 1'/%3E%3C/feComponentTransfer%3E%3CfeMorphology in='b' operator='erode' radius='1' result='e'/%3E%3CfeComposite in='b' in2='e' operator='out'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23h)'/%3E%3C/svg%3E") center/cover no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000'%3E%3Cfilter id='h' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0016' numOctaves='1' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 0 0 0 -.3'/%3E%3CfeGaussianBlur stdDeviation='8'/%3E%3CfeComponentTransfer result='b'%3E%3CfeFuncA type='discrete' tableValues='0 1 0 1 0 1 0 1 0 1 0 1 0 1'/%3E%3C/feComponentTransfer%3E%3CfeMorphology in='b' operator='erode' radius='1' result='e'/%3E%3CfeComposite in='b' in2='e' operator='out'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23h)'/%3E%3C/svg%3E") center/cover no-repeat}
+@keyframes bg-blob{to{transform:translate(25vw,15vh) scale(1.2)}}
 @keyframes bg-drift{to{transform:translate(6%,-4%) rotate(4deg)}}
 @keyframes bg-funkeln{to{opacity:.35}}
 @media (prefers-reduced-motion:reduce){:root[data-bg] body::before,:root[data-bg] body::after{animation:none}}
