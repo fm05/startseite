@@ -266,6 +266,8 @@ main:has(#p-start:not([hidden]))>header{display:none}
 .w>a.wh:hover::after{opacity:1}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:1rem 1.1rem}
 .dash .list{background:none;border:0;border-radius:0;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));overflow:visible}
+/* nur ein Raster ohne eigene Fläche: kein Schatten, kein Glas-Effekt (sonst Linie bis zum Rand und Kasten in leeren Zellen) */
+:root .dash .list{box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .dash .list li{border:1px solid var(--line)!important;background:var(--panel);border-radius:var(--r);overflow:hidden}
 .dash .list li>a,.dash .list li>div{padding:.7rem .9rem}
 .dash .videos{grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:.8rem}
