@@ -9,8 +9,9 @@
      (Mini-Einstellungen, speichert in dieselben Settings wie Tab „Einstellungen“ → Desktop).
      Uhr rechnet im Browser. Wetter (Open-Meteo) und Einstellungen (Tab „Einstellungen“ → Desktop) holt die Seite
      beim Laden und alle 30 Minuten; klappt das nicht, bleibt einfach nur die Uhr. -->
-<link rel="stylesheet" href="../themes.css">
-<script src="../designs.js"></script>
+<!-- shortcut: ?v= bei jeder Änderung an themes.css/designs.js hochzählen, sonst nimmt Wallpaper Engine die alte Datei aus dem Cache. Besser: nginx no-cache für .js/.css. -->
+<link rel="stylesheet" href="../themes.css?v=24">
+<script src="../designs.js?v=24"></script>
 <style>
 /* Farben und Schriften kommen aus ../themes.css (gleiche Designs wie die Startseite) */
 :root{--bg:var(--night);--fg:var(--star);--acc:var(--accent);--sans:var(--font);--num:var(--font-num);--num-w:var(--clock-w)}
