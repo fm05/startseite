@@ -10,8 +10,8 @@
      Uhr rechnet im Browser. Wetter (Open-Meteo) und Einstellungen (Tab „Einstellungen“ → Desktop) holt die Seite
      beim Laden und alle 30 Minuten; klappt das nicht, bleibt einfach nur die Uhr. -->
 <!-- shortcut: ?v= bei jeder Änderung an themes.css/designs.js hochzählen, sonst nimmt Wallpaper Engine die alte Datei aus dem Cache. Besser: nginx no-cache für .js/.css. -->
-<link rel="stylesheet" href="../themes.css?v=24">
-<script src="../designs.js?v=24"></script>
+<link rel="stylesheet" href="../themes.css?v=25">
+<script src="../designs.js?v=25"></script>
 <style>
 /* Farben und Schriften kommen aus ../themes.css (gleiche Designs wie die Startseite) */
 :root{--bg:var(--night);--fg:var(--star);--acc:var(--accent);--sans:var(--font);--num:var(--font-num);--num-w:var(--clock-w)}
@@ -43,6 +43,7 @@ body{display:flex;background:var(--bild),var(--bg);color:var(--fg);font:400 1vw/
 .day b{display:block;font-weight:500;font-size:.95cqw}
 .day span{display:block;font-size:1.6cqw;line-height:1.5}
 .day small{font-size:.9cqw;color:var(--dim)}
+[data-theme=navy] .day{background:var(--panel);border-radius:1.4cqw}
 [data-theme=glas] .day{background:var(--panel);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 [data-theme=brutal] .day{border:.2cqw solid var(--line);border-radius:0;background:var(--panel);box-shadow:.35cqw .35cqw 0 var(--line)}
 [data-theme=brutal] .clock,[data-theme=brutal] .now .temp{letter-spacing:-.01em}
