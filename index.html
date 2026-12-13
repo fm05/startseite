@@ -107,7 +107,7 @@ h2{font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
 .list li:is(:hover,:focus-within) .via{opacity:1;pointer-events:auto}
 @media(hover:none){.via{opacity:1;pointer-events:auto}.list li:has(.via) .host{visibility:hidden}}
 .list li:has(.via):is(:hover,:focus-within) .host{visibility:hidden}
-.via a{padding:0 .65rem;font-size:.78rem;line-height:1.55;color:var(--dim);background:var(--night);border:1px solid var(--line);border-radius:999px;text-decoration:none}
+.via a{padding:0 .55rem;font-size:.74rem;line-height:1.55;color:var(--dim);background:var(--night);border:1px solid var(--line);border-radius:999px;text-decoration:none}
 .via a:hover,.via a:focus-visible{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
 
 .marks{display:flex;flex-wrap:wrap;gap:.6rem}
@@ -584,16 +584,17 @@ const STANDARD = {
   ort: {lat:49.58, lon:10.61, name:"Neustadt a. d. Aisch"},
   // url = Adresse im Heimnetz (unterwegs über Tailscale). Admin-Dienste gibt es seit 12.12. bewusst nicht über Cloudflare.
   dienste: [
-    {name:"Proxmox", icon:"proxmox", url:"https://192.168.178.130:8006", kuma:"Proxmox"},
+    {name:"Proxmox", icon:"proxmox", url:"https://192.168.178.130:8006", tailscale:"https://proxmox.tail593a34.ts.net:8006", kuma:"Proxmox"},
     {name:"Home Assistant", icon:"home-assistant", url:"http://192.168.178.131:8123", kuma:"Home Assistant"},
-    {name:"Immich", icon:"immich", url:"http://192.168.178.124:2283", kuma:"Immich"},
-    {name:"Dockge", icon:"dockge", url:"http://192.168.178.154:5001", kuma:"Dockge"},
-    {name:"OpenMediaVault", icon:"openmediavault", url:"http://192.168.178.124", kuma:"OpenMediaVault"},
-    {name:"Uptime Kuma", icon:"uptime-kuma", url:"http://192.168.178.36:3001", kuma:"@kuma"},
+    {name:"Immich", icon:"immich", url:"http://192.168.178.124:2283", tailscale:"https://proxmox.tail593a34.ts.net:2283", kuma:"Immich"},
+    {name:"Dockge", icon:"dockge", url:"http://192.168.178.154:5001", tailscale:"https://proxmox.tail593a34.ts.net:5001", kuma:"Dockge"},
+    {name:"OpenMediaVault", icon:"openmediavault", url:"http://192.168.178.124", tailscale:"https://proxmox.tail593a34.ts.net:9000", kuma:"OpenMediaVault"},
+    {name:"Uptime Kuma", icon:"uptime-kuma", url:"http://192.168.178.36:3001", tailscale:"https://proxmox.tail593a34.ts.net:3001", kuma:"@kuma"},
   ],
   websites: [
-    {name:"Sternenhimmel", icon:"✦", lokal:"http://192.168.178.154:8081", cloud:"https://sterne.fm05.link", check:"sterne"},
-    {name:"Fotos", icon:"◎", lokal:"http://192.168.178.154:8082", cloud:"https://fotos.fm05.link", check:"fotos"},
+    {name:"Dashboard", icon:"◫", lokal:"http://192.168.178.154:8080", tailscale:"https://proxmox.tail593a34.ts.net", cloud:"https://fm05.link", check:"startseite"},
+    {name:"Sternenhimmel", icon:"✦", lokal:"http://192.168.178.154:8081", tailscale:"https://proxmox.tail593a34.ts.net:8081", cloud:"https://sterne.fm05.link", check:"sterne"},
+    {name:"Fotos", icon:"◎", lokal:"http://192.168.178.154:8082", tailscale:"https://proxmox.tail593a34.ts.net:8082", cloud:"https://fotos.fm05.link", check:"fotos"},
   ],
   lesezeichen: [
     {name:"FRITZ!Box", url:"http://192.168.178.1"},
@@ -618,8 +619,8 @@ const STANDARD = {
 };
 // Felder der bearbeitbaren Listen: [Schlüssel, Beschriftung, Beispiel]
 const FELDER = {
-  dienste: [["name","Name","Jellyfin"],["url","Adresse","http://192.168.178.50:8096"],["icon","Logo","jellyfin"],["kuma","Status (Kuma-Monitor)","Jellyfin"]],
-  websites: [["name","Name","Sternenhimmel"],["lokal","Lokal","http://192.168.178.154:8081"],["cloud","Cloudflare","https://sterne.fm05.link"],["check","Ordner","sterne"],["icon","Logo","✦"]],
+  dienste: [["name","Name","Jellyfin"],["url","Adresse","http://192.168.178.50:8096"],["tailscale","Tailscale","https://…ts.net:8096"],["icon","Logo","jellyfin"],["kuma","Status (Kuma-Monitor)","Jellyfin"]],
+  websites: [["name","Name","Sternenhimmel"],["lokal","Lokal","http://192.168.178.154:8081"],["tailscale","Tailscale","https://…ts.net"],["cloud","Cloudflare","https://sterne.fm05.link"],["check","Ordner","sterne"],["icon","Logo","✦"]],
   lesezeichen: [["name","Name","FRITZ!Box"],["url","Adresse","http://192.168.178.1"]],
   youtube: [["id","Kanal-ID","UCHnyfMqiRRG1u-2MsSQLbXA"],["name","Name","Veritasium"]],
   twitch: [["name","Kanalname (aus twitch.tv/…)","papaplatte"]],
@@ -636,7 +637,22 @@ const copy = o => JSON.parse(JSON.stringify(o));
 
 // Einstellungen: erst Kopie aus diesem Browser (sofort da), dann die vom Helfer (überall gleich)
 // Designs: designs.js
+// Tailscale-Adressen (13.12.) einmal in gespeicherte Einträge übernehmen, erkannt an der lokalen Adresse
+const TS = "https://proxmox.tail593a34.ts.net";
+const TS_NACH_LOKAL = {"https://192.168.178.130:8006": TS + ":8006", "http://192.168.178.124:2283": TS + ":2283", "http://192.168.178.154:5001": TS + ":5001",
+  "http://192.168.178.124": TS + ":9000", "http://192.168.178.36:3001": TS + ":3001", "http://192.168.178.154:8080": TS, "http://192.168.178.154:8081": TS + ":8081", "http://192.168.178.154:8082": TS + ":8082"};
 function norm(c){
+  if (!c.tailscaleDazu && (c.dienste || c.websites)) {
+    for (const x of [...(c.dienste || []), ...(c.websites || [])]) {
+      const lokal = String(x.url || x.lokal || "").replace(/\/$/, "");
+      if (!x.tailscale && TS_NACH_LOKAL[lokal]) x.tailscale = TS_NACH_LOKAL[lokal];
+    }
+    c.tailscaleDazu = true;
+  }
+  if (c.websites && !c.dashboardKarte) {
+    if (!c.websites.some(w => w.check === "startseite")) c.websites.unshift(copy(STANDARD.websites[0]));
+    c.dashboardKarte = true;
+  }
   if (c.theme) [c.theme, c.modus] = umrechnen(c.theme, c.modus);
   if (c.desktop?.stil) [c.desktop.stil, c.desktop.modus] = umrechnen(c.desktop.stil, c.desktop.modus);
   return c;
@@ -730,7 +746,13 @@ function renderKal(){
 $("d-kal").onclick = e => { const k = e.target.dataset.k; if (k === undefined) return; kalVersatz = +k ? kalVersatz + +k : 0; renderKal(); };
 
 // Websites: Klick öffnet über Cloudflare, wenn diese Seite über fm05.link offen ist, sonst lokal
-const viaCloud = location.hostname.endsWith("fm05.link");
+const viaCloud = location.hostname.endsWith("fm05.link"), viaTs = location.hostname.endsWith(".ts.net");
+const WEGE = [["lokal", "Lokal"], ["url", "Lokal"], ["tailscale", "Tailscale"], ["cloud", "Cloudflare"]];
+// Knöpfe beim Drüberfahren, wenn es mehr als einen Weg gibt
+function wegeHtml(x){
+  const wege = WEGE.filter(([k]) => x[k]);
+  return wege.length > 1 ? `<span class="via">${wege.map(([k, t]) => `<a href="${href(x[k])}">${t}</a>`).join("")}</span>` : "";
+}
 
 let kuma = null;     // {name: {status, uptime}} oder null, wenn Kuma nicht erreichbar
 let webStatus = {};  // {ordner: true/false}
@@ -763,7 +785,7 @@ function renderDienste(){
       if (kuma[s.kuma].uptime != null) uptime = (kuma[s.kuma].uptime * 100).toFixed(kuma[s.kuma].uptime === 1 ? 0 : 1).replace(".", ",") + " %";
     }
     if (state !== "unknown") { known++; if (state === "up") up++; }
-    return row(s.name, s.url, state, uptime, "", s.icon);
+    return row(s.name, (viaTs && s.tailscale) || s.url || s.tailscale, state, uptime, wegeHtml(s), s.icon);
   }).join("");
   $("d-dienste").innerHTML = $("dienste").innerHTML;
   $("summary").textContent = $("d-sum").textContent = kuma ? (up === known ? `alle ${known} laufen` : `${up} von ${known} laufen`) : "Status nicht erreichbar";
@@ -772,8 +794,10 @@ function renderDienste(){
 function renderWebsites(){
   $("websites").innerHTML = cfg.websites.map(w => {
     const st = webStatus[w.check];
-    const via = w.lokal && w.cloud ? `<span class="via"><a href="${href(w.lokal)}">Lokal</a><a href="${href(w.cloud)}">Cloudflare</a></span>` : "";
-    return row(w.name, (viaCloud ? w.cloud : w.lokal) || w.lokal || w.cloud, st === undefined ? "unknown" : st ? "up" : "down", undefined, via, w.icon);
+    const via = wegeHtml(w);
+    // Klick: der Weg, über den diese Seite gerade offen ist
+    const ziel = (viaCloud && w.cloud) || (viaTs && w.tailscale) || w.lokal || w.tailscale || w.cloud;
+    return row(w.name, ziel, st === undefined ? "unknown" : st ? "up" : "down", undefined, via, w.icon);
   }).join("");
   $("d-websites").innerHTML = $("websites").innerHTML;
 }
