@@ -1,0 +1,97 @@
+/* Designs als CSS-Variablen, gemeinsam für Startseite (index.html) und Desktop (desktop/).
+   data-theme = Design, data-mode = hell | dunkel. Jedes Design hat beide Varianten.
+   --bild = Hintergrund-Verlauf, --schatten = Schatten unter Flächen. */
+@font-face{font-family:"Bricolage";src:url(fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%;font-display:swap}
+:root{
+  --font:"Bricolage",system-ui,sans-serif;--font-num:var(--font);--r:14px;--r2:min(var(--r),calc(var(--r)*.4 + 4px));--clock-w:250;
+  --night:#0C1222;--panel:#121A2E;--tile:#0E1528;--hover:#18223B;--line:#222D48;--star:#ECE6D6;--dim:#8E98AE;
+  --up:#7BD88F;--warn:#F2B950;--down:#FF6B5E;--off:#4A5570;--glow:#1B2750;--accent:var(--star);--on-accent:var(--night);
+  --bild:radial-gradient(ellipse 90% 60% at 80% -10%,var(--glow) 0%,transparent 70%);--schatten:none;
+  color-scheme:dark;
+}
+:root[data-mode=hell]{color-scheme:light}
+
+/* Nacht: Dunkelblau mit Sternen / hell: Papier */
+:root[data-theme=nacht][data-mode=hell]{
+  --night:#F3F1EC;--panel:#FFFFFF;--tile:#F6F4EF;--hover:#F0EDE6;--line:#E2DED6;--star:#1B2236;--dim:#5E6678;--off:#B9BFCC;--glow:#E4E9F6;
+  --up:#2E9E4F;--warn:#B7791F;--down:#D64535;
+}
+
+/* Klar: Systemschrift, gruppierte Flächen wie bei Apple */
+:root[data-theme=apple]{
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--font-num:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --r:12px;--clock-w:600;--glow:transparent;--bild:none;
+  --night:#1A1A1D;--panel:#242428;--tile:#2E2E33;--hover:#2C2C31;--line:#3A3A40;--star:#FFFFFF;--dim:#98989F;--off:#636366;
+  --up:#30D158;--warn:#FF9F0A;--down:#FF453A;--accent:#0A84FF;--on-accent:#FFFFFF;
+}
+:root[data-theme=apple][data-mode=hell]{
+  --night:#F2F2F7;--panel:#FFFFFF;--tile:#F2F2F7;--hover:#F7F7FA;--line:#E5E5EA;--star:#000000;--dim:#6C6C70;--off:#AEAEB2;
+  --up:#248A3D;--warn:#B25000;--down:#D70015;--accent:#0071EC;
+}
+
+/* Terminal: Monospace, Raster */
+:root[data-theme=terminal]{
+  --font:ui-monospace,"Cascadia Mono","JetBrains Mono",Menlo,Consolas,monospace;--font-num:var(--font);
+  --r:0px;--clock-w:400;--glow:transparent;--bild:none;
+  --night:#1A1A1C;--panel:#1A1A1C;--tile:#222225;--hover:#26262A;--line:#38383C;--star:#E8E6E1;--dim:#9A9893;--off:#4D4C49;
+  --up:#8FE388;--warn:#FFB347;--down:#FF6B5E;--accent:#FFB347;--on-accent:#0A0A0A;
+}
+:root[data-theme=terminal][data-mode=hell]{
+  --night:#F4F2EC;--panel:#F4F2EC;--tile:#EAE7DF;--hover:#ECE9E1;--line:#C9C5BB;--star:#1A1A1C;--dim:#5E5C57;--off:#A9A69E;
+  --up:#2E7D32;--warn:#B35C00;--down:#C62828;--accent:#B35C00;--on-accent:#FFFFFF;
+}
+
+/* Ruhig: warmes Creme mit Serifen / dunkel: warmes Dunkelgrau */
+:root[data-theme=ruhig]{
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--font-num:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --r:18px;--clock-w:400;--glow:transparent;--bild:none;
+  --night:#23211E;--panel:#2C2A26;--tile:#34312C;--hover:#322F2A;--line:#3F3B35;--star:#F2EDE6;--dim:#ABA397;--off:#6B655C;
+  --up:#7CC48A;--warn:#E0A456;--down:#E8725E;--accent:#E8C9A0;--on-accent:#23211E;
+}
+:root[data-theme=ruhig][data-mode=hell]{
+  --night:#F2EDE6;--panel:#FBF8F3;--tile:#EFE9E0;--hover:#F5F0E8;--line:#E2DAD0;--star:#1D1B18;--dim:#6E675E;--off:#B8AFA3;
+  --up:#3F8A4E;--warn:#B06A1B;--down:#C2412D;--accent:#1D1B18;--on-accent:#F2EDE6;
+  --schatten:0 1px 2px #1d1b180a,0 8px 24px #1d1b180d;
+}
+
+/* Glance-Stil: Grau-Violett, Monospace, gedämpftes Gold */
+:root[data-theme=glance]{
+  font-size:14px;
+  --font:"JetBrains Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;--font-num:var(--font);
+  --r:5px;--clock-w:400;--glow:transparent;--bild:none;
+  --night:#151519;--panel:#17171C;--tile:#1E1E24;--hover:#1C1C22;--line:#1E1E24;--star:#D6D6DC;--dim:#8B8B9C;--off:#525260;
+  --up:#D9C38C;--warn:#E0B070;--down:#E88A8A;--accent:#D9C38C;--on-accent:#151519;
+  --schatten:0 3px 0 #141417;
+}
+:root[data-theme=glance][data-mode=hell]{
+  --night:#F3F3F6;--panel:#FFFFFF;--tile:#ECECF1;--hover:#F7F7FA;--line:#E3E3EA;--star:#2A2A33;--dim:#6B6B78;--off:#A8A8B4;
+  --up:#8F7428;--warn:#B26B1E;--down:#C24D4D;--accent:#8F7428;--on-accent:#FFFFFF;
+  --schatten:0 3px 0 #E3E3EA;
+}
+
+/* Brutal: dicke Rahmen, harte Schatten, Signal-Orange (Rahmen und Schatten = --line) */
+:root[data-theme=brutal]{
+  --font:"Arial Narrow","Helvetica Neue",Arial,system-ui,sans-serif;--font-num:Impact,"Arial Narrow Bold","Helvetica Neue",Arial,sans-serif;
+  --r:0px;--clock-w:400;--glow:transparent;--bild:none;
+  --night:#1A1918;--panel:#242321;--tile:#1A1918;--hover:#3A2A22;--line:#F1ECE1;--star:#F1ECE1;--dim:#BDB6A8;--off:#6E6A62;
+  --up:#3DDC6F;--warn:#FFB020;--down:#FF5A3C;--accent:#FF4A1C;--on-accent:#000000;
+}
+:root[data-theme=brutal][data-mode=hell]{
+  --night:#F1ECE1;--panel:#FFFFFF;--tile:#F1ECE1;--hover:#FFE3D6;--line:#000000;--star:#000000;--dim:#3A3A3A;--off:#9A9A9A;
+  --up:#00A33C;--warn:#E08A00;--down:#FF2A00;
+}
+
+/* Glas: weicher Farbverlauf, durchscheinende Flächen */
+:root[data-theme=glas]{
+  --font:"Bricolage",system-ui,sans-serif;--r:22px;--clock-w:300;--glow:transparent;
+  --night:#2A2F55;--panel:#ffffff1f;--tile:#ffffff14;--hover:#ffffff2e;--line:#ffffff33;--star:#FFFFFF;--dim:#E1E4F2bb;--off:#ffffff55;
+  --up:#7CF2B0;--warn:#FFD27A;--down:#FF8A80;--accent:#FFFFFF;--on-accent:#1B1F3A;
+  --bild:radial-gradient(40% 50% at 15% 20%,#FF8FB1aa,transparent 70%),radial-gradient(45% 55% at 85% 15%,#7FB8FFaa,transparent 70%),radial-gradient(50% 60% at 60% 90%,#B69CFFaa,transparent 70%);
+  --schatten:0 10px 40px #0a0f2a33;
+}
+:root[data-theme=glas][data-mode=hell]{
+  --night:#E9ECF8;--panel:#ffffff8c;--tile:#ffffff66;--hover:#ffffffcc;--line:#1B1F3A1f;--star:#1B1F3A;--dim:#1B1F3Aaa;--off:#1B1F3A55;
+  --up:#1E9E5A;--warn:#B7791F;--down:#D64535;--accent:#1B1F3A;--on-accent:#FFFFFF;
+  --bild:radial-gradient(40% 50% at 15% 20%,#FFB8CCcc,transparent 70%),radial-gradient(45% 55% at 85% 15%,#B5D5FFcc,transparent 70%),radial-gradient(50% 60% at 60% 90%,#D6C8FFcc,transparent 70%);
+  --schatten:0 10px 40px #1b1f3a14;
+}

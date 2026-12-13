@@ -7,36 +7,10 @@
 <title>Homelab</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3l3 10 10 3-10 3-3 10-3-10-10-3 10-3z' fill='%23ECE6D6'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="themes.css">
 <style>
-@font-face{font-family:"Bricolage";src:url(fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%;font-display:swap}
-:root{
-  --font:"Bricolage",system-ui,sans-serif;--font-num:var(--font);--r:14px;--r2:min(var(--r),calc(var(--r)*.4 + 4px));--clock-w:250;
-  --night:#0C1222;--panel:#121A2E;--tile:#0E1528;--hover:#18223B;--line:#222D48;--star:#ECE6D6;--dim:#8E98AE;
-  --up:#7BD88F;--warn:#F2B950;--down:#FF6B5E;--off:#4A5570;--glow:#1B2750;--accent:var(--star);--on-accent:var(--night);
-}
-:root[data-theme=hell]{
-  --night:#F3F1EC;--panel:#FFFFFF;--tile:#F6F4EF;--hover:#F0EDE6;--line:#E2DED6;--star:#1B2236;--dim:#5E6678;--off:#B9BFCC;--glow:#E4E9F6;
-  --up:#2E9E4F;--warn:#B7791F;--down:#D64535;
-}
-:root[data-theme=hell] .sky{display:none}
-/* Apple: Systemschrift, gruppierte Flächen, folgt hell/dunkel des Systems */
-:root[data-theme=apple]{
-  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--font-num:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
-  --r:12px;--clock-w:600;
-  --night:#F2F2F7;--panel:#FFFFFF;--tile:#F2F2F7;--hover:#F7F7FA;--line:#E5E5EA;--star:#000000;--dim:#6C6C70;--off:#AEAEB2;--glow:transparent;
-  --up:#248A3D;--warn:#B25000;--down:#D70015;--accent:#0071EC;--on-accent:#FFFFFF;
-}
-@media(prefers-color-scheme:dark){:root[data-theme=apple]{
-  --night:#1A1A1D;--panel:#242428;--tile:#2E2E33;--hover:#2C2C31;--line:#3A3A40;--star:#FFFFFF;--dim:#98989F;--off:#636366;
-  --up:#30D158;--warn:#FF9F0A;--down:#FF453A;--accent:#0A84FF;--on-accent:#FFFFFF;
-}}
-/* Terminal: Monospace, Raster, ASCII-Akzente */
-:root[data-theme=terminal]{
-  --font:ui-monospace,"Cascadia Mono","JetBrains Mono",Menlo,Consolas,monospace;--font-num:var(--font);
-  --r:0px;--clock-w:400;
-  --night:#1A1A1C;--panel:#1A1A1C;--tile:#222225;--hover:#26262A;--line:#38383C;--star:#E8E6E1;--dim:#9A9893;--off:#4D4C49;--glow:transparent;
-  --up:#8FE388;--warn:#FFB347;--down:#FF6B5E;--accent:#FFB347;--on-accent:#0A0A0A;
-}
+/* Variablen der Designs: themes.css. Hier nur, was ein Design an Bauteilen anders macht. */
+:root:not([data-theme=nacht]) .sky,:root[data-mode=hell] .sky{display:none}
 :root[data-theme=terminal] h2{font-size:.95rem;text-transform:uppercase;letter-spacing:.12em;font-weight:500}
 :root[data-theme=terminal] h2::before{content:"// ";color:var(--accent)}
 :root[data-theme=terminal] .meter{height:8px;border-radius:0;background:repeating-linear-gradient(90deg,var(--line) 0 5px,transparent 5px 7px)}
@@ -45,63 +19,24 @@
 :root[data-theme=terminal] .meter.bad i{color:var(--down)}
 :root[data-theme=terminal] .tabs button[aria-selected=true]::before{content:"> "}
 :root[data-theme=terminal] .clock{font-stretch:100%;letter-spacing:-.04em}
-/* Ruhig: warmes Creme, dunkle Schrift, große Serifen-Überschriften (Mac-App-Werbeseiten) */
-:root[data-theme=ruhig]{
-  --font:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--font-num:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-  --r:18px;--clock-w:400;
-  --night:#F2EDE6;--panel:#FBF8F3;--tile:#EFE9E0;--hover:#F5F0E8;--line:#E2DAD0;--star:#1D1B18;--dim:#6E675E;--off:#B8AFA3;--glow:transparent;
-  --up:#3F8A4E;--warn:#B06A1B;--down:#C2412D;--accent:#1D1B18;--on-accent:#F2EDE6;
-}
-:root[data-theme=ruhig] h2,:root[data-theme=ruhig] .card h3{font-family:var(--font-num);font-weight:500;letter-spacing:-.01em}
-:root[data-theme=ruhig] :is(.list,.set,.card,.hint,.guests,.savebar){box-shadow:0 1px 2px #1d1b180a,0 8px 24px #1d1b180d}
-/* Glance-Stil: dunkles Grau-Violett, Monospace, kleine Schrift, gedämpftes Gold */
-:root[data-theme=glance]{
-  font-size:14px;
-  --font:"JetBrains Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;--font-num:var(--font);
-  --r:5px;--clock-w:400;
-  --night:#151519;--panel:#17171C;--tile:#1E1E24;--hover:#1C1C22;--line:#1E1E24;--star:#D6D6DC;--dim:#8B8B9C;--off:#525260;--glow:transparent;
-  --up:#D9C38C;--warn:#E0B070;--down:#E88A8A;--accent:#D9C38C;--on-accent:#151519;
-}
-:root[data-theme=glance] :is(.list,.set,.card,.hint,.guests,.savebar,.box,.dash .list li){box-shadow:0 3px 0 #141417}
+:root[data-theme=ruhig] :is(h2,.card h3){font-family:var(--font-num);font-weight:500;letter-spacing:-.01em}
+:root:is([data-theme=ruhig],[data-theme=glance],[data-theme=glas]) :is(.list,.set,.card,.hint,.guests>li,.box,.dash .list li,.tile,.stream){box-shadow:var(--schatten)}
 :root[data-theme=glance] :is(h2,.w>.wh){font-size:1rem;font-weight:400;text-transform:uppercase;letter-spacing:0;color:var(--dim)}
 :root[data-theme=glance] .name,:root[data-theme=glance] .card h3{font-weight:400;color:var(--star)}
 :root[data-theme=glance] .tabs button[aria-selected=true]{font-weight:400}
-/* Ruhig dunkel: warmes Dunkelgrau statt Schwarz, Creme-Schrift */
-:root[data-theme=ruhig-dunkel]{
-  --font:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--font-num:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
-  --r:18px;--clock-w:400;
-  --night:#23211E;--panel:#2C2A26;--tile:#34312C;--hover:#322F2A;--line:#3F3B35;--star:#F2EDE6;--dim:#ABA397;--off:#6B655C;--glow:transparent;
-  --up:#7CC48A;--warn:#E0A456;--down:#E8725E;--accent:#E8C9A0;--on-accent:#23211E;
-}
-:root[data-theme=ruhig-dunkel] h2,:root[data-theme=ruhig-dunkel] .card h3{font-family:var(--font-num);font-weight:500;letter-spacing:-.01em}
-/* Brutal: Creme, dicke schwarze Rahmen, harte Schatten, Signal-Orange */
-:root[data-theme=brutal]{
-  --font:"Arial Narrow","Helvetica Neue",Arial,system-ui,sans-serif;--font-num:Impact,"Arial Narrow Bold","Helvetica Neue",Arial,sans-serif;
-  --r:0px;--clock-w:400;
-  --night:#F1ECE1;--panel:#FFFFFF;--tile:#F1ECE1;--hover:#FFE3D6;--line:#000000;--star:#000000;--dim:#3A3A3A;--off:#9A9A9A;--glow:transparent;
-  --up:#00A33C;--warn:#E08A00;--down:#FF2A00;--accent:#FF4A1C;--on-accent:#000000;
-}
-:root[data-theme=brutal] :is(.list,.set,.card,.hint,.guests,.savebar,.person){border-width:3px;box-shadow:6px 6px 0 #000}
-:root[data-theme=brutal] :is(.card,.list li>a):hover{background:var(--accent)}
+:root[data-theme=brutal] :is(.list,.set,.card,.hint,.guests>li,.person,.tile,.box,.dash .list li){border-width:3px;box-shadow:6px 6px 0 var(--line)}
+:root[data-theme=brutal] :is(.card,.list li>a):hover{background:var(--accent);color:var(--on-accent)}
 :root[data-theme=brutal] h2{font-family:var(--font-num);font-size:2rem;text-transform:uppercase;letter-spacing:.01em;font-weight:400}
 :root[data-theme=brutal] .clock{letter-spacing:-.02em}
-:root[data-theme=brutal] .tabs button[aria-selected=true]{background:#000;color:#fff}
-:root[data-theme=brutal] :is(.logo,.lamp,input,select,button.btn,.marks a,.chips button){border:2px solid #000;border-radius:0}
-/* Glas: weicher Farbverlauf, durchscheinende, unscharfe Flächen */
-:root[data-theme=glas]{
-  --r:22px;--clock-w:300;
-  --night:#1B1F3A;--panel:#ffffff1f;--tile:#ffffff14;--hover:#ffffff2e;--line:#ffffff33;--star:#FFFFFF;--dim:#E1E4F2bb;--off:#ffffff55;--glow:transparent;
-  --up:#7CF2B0;--warn:#FFD27A;--down:#FF8A80;--accent:#FFFFFF;--on-accent:#1B1F3A;
-}
-:root[data-theme=glas] body{background:radial-gradient(40% 50% at 15% 20%,#FF8FB1aa,transparent 70%),radial-gradient(45% 55% at 85% 15%,#7FB8FFaa,transparent 70%),radial-gradient(50% 60% at 60% 90%,#B69CFFaa,transparent 70%),#2A2F55;background-attachment:fixed}
-:root[data-theme=glas] :is(.list,.set,.card,.hint,.guests,.savebar,.person,.tabs){-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);box-shadow:0 10px 40px #0a0f2a33}
+:root[data-theme=brutal] .tabs button[aria-selected=true]{background:var(--star);color:var(--night)}
+:root[data-theme=brutal] :is(.logo,.lamp,input,select,button.btn,.marks a,.chips button){border:2px solid var(--line);border-radius:0}
+:root[data-theme=glas] body{background-attachment:fixed}
+:root[data-theme=glas] :is(.list,.set,.card,.hint,.guests>li,.person,.tabs,.tile,.box,.dash .list li,.savebar){-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%)}
 :root[data-theme=glas] .tabs{background:var(--panel);border:1px solid var(--line)!important;border-radius:var(--r);padding:.6rem}
-:root[data-theme=glas] select option{color:#000}
-:root:is([data-theme=apple],[data-theme=terminal],[data-theme=ruhig],[data-theme=ruhig-dunkel],[data-theme=glance],[data-theme=brutal],[data-theme=glas]) .sky{display:none}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--night)}
 body{min-height:100vh;color:var(--star);font:400 1rem/1.5 var(--font);font-optical-sizing:auto;
-  background:radial-gradient(ellipse 90% 60% at 80% -10%,var(--glow) 0%,transparent 70%),var(--night)}
+  background:var(--bild),var(--night)}
 .sky{position:fixed;inset:0;pointer-events:none;opacity:.7;background-image:radial-gradient(1px 1px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 78% 12%,#fffa,transparent),radial-gradient(1.5px 1.5px at 33% 70%,#fff6,transparent),radial-gradient(1px 1px at 88% 64%,#fff7,transparent),radial-gradient(1px 1px at 55% 35%,#fff5,transparent),radial-gradient(1.5px 1.5px at 22% 88%,#fff6,transparent),radial-gradient(1px 1px at 67% 85%,#fff8,transparent),radial-gradient(1px 1px at 5% 50%,#fff5,transparent),radial-gradient(1px 1px at 95% 30%,#fff6,transparent),radial-gradient(1px 1px at 44% 8%,#fff7,transparent)}
 main{position:relative;max-width:1900px;margin:0 auto;padding:clamp(1.5rem,5vw,4rem) clamp(1rem,4vw,2rem) 3rem}
 a{color:inherit}
@@ -129,6 +64,10 @@ h2{font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
 .tabs button[aria-selected=true]{color:var(--star);border-bottom-color:var(--accent);font-weight:550}
 .tabs button:hover{color:var(--star)}
 .tabs .gear{margin-left:auto}
+.modus{position:relative;align-self:center;width:2.2rem;height:2.2rem;flex:none;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--dim);cursor:pointer;transition:color .2s,border-color .2s,transform .3s}
+.modus:hover{color:var(--star);border-color:var(--dim);transform:rotate(15deg)}
+.modus svg{position:absolute;inset:0;margin:auto;width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;transition:opacity .35s,transform .5s cubic-bezier(.3,1.4,.5,1)}
+:root[data-mode=hell] .modus .mond,:root:not([data-mode=hell]) .modus .sonne{opacity:0;transform:rotate(-90deg) scale(.4)}
 @media(max-width:600px){.tabs{gap:1.1rem;overflow-x:auto;scrollbar-width:none}.tabs button{white-space:nowrap}}
 [role=tabpanel]>section:first-child{margin-top:2rem}
 
@@ -207,8 +146,13 @@ button.btn.main{background:var(--accent);color:var(--on-accent);border-color:var
 .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.3rem 1rem}
 .checks label{display:flex;gap:.5rem;align-items:center;font-size:.95rem}
 .checks label small{color:var(--dim)}
-.savebar{position:sticky;bottom:1rem;display:flex;gap:.8rem;align-items:center;margin-top:2rem;padding:.8rem 1rem;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
-.savebar .msg{color:var(--dim);font-size:.9rem}
+/* Speichern-Leiste: kommt nur von unten herein, wenn etwas geändert ist */
+.savebar{position:fixed;left:50%;bottom:1.5rem;z-index:10;display:flex;gap:.5rem;align-items:center;padding:.5rem .5rem .5rem 1.2rem;background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--r2) + .5rem);box-shadow:0 12px 40px #0006;
+  transform:translate(-50%,calc(100% + 2rem));opacity:0;visibility:hidden;transition:transform .45s cubic-bezier(.2,1.25,.4,1),opacity .25s,visibility 0s .45s}
+.savebar.zeigen{transform:translate(-50%,0);opacity:1;visibility:visible;transition-delay:0s}
+.savebar .msg{color:var(--dim);font-size:.9rem;margin-right:.7rem;white-space:nowrap}
+.savebar .msg::before{content:"";display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:var(--warn);margin-right:.6rem;vertical-align:.05em}
+.savebar.ok .msg::before{background:var(--up)}
 .places{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
 
 /* Server (Proxmox) */
@@ -413,6 +357,19 @@ main:has(#p-start:not([hidden]))>header{display:none}
 :root[data-dichte=luftig] :is(.dash,.dash .col){gap:2.4rem}
 :root[data-dichte=luftig] :is(.cards,.tiles,.trends,.streams,.videos,.guests,.dash .list){gap:1.3rem}
 
+/* Bewegung: sanft, kurz, abschaltbar über „Bewegung reduzieren“ im System */
+:is(.list li>a,.card,.tile,.stream,.box,.guests>li,.guests .g,.dash .list li,.marks a,.chips button,.btn,.via a,.tabs button,.tw a,.person,.farbe,.presets .p button,.subnav a,.trends .chart){transition:background-color .2s,border-color .2s,color .2s,transform .25s cubic-bezier(.2,.8,.3,1),box-shadow .25s}
+:is(.card,.stream,.dash .list li,.guests>li,.tile,.trends .chart):hover{transform:translateY(-2px);border-color:var(--dim)}
+:root:not([data-theme=brutal]) :is(.card,.stream,.dash .list li,.guests>li,.tile,.trends .chart):hover{box-shadow:0 8px 24px #0000002e}
+.logo img,.video img,.tw img{transition:transform .3s cubic-bezier(.2,.8,.3,1),border-color .2s}
+:is(li,a,button):hover>.logo img,.tw a:hover img{transform:scale(1.1)}
+.video:hover img{transform:scale(1.025)}
+:is(.btn,.chips button,.marks a,.via a):active{transform:scale(.96)}
+.meter i{transition:width .6s cubic-bezier(.2,.8,.3,1)}
+[role=tabpanel]:not([hidden]){animation:rein .35s cubic-bezier(.2,.8,.3,1)}
+@keyframes rein{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}}
+
 footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 </style>
 </head>
@@ -427,6 +384,10 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
   <button role="tab" id="tab-medien" aria-controls="p-medien" data-tab="medien">Medien</button>
   <button role="tab" id="tab-server" aria-controls="p-server" data-tab="server">Server</button>
   <button role="tab" id="tab-settings" aria-controls="p-settings" data-tab="settings" class="gear">Einstellungen</button>
+  <button type="button" class="modus" id="modus" aria-label="Hell oder dunkel umschalten" title="Hell / Dunkel">
+    <svg class="sonne" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    <svg class="mond" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
 </nav>
 <header>
   <div>
@@ -511,7 +472,7 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
     </div>
   </section>
   <section id="s-stil"><div class="bar"><h2>Stil</h2></div><div class="set">
-      <label class="field"><span>Grund-Design</span><select id="s-theme"><option value="glance">Glance-Stil (dunkel, Monospace)</option><option value="apple">Klar (wie das System, hell oder dunkel)</option><option value="terminal">Terminal (Monospace, ASCII-Akzente)</option><option value="dunkel">Nacht (Sternenhimmel)</option><option value="hell">Hell (Papier)</option><option value="ruhig">Ruhig (Creme, Serifen)</option><option value="ruhig-dunkel">Ruhig dunkel (warmes Dunkelgrau)</option><option value="brutal">Brutal (dicke Rahmen, Orange)</option><option value="glas">Glas (Farbverlauf, durchscheinend)</option></select></label>
+      <label class="field"><span>Grund-Design</span><select id="s-theme"></select></label>
       <h3>Eigene Stile</h3>
       <div class="presets" id="s-presets"></div>
       <div class="field"><span>Als eigenen Stil</span><span class="row"><input id="s-pname" placeholder="Name, z. B. Abends" aria-label="Name für den Stil"><button class="btn" type="button" id="s-psave">Speichern</button></span></div>
@@ -535,14 +496,15 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
   </div></section>
   <section id="s-desktop"><div class="bar"><h2>Desktop</h2><span class="summary">Hintergrund für Wallpaper Engine: <a href="desktop/" target="_blank" rel="noopener">Vorschau öffnen</a></span></div><div class="set">
     <p class="note">Gilt nach spätestens 30 Minuten oder sofort nach Neustart von Wallpaper Engine. Wetter-Ort wie oben unter Allgemein.</p>
-    <label class="field"><span>Design</span><select id="d-stil"><option value="ruhig-dunkel">Ruhig dunkel (warmes Dunkelgrau)</option><option value="ruhig">Ruhig (Creme, Serifen)</option><option value="glas">Glas (Farbverlauf)</option><option value="brutal">Brutal (dicke Rahmen, Orange)</option><option value="nacht">Nacht (dunkelblau)</option></select></label>
+    <label class="field"><span>Design</span><select id="d-stil"></select></label>
+    <label class="field"><span>Hell oder dunkel</span><select id="d-modus"><option value="dunkel">dunkel</option><option value="hell">hell</option></select></label>
     <label class="field"><span>Vorhersage</span><select id="d-tage"><option value="0">keine</option><option value="3">3 Tage</option><option value="5">5 Tage</option><option value="7">7 Tage</option></select></label>
     <label class="field"><span>Sonnenauf- und -untergang</span><input type="checkbox" id="d-sonne"></label>
     <label class="field"><span>Sekunden anzeigen</span><input type="checkbox" id="d-sek"></label>
   </div></section>
   <section id="s-zuhause" class="breit"><div class="bar"><h2>Zuhause</h2></div><div class="set" id="e-ha"><p class="note">Lade Home Assistant…</p></div></section>
   </div>
-  <div class="savebar"><button class="btn main" type="button" id="s-save">Speichern</button><button class="btn" type="button" id="s-undo">Verwerfen</button><span class="msg" id="s-msg" role="status"></span></div>
+  <div class="savebar" id="savebar"><span class="msg" id="s-msg" role="status"></span><button class="btn" type="button" id="s-undo">Verwerfen</button><button class="btn main" type="button" id="s-save">Speichern</button></div>
 </div>
 
 <footer id="foot"></footer>
@@ -551,7 +513,7 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 <script>
 // ===== Standard-Einstellungen. Geändert wird im Tab „Einstellungen“, gespeichert im Helfer (/_api/settings) =====
 const STANDARD = {
-  start: "start", sekunden: true, theme: "glance", akzent: "",
+  start: "start", sekunden: true, theme: "glance", modus: "dunkel", akzent: "",
   ort: {lat:49.58, lon:10.61, name:"Neustadt a. d. Aisch"},
   // url = Adresse im Heimnetz (unterwegs über Tailscale). Admin-Dienste gibt es seit 12.12. bewusst nicht über Cloudflare.
   dienste: [
@@ -582,7 +544,7 @@ const STANDARD = {
   ],
   twitch: [{name:"papaplatte"}, {name:"krokoboss"}, {name:"zarbex"}, {name:"trymacs"}, {name:"niekbeats"}],
   haAus: [],
-  desktop: {stil:"ruhig-dunkel", tage:5, sonne:true, sekunden:false},  // gleiche Werte stehen in desktop/index.html
+  desktop: {stil:"ruhig", modus:"dunkel", tage:5, sonne:true, sekunden:false},  // gleiche Werte stehen in desktop/index.html
   haGruppenAus: [],
   stil: {farben: {}},  // eigene Anpassungen über dem Design: farben{night,…}, font, fontNum, size (px), r (px), dichte
   presets: [],  // eigene Stile: {name, theme, akzent, stil}  // Bereiche im Tab Zuhause, die ganz ausgeblendet sind  // entity_ids, die im Tab Zuhause NICHT gezeigt werden
@@ -604,9 +566,25 @@ const num = (v, d = 1) => Number(v).toLocaleString("de-DE", {maximumFractionDigi
 const copy = o => JSON.parse(JSON.stringify(o));
 
 // Einstellungen: erst Kopie aus diesem Browser (sofort da), dann die vom Helfer (überall gleich)
-let cfg = {...copy(STANDARD), ...JSON.parse(localStorage.getItem("cfg") || "{}")};
+// Designs (Variablen in themes.css), jedes gibt es hell und dunkel. Gleiche Liste in desktop/index.html.
+const DESIGNS = {glance:"Glance-Stil (Monospace, Gold)", apple:"Klar (Systemschrift)", terminal:"Terminal (Monospace, ASCII-Akzente)", nacht:"Nacht (Sternenhimmel / Papier)", ruhig:"Ruhig (warm, Serifen)", brutal:"Brutal (dicke Rahmen, Orange)", glas:"Glas (Farbverlauf, durchscheinend)"};
+// Alte Design-Namen (vor hell/dunkel) umrechnen: [Design, Modus]
+const ALT = {hell:["nacht","hell"], dunkel:["nacht","dunkel"], "ruhig-dunkel":["ruhig","dunkel"]};
+const NATUR_HELL = ["ruhig", "brutal", "apple"];  // waren früher hell, wenn noch kein Modus gespeichert ist
+function norm(c){
+  if (c.theme && !c.modus) c.modus = NATUR_HELL.includes(c.theme) ? "hell" : "dunkel";
+  if (ALT[c.theme]) [c.theme, c.modus] = ALT[c.theme];
+  const d = c.desktop;
+  if (d?.stil && !d.modus) d.modus = ["ruhig", "brutal"].includes(d.stil) ? "hell" : "dunkel";
+  if (d && ALT[d.stil]) [d.stil, d.modus] = ALT[d.stil];
+  return c;
+}
+console.assert(norm({theme:"ruhig-dunkel"}).theme === "ruhig" && norm({theme:"hell"}).modus === "hell" && norm({theme:"ruhig"}).modus === "hell", "norm");
+for (const sel of ["s-theme", "d-stil"]) $(sel).innerHTML = Object.entries(DESIGNS).map(([k, t]) => `<option value="${k}">${t}</option>`).join("");
+
+let cfg = {...copy(STANDARD), ...norm(JSON.parse(localStorage.getItem("cfg") || "{}"))};
 function useCfg(next){
-  cfg = {...copy(STANDARD), ...next};
+  cfg = {...copy(STANDARD), ...norm(next)};
   localStorage.setItem("cfg", JSON.stringify(cfg));
   applyTheme(); renderAll();
 }
@@ -631,7 +609,7 @@ const SCHRIFTEN = {
 function applyTheme(c = cfg){
   const el = document.documentElement, st = c.stil || {};
   const f = {...(c.akzent ? {accent: c.akzent} : {}), ...st.farben};
-  el.dataset.theme = c.theme;
+  el.dataset.theme = c.theme; el.dataset.mode = c.modus;
   if (st.dichte) el.dataset.dichte = st.dichte; else delete el.dataset.dichte;
   el.removeAttribute("style");
   for (const [k, v] of Object.entries(f)) if (v) el.style.setProperty("--" + k, v);
@@ -1225,7 +1203,12 @@ document.querySelector(".dash").onclick = e => {
 };
 
 // ===== Einstellungen =====
-let draft = null; // Arbeitskopie, wird erst mit „Speichern“ übernommen
+let draft = null, basis = ""; // Arbeitskopie, wird erst mit „Speichern“ übernommen; basis = Stand beim Öffnen
+// Leiste zeigen, solange die Arbeitskopie vom gespeicherten Stand abweicht
+function leiste(text, ok = false){ $("s-msg").textContent = text; $("savebar").classList.toggle("ok", ok); $("savebar").classList.toggle("zeigen", !!text); }
+let leisteHalten = 0;
+function pruefen(){ if (draft && Date.now() > leisteHalten) leiste(JSON.stringify(draft) !== basis ? "Ungespeicherte Änderungen" : ""); }
+for (const ev of ["input", "change", "click", "drop"]) $("p-settings").addEventListener(ev, () => setTimeout(pruefen));
 
 function openSettings(){
   draft = copy(cfg);
@@ -1235,12 +1218,12 @@ function openSettings(){
   $("s-sek").checked = draft.sekunden;
   fillStil(); renderPresets();
   $("s-ort").value = draft.ort.name;
-  $("d-stil").value = draft.desktop.stil; $("d-tage").value = draft.desktop.tage;
+  $("d-stil").value = draft.desktop.stil; $("d-modus").value = draft.desktop.modus; $("d-tage").value = draft.desktop.tage;
   $("d-sonne").checked = draft.desktop.sonne; $("d-sek").checked = draft.desktop.sekunden;
   $("s-orte").innerHTML = "";
-  $("s-msg").textContent = "";
   Object.keys(FELDER).forEach(renderEdit);
   renderHAChecks();
+  basis = JSON.stringify(draft); pruefen();
 }
 
 // Bearbeitbare Liste mit Ziehen, Pfeilen und Löschen
@@ -1307,6 +1290,7 @@ $("e-ha").addEventListener("change", e => {
 $("s-start").onchange = e => draft.start = e.target.value;
 $("s-sek").onchange = e => draft.sekunden = e.target.checked;
 $("d-stil").onchange = e => draft.desktop.stil = e.target.value;
+$("d-modus").onchange = e => draft.desktop.modus = e.target.value;
 $("d-tage").onchange = e => draft.desktop.tage = +e.target.value;
 $("d-sonne").onchange = e => draft.desktop.sonne = e.target.checked;
 $("d-sek").onchange = e => draft.desktop.sekunden = e.target.checked;
@@ -1364,9 +1348,8 @@ $("s-presets").onclick = e => {
   const i = e.target.dataset.p, d = e.target.dataset.pdel;
   if (i != null) {
     const p = draft.presets[i];
-    draft.theme = p.theme; draft.akzent = p.akzent || ""; draft.stil = {farben: {}, ...copy(p.stil)};
+    [draft.theme] = ALT[p.theme] || [p.theme]; draft.akzent = p.akzent || ""; draft.stil = {farben: {}, ...copy(p.stil)};
     fillStil();
-    $("s-msg").textContent = `„${p.name}“ gewählt. Speichern, damit er bleibt.`;
   }
   if (d != null) { draft.presets.splice(d, 1); speichern(); }
 };
@@ -1400,21 +1383,32 @@ async function speichern(){
   // leere Zeilen weglassen
   for (const key of Object.keys(FELDER)) draft[key] = draft[key].filter(x => x[FELDER[key][0][0]]?.trim());
   const ortNeu = JSON.stringify(draft.ort) !== JSON.stringify(cfg.ort);
-  $("s-msg").textContent = "Speichere…";
+  leisteHalten = Date.now() + 1e5; leiste("Speichere…");
   try {
     const r = await fetch("/_api/settings", {method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(draft)});
     if (!r.ok) throw r.status;
     useCfg(draft); openSettings();
-    $("s-msg").textContent = "Gespeichert, gilt jetzt auf allen Geräten.";
+    leiste("Gespeichert", true); leisteHalten = Date.now() + 1800; setTimeout(pruefen, 1900);
     if (ortNeu) loadWeather();
     loadWebsites();
   } catch {
     useCfg(draft); openSettings();
-    $("s-msg").textContent = "Nur in diesem Browser gespeichert: der Helfer ist gerade nicht erreichbar.";
+    leiste("Nur in diesem Browser gespeichert, Helfer nicht erreichbar"); leisteHalten = Date.now() + 4000; setTimeout(pruefen, 4100);
   }
 }
 $("s-save").onclick = speichern;
-$("s-undo").onclick = () => { applyTheme(); openSettings(); $("s-msg").textContent = "Änderungen verworfen."; };
+$("s-undo").onclick = () => { applyTheme(); openSettings(); };
+
+// Hell/Dunkel oben rechts: gilt sofort und wird gleich gespeichert
+$("modus").onclick = () => {
+  const neu = cfg.modus === "hell" ? "dunkel" : "hell";
+  const go = () => {
+    useCfg({...cfg, modus: neu});
+    if (draft) { draft.modus = neu; basis = JSON.stringify({...JSON.parse(basis), modus: neu}); if (!$("p-settings").hidden) fillStil(); }
+  };
+  document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches ? document.startViewTransition(go) : go();
+  fetch("/_api/settings", {method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify({...cfg, modus: neu})}).catch(() => {});  // go() läuft bei der Überblendung erst später
+};
 
 // ===== Start =====
 $("foot").textContent = `Geöffnet über ${location.host}`;
