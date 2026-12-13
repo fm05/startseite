@@ -11,8 +11,8 @@
 <title>Homelab</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3l3 10 10 3-10 3-3 10-3-10-10-3 10-3z' fill='%23ECE6D6'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="themes.css?v=25">
-<script src="designs.js?v=25"></script>
+<link rel="stylesheet" href="themes.css?v=26">
+<script src="designs.js?v=26"></script>
 <style>
 /* Variablen der Designs: themes.css. Hier nur, was ein Design an Bauteilen anders macht. */
 :root:not([data-theme=nacht]) .sky,:root[data-mode=hell] .sky{display:none}
@@ -895,6 +895,7 @@ async function loadWeather(){
     const o = cfg.ort;
     const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${o.lat}&longitude=${o.lon}&current=temperature_2m,apparent_temperature,weather_code&hourly=temperature_2m&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FBerlin&forecast_days=1`)).json();
     $("w-temp").textContent = Math.round(w.current.temperature_2m) + "°";
+    setzeWetter(w.current.weather_code);
     $("w-what").textContent = `${(WMO.find(([c]) => w.current.weather_code <= c) || [, ""])[1]}, ${o.name}`;
     $("w-range").textContent = `${Math.round(w.daily.temperature_2m_min[0])}° bis ${Math.round(w.daily.temperature_2m_max[0])}°`;
     $("weather").hidden = false;

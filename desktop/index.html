@@ -10,8 +10,8 @@
      Uhr rechnet im Browser. Wetter (Open-Meteo) und Einstellungen (Tab „Einstellungen“ → Desktop) holt die Seite
      beim Laden und alle 30 Minuten; klappt das nicht, bleibt einfach nur die Uhr. -->
 <!-- shortcut: ?v= bei jeder Änderung an themes.css/designs.js hochzählen, sonst nimmt Wallpaper Engine die alte Datei aus dem Cache. Besser: nginx no-cache für .js/.css. -->
-<link rel="stylesheet" href="../themes.css?v=25">
-<script src="../designs.js?v=25"></script>
+<link rel="stylesheet" href="../themes.css?v=26">
+<script src="../designs.js?v=26"></script>
 <style>
 /* Farben und Schriften kommen aus ../themes.css (gleiche Designs wie die Startseite) */
 :root{--bg:var(--night);--fg:var(--star);--acc:var(--accent);--sans:var(--font);--num:var(--font-num);--num-w:var(--clock-w)}
@@ -156,6 +156,7 @@ async function laden(){
   try {
     const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${ort.lat}&longitude=${ort.lon}&current=temperature_2m,apparent_temperature,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&timezone=Europe%2FBerlin&forecast_days=8`)).json();
     const [ico, txt] = wetter(w.current.weather_code), t = w.daily, r = Math.round;
+    setzeWetter(w.current.weather_code);
     const tage = t.time.slice(1, 1 + +d.tage).map((x, i) => `<div class="day"><b>${new Date(x).toLocaleDateString("de-DE", {weekday:"short"})}</b>
       <span>${wetter(t.weather_code[i + 1])[0]}</span><small>${r(t.temperature_2m_max[i + 1])}° / ${r(t.temperature_2m_min[i + 1])}°</small></div>`).join("");
     $("days").innerHTML = tage;
