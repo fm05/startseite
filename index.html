@@ -327,7 +327,9 @@ main:has(#p-start:not([hidden]))>header{display:none}
 .hagroup>label small{color:var(--dim);font-weight:400}
 .hagroup details{margin:.5rem 0 0 1.7rem}
 .hagroup summary{cursor:pointer;color:var(--dim);font-size:.9rem}
-.hagroup .checks{margin-top:.5rem}
+.hagroup .checks{margin-top:.5rem;border:0;min-width:0}
+.hagroup.aus details{opacity:.4;transition:opacity .2s}
+.hagroup.aus summary{cursor:default}
 /* Stil-Editor */
 .set h3:not(:first-child){margin-top:1.3rem}
 .row{display:flex;gap:.5rem;align-items:center}
@@ -1278,14 +1280,21 @@ async function renderHAChecks(){
   if (!haStates) { $("e-ha").innerHTML = `<p class="note">Home Assistant ist nicht erreichbar.</p>`; return; }
   $("e-ha").innerHTML = HA_GRUPPEN.map(([titel, f]) => {
     const list = haGruppe(f, true), an = list.filter(e => !draft.haAus.includes(e.entity_id)).length;
-    return list.length ? `<div class="hagroup"><label><input type="checkbox" data-gruppe="${titel}" ${draft.haGruppenAus.includes(titel) ? "" : "checked"}> ${titel} <small>${an} von ${list.length} sichtbar</small></label>
-      <details><summary>Einzelne auswählen</summary><div class="checks">${list.map(e =>
-      `<label><input type="checkbox" data-ha="${esc(e.entity_id)}" ${draft.haAus.includes(e.entity_id) ? "" : "checked"}> ${esc(nameOf(e))}</label>`).join("")}</div></details></div>` : "";
+    const aus = draft.haGruppenAus.includes(titel);
+    return list.length ? `<div class="hagroup ${aus ? "aus" : ""}"><label><input type="checkbox" data-gruppe="${titel}" ${draft.haGruppenAus.includes(titel) ? "" : "checked"}> ${titel} <small>${an} von ${list.length} sichtbar</small></label>
+      <details><summary>Einzelne auswählen</summary><fieldset class="checks" ${aus ? "disabled" : ""}>${list.map(e =>
+      `<label><input type="checkbox" data-ha="${esc(e.entity_id)}" ${draft.haAus.includes(e.entity_id) ? "" : "checked"}> ${esc(nameOf(e))}</label>`).join("")}</fieldset></details></div>` : "";
   }).join("");
 }
 $("e-ha").addEventListener("change", e => {
   const g = e.target.dataset.gruppe;
-  if (g) { draft.haGruppenAus = e.target.checked ? draft.haGruppenAus.filter(x => x !== g) : [...draft.haGruppenAus, g]; return; }
+  if (g) {
+    draft.haGruppenAus = e.target.checked ? draft.haGruppenAus.filter(x => x !== g) : [...draft.haGruppenAus, g];
+    const box = e.target.closest(".hagroup");
+    box.classList.toggle("aus", !e.target.checked);
+    box.querySelector("fieldset").disabled = !e.target.checked;
+    return;
+  }
   const id = e.target.dataset.ha; if (!id) return;
   draft.haAus = e.target.checked ? draft.haAus.filter(x => x !== id) : [...draft.haAus, id];
 });
