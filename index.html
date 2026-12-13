@@ -619,7 +619,7 @@ const STANDARD = {
 };
 // Felder der bearbeitbaren Listen: [Schlüssel, Beschriftung, Beispiel]
 const FELDER = {
-  dienste: [["name","Name","Jellyfin"],["url","Adresse","http://192.168.178.50:8096"],["icon","Logo","jellyfin"],["kuma","Status (Kuma-Monitor)","Jellyfin"]],
+  dienste: [["name","Name","Jellyfin"],["url","Adresse","http://192.168.178.50:8096"],["tailscale","Tailscale","https://…ts.net:8096"],["icon","Logo","jellyfin"],["kuma","Status (Kuma-Monitor)","Jellyfin"]],
   websites: [["name","Name","Sternenhimmel"],["lokal","Lokal","http://192.168.178.154:8081"],["tailscale","Tailscale","https://…ts.net"],["cloud","Cloudflare","https://sterne.fm05.link"],["check","Ordner","sterne"],["icon","Logo","✦"]],
   lesezeichen: [["name","Name","FRITZ!Box"],["url","Adresse","http://192.168.178.1"]],
   youtube: [["id","Kanal-ID","UCHnyfMqiRRG1u-2MsSQLbXA"],["name","Name","Veritasium"]],
@@ -736,7 +736,12 @@ $("d-kal").onclick = e => { const k = e.target.dataset.k; if (k === undefined) r
 
 // Websites: Klick öffnet über Cloudflare, wenn diese Seite über fm05.link offen ist, sonst lokal
 const viaCloud = location.hostname.endsWith("fm05.link"), viaTs = location.hostname.endsWith(".ts.net");
-const WEGE = [["lokal", "Lokal"], ["tailscale", "Tailscale"], ["cloud", "Cloudflare"]];
+const WEGE = [["lokal", "Lokal"], ["url", "Lokal"], ["tailscale", "Tailscale"], ["cloud", "Cloudflare"]];
+// Knöpfe beim Drüberfahren, wenn es mehr als einen Weg gibt
+function wegeHtml(x){
+  const wege = WEGE.filter(([k]) => x[k]);
+  return wege.length > 1 ? `<span class="via">${wege.map(([k, t]) => `<a href="${href(x[k])}">${t}</a>`).join("")}</span>` : "";
+}
 
 let kuma = null;     // {name: {status, uptime}} oder null, wenn Kuma nicht erreichbar
 let webStatus = {};  // {ordner: true/false}
@@ -769,7 +774,7 @@ function renderDienste(){
       if (kuma[s.kuma].uptime != null) uptime = (kuma[s.kuma].uptime * 100).toFixed(kuma[s.kuma].uptime === 1 ? 0 : 1).replace(".", ",") + " %";
     }
     if (state !== "unknown") { known++; if (state === "up") up++; }
-    return row(s.name, s.url, state, uptime, "", s.icon);
+    return row(s.name, (viaTs && s.tailscale) || s.url || s.tailscale, state, uptime, wegeHtml(s), s.icon);
   }).join("");
   $("d-dienste").innerHTML = $("dienste").innerHTML;
   $("summary").textContent = $("d-sum").textContent = kuma ? (up === known ? `alle ${known} laufen` : `${up} von ${known} laufen`) : "Status nicht erreichbar";
@@ -778,8 +783,7 @@ function renderDienste(){
 function renderWebsites(){
   $("websites").innerHTML = cfg.websites.map(w => {
     const st = webStatus[w.check];
-    const wege = WEGE.filter(([k]) => w[k]);
-    const via = wege.length > 1 ? `<span class="via">${wege.map(([k, t]) => `<a href="${href(w[k])}">${t}</a>`).join("")}</span>` : "";
+    const via = wegeHtml(w);
     // Klick: der Weg, über den diese Seite gerade offen ist
     const ziel = (viaCloud && w.cloud) || (viaTs && w.tailscale) || w.lokal || w.tailscale || w.cloud;
     return row(w.name, ziel, st === undefined ? "unknown" : st ? "up" : "down", undefined, via, w.icon);
