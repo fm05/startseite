@@ -1337,8 +1337,15 @@ $("s-farben").addEventListener("click", e => {
 });
 $("s-font").onchange = e => { draft.stil.font = e.target.value; applyTheme(draft); };
 $("s-fontnum").onchange = e => { draft.stil.fontNum = e.target.value; applyTheme(draft); };
-$("s-dichte").onchange = e => { draft.stil.dichte = e.target.value; applyTheme(draft); };
-$("s-size").oninput = e => { draft.stil.size = +e.target.value; applyTheme(draft); outs(); };
+// Größe und Abstände verschieben das Layout: erst beim Loslassen anwenden und das Bedienelement an derselben Stelle im Bild halten
+function anwenden(el){
+  const y = el.getBoundingClientRect().top;
+  applyTheme(draft);
+  window.scrollBy(0, el.getBoundingClientRect().top - y);
+}
+$("s-dichte").onchange = e => { draft.stil.dichte = e.target.value; anwenden(e.target); };
+$("s-size").oninput = e => { $("o-size").textContent = e.target.value + " px"; };
+$("s-size").onchange = e => { draft.stil.size = +e.target.value; anwenden(e.target); outs(); };
 $("s-r").oninput = e => { draft.stil.r = +e.target.value; applyTheme(draft); outs(); };
 $("s-stil-reset").onclick = () => { draft.stil = {farben: {}}; draft.akzent = ""; fillStil(); };
 
