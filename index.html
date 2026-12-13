@@ -10,7 +10,7 @@
 <style>
 @font-face{font-family:"Bricolage";src:url(fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%;font-display:swap}
 :root{
-  --font:"Bricolage",system-ui,sans-serif;--font-num:var(--font);--r:14px;--clock-w:250;
+  --font:"Bricolage",system-ui,sans-serif;--font-num:var(--font);--r:14px;--r2:min(var(--r),calc(var(--r)*.4 + 4px));--clock-w:250;
   --night:#0C1222;--panel:#121A2E;--tile:#0E1528;--hover:#18223B;--line:#222D48;--star:#ECE6D6;--dim:#8E98AE;
   --up:#7BD88F;--warn:#F2B950;--down:#FF6B5E;--off:#4A5570;--glow:#1B2750;--accent:var(--star);--on-accent:var(--night);
 }
@@ -105,7 +105,7 @@ body{min-height:100vh;color:var(--star);font:400 1rem/1.5 var(--font);font-optic
 .sky{position:fixed;inset:0;pointer-events:none;opacity:.7;background-image:radial-gradient(1px 1px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 78% 12%,#fffa,transparent),radial-gradient(1.5px 1.5px at 33% 70%,#fff6,transparent),radial-gradient(1px 1px at 88% 64%,#fff7,transparent),radial-gradient(1px 1px at 55% 35%,#fff5,transparent),radial-gradient(1.5px 1.5px at 22% 88%,#fff6,transparent),radial-gradient(1px 1px at 67% 85%,#fff8,transparent),radial-gradient(1px 1px at 5% 50%,#fff5,transparent),radial-gradient(1px 1px at 95% 30%,#fff6,transparent),radial-gradient(1px 1px at 44% 8%,#fff7,transparent)}
 main{position:relative;max-width:1900px;margin:0 auto;padding:clamp(1.5rem,5vw,4rem) clamp(1rem,4vw,2rem) 3rem}
 a{color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--r2)}
 
 /* Kopf: Uhr ist das eine laute Element der Seite */
 header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem 2rem}
@@ -144,7 +144,7 @@ h2{font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
 .val{grid-row:1/3;grid-column:3;font-size:1.35rem;font-weight:350;font-stretch:85%;font-variant-numeric:tabular-nums}
 
 /* Logo mit Status-Punkt unten rechts */
-.logo,.lamp{grid-row:1/3;position:relative;width:2.4rem;height:2.4rem;display:grid;place-items:center;border-radius:10px;background:var(--tile);border:1px solid var(--line);font-size:1.1rem;color:var(--dim)}
+.logo,.lamp{grid-row:1/3;position:relative;width:2.4rem;height:2.4rem;display:grid;place-items:center;border-radius:var(--r2);background:var(--tile);border:1px solid var(--line);font-size:1.1rem;color:var(--dim)}
 .logo img{width:1.55rem;height:1.55rem;object-fit:contain}
 .lamp{font-size:.85rem;color:var(--off)}
 .lamp.on{color:#FFD27A;background:#2A2412;border-color:#5A4A1E}
@@ -156,10 +156,14 @@ h2{font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
 @media(prefers-reduced-motion:reduce){.dot.down{animation:none}}
 
 /* Websites: beim Drüberfahren Weg wählen (Lokal oder Cloudflare) */
-.via{position:absolute;right:1.2rem;top:50%;transform:translateY(-50%);display:flex;gap:.4rem;opacity:0;pointer-events:none;transition:opacity .15s}
-.list li:hover .via,.list li:focus-within .via{opacity:1;pointer-events:auto}
-@media(hover:none){.via{opacity:1;pointer-events:auto}}
-.via a{padding:.3rem .8rem;font-size:.85rem;color:var(--dim);background:var(--night);border:1px solid var(--line);border-radius:999px;text-decoration:none}
+.via{position:absolute;left:4.6rem;bottom:.8rem;display:flex;gap:.35rem;opacity:0;pointer-events:none;transition:opacity .15s}
+.dash .via{left:4.3rem;bottom:.6rem}
+:root[data-dichte=kompakt] .via{left:4.25rem;bottom:.45rem}
+:root[data-dichte=luftig] .via{left:4.9rem;bottom:1.1rem}
+.list li:is(:hover,:focus-within) .via{opacity:1;pointer-events:auto}
+@media(hover:none){.via{opacity:1;pointer-events:auto}.list li:has(.via) .host{visibility:hidden}}
+.list li:has(.via):is(:hover,:focus-within) .host{visibility:hidden}
+.via a{padding:0 .65rem;font-size:.78rem;line-height:1.55;color:var(--dim);background:var(--night);border:1px solid var(--line);border-radius:999px;text-decoration:none}
 .via a:hover,.via a:focus-visible{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
 
 .marks{display:flex;flex-wrap:wrap;gap:.6rem}
@@ -177,22 +181,28 @@ h2{font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
 .set{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:1.2rem}
 .set h3{font-size:.95rem;font-weight:600;margin:.3rem 0 .5rem}
 .set p.note{color:var(--dim);font-size:.9rem;margin-bottom:.8rem}
-.field{display:grid;grid-template-columns:11rem 1fr;align-items:center;gap:.5rem 1rem;padding:.45rem 0}
+/* Spalten wie Zeitungsspalten: verschieden hohe Bereiche ohne Lücken */
+.sgrid{columns:2 38rem;column-gap:2.5rem}
+.sgrid{margin-top:2rem}
+.sgrid>section{break-inside:avoid;display:flow-root;margin:0 0 2.5rem}
+.sgrid>.breit{column-span:all}
+.field{display:grid;grid-template-columns:11rem minmax(0,22rem);align-items:center;gap:.5rem 1rem;padding:.45rem 0}
+.field>:is(input[type=checkbox],input[type=color]){justify-self:start}
 @media(max-width:600px){.field{grid-template-columns:1fr}}
-input,select,button.btn{font:inherit;font-size:.95rem;color:var(--star);background:var(--tile);border:1px solid var(--line);border-radius:8px;padding:.45rem .7rem}
+input,select,button.btn{font:inherit;font-size:.95rem;color:var(--star);background:var(--tile);border:1px solid var(--line);border-radius:var(--r2);padding:.45rem .7rem}
 input[type=checkbox]{width:1.1rem;height:1.1rem;accent-color:var(--accent)}
 input[type=color]{padding:.15rem;width:3rem;height:2.2rem}
 button.btn{cursor:pointer}
 button.btn:hover{border-color:var(--dim)}
 button.btn.main{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
 .edit{list-style:none;display:grid;gap:.5rem}
-.edit li{display:grid;grid-template-columns:auto auto 1fr auto;gap:.5rem;align-items:center;padding:.5rem;background:var(--tile);border:1px solid var(--line);border-radius:10px}
+.edit li{display:grid;grid-template-columns:auto auto 1fr auto;gap:.5rem;align-items:center;padding:.5rem;background:var(--tile);border:1px solid var(--line);border-radius:var(--r2)}
 .edit li.drag{opacity:.4}
 .edit .grip{cursor:grab;color:var(--dim);padding:0 .3rem;user-select:none}
 .edit .inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.4rem}
 .edit .inputs input{width:100%;min-width:0}
 .edit .ops{display:flex;gap:.3rem}
-.edit .ops button{font:inherit;color:var(--dim);background:none;border:1px solid var(--line);border-radius:6px;width:2rem;height:2rem;cursor:pointer}
+.edit .ops button{font:inherit;color:var(--dim);background:none;border:1px solid var(--line);border-radius:var(--r2);width:2rem;height:2rem;cursor:pointer}
 .edit .ops button:hover{color:var(--star);border-color:var(--dim)}
 .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.3rem 1rem}
 .checks label{display:flex;gap:.5rem;align-items:center;font-size:.95rem}
@@ -216,32 +226,42 @@ button.btn.main{background:var(--accent);color:var(--on-accent);border-color:var
 .chart figcaption{display:flex;align-items:baseline;gap:.6rem;font-size:.9rem;color:var(--dim)}
 .chart figcaption b{color:var(--star);font-weight:550;font-variant-numeric:tabular-nums}
 .chart figcaption small{margin-left:auto}
-.chart svg{display:block;width:100%;height:4rem;margin-top:.3rem;background:var(--tile);border-radius:8px}
+.chart svg{display:block;width:100%;height:4rem;margin-top:.3rem;background:var(--tile);border-radius:var(--r2)}
 .chart path{fill:none;stroke:var(--accent);stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .chart line{stroke:var(--line);stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+/* breit: links Host + Speicher schmal, rechts die Gäste als Karten */
+.pve{display:grid;gap:0 2.5rem;align-items:start}
+@media(min-width:1300px){
+  .pve{grid-template-columns:minmax(20rem,27rem) minmax(0,1fr)}
+  .pve-side :is(.gauges,.charts,.list){grid-template-columns:1fr}
+  .pve-side .list li{border-right:0!important}
+  .pve-side .gauges{gap:1rem}
+}
+.pve-side>section:first-child,.pve-main{margin-top:2rem}
 .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-left:auto}
 .chips button{font:inherit;font-size:.85rem;color:var(--dim);background:none;border:1px solid var(--line);border-radius:999px;padding:.25rem .8rem;cursor:pointer}
 .chips button:hover{color:var(--star)}
 .chips button[aria-pressed=true]{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
-.guests{list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.guests>li{border-bottom:1px solid var(--line)}
-.guests>li:last-child{border-bottom:0}
-.guests .g{font:inherit;color:inherit;text-align:left;background:none;border:0;width:100%;display:grid;grid-template-columns:auto 1fr 9rem 9rem;align-items:center;gap:.25rem 1.2rem;padding:.85rem 1.2rem;cursor:pointer}
+.guests{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,25rem),1fr));gap:.8rem}
+.guests>li{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.guests>li.offen{grid-column:1/-1}
+.guests .g{font:inherit;color:inherit;text-align:left;background:none;border:0;width:100%;display:grid;grid-template-columns:auto 1fr 1fr;grid-template-areas:"l n n" "l c r";align-items:center;gap:.55rem 1.2rem;padding:.9rem 1.1rem;cursor:pointer}
+.guests .gname{grid-area:n}
+.guests .gm{grid-row:2}
 .guests .g:hover{background:var(--hover)}
 .guests .g:focus-visible{outline-offset:-2px}
-.guests .logo{grid-row:auto;font-size:.72rem;font-weight:650;letter-spacing:.05em}
+.guests .logo{grid-area:l;align-self:start;font-size:.72rem;font-weight:650;letter-spacing:.05em}
 .gname{display:grid;min-width:0}
 .gname .host{grid-column:auto}
-.gm small{color:var(--dim);font-size:.8rem;font-variant-numeric:tabular-nums}
+.gm small{color:var(--dim);font-size:.8rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 .guests li.aus .name{color:var(--dim)}
-@media(max-width:600px){.guests .g{grid-template-columns:auto 1fr 1fr}.guests .gname{grid-column:2/4}.guests .logo{grid-row:1/3}}
 .detail{padding:0 1.2rem 1.2rem 4.8rem}
 @media(max-width:600px){.detail{padding-left:1.2rem}}
 .detail dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.6rem 1rem}
 .detail dt{color:var(--dim);font-size:.8rem}
 .detail dd{font-variant-numeric:tabular-nums}
 .detail p{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.5rem}
-a.btn{text-decoration:none;font-size:.9rem;padding:.4rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--tile)}
+a.btn{text-decoration:none;font-size:.9rem;padding:.4rem .8rem;border:1px solid var(--line);border-radius:var(--r2);background:var(--tile)}
 a.btn:hover{border-color:var(--dim)}
 
 /* Gesundheit */
@@ -258,7 +278,7 @@ a.btn:hover{border-color:var(--dim)}
 .legend{display:flex;flex-wrap:wrap;gap:.2rem .8rem;margin-top:.4rem;font-size:.8rem;color:var(--dim)}
 .legend i{display:inline-block;width:.6rem;height:.6rem;border-radius:2px;margin-right:.3rem;vertical-align:-.05em}
 .tips{list-style:none;display:grid;gap:.5rem}
-.tips li{display:flex;gap:.8rem;align-items:baseline;padding:.8rem 1.1rem;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--dim);border-radius:10px}
+.tips li{display:flex;gap:.8rem;align-items:baseline;padding:.8rem 1.1rem;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--dim);border-radius:var(--r2)}
 .tips li.gut{border-left-color:var(--up)}
 .tips li.achtung{border-left-color:var(--warn)}
 .facts{display:flex;flex-wrap:wrap;gap:.5rem}
@@ -285,7 +305,7 @@ a.btn:hover{border-color:var(--dim)}
 .offline a{color:var(--dim)}
 .videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:1rem}
 .video{text-decoration:none;display:grid;gap:.4rem}
-.video img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:var(--tile);border:1px solid var(--line)}
+.video img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--r2);background:var(--tile);border:1px solid var(--line)}
 .video:hover img{border-color:var(--dim)}
 .video .t{font-weight:550;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .video small{color:var(--dim);font-size:.85rem}
@@ -315,7 +335,7 @@ main:has(#p-start:not([hidden]))>header{display:none}
 .kal th{color:var(--off);font-weight:400;font-size:.75rem;padding-bottom:.3rem}
 .kal td{padding:.28rem 0}
 .kal td.fremd{color:var(--off)}
-.kal td.heute span{display:inline-block;min-width:1.9em;border-radius:6px;background:var(--accent);color:var(--on-accent);font-weight:600}
+.kal td.heute span{display:inline-block;min-width:1.9em;border-radius:var(--r2);background:var(--accent);color:var(--on-accent);font-weight:600}
 .wet{text-align:center}
 .wet .jetzt{font-family:var(--font-num);font-size:2.4rem;font-weight:300;line-height:1.1}
 .wet .was{font-weight:550}
@@ -325,14 +345,14 @@ main:has(#p-start:not([hidden]))>header{display:none}
 .bars i.jetzt{background:var(--accent)}
 .bars-x{display:flex;justify-content:space-between;color:var(--off);font-size:.72rem;font-variant-numeric:tabular-nums}
 .tw{list-style:none;display:grid;gap:.15rem}
-.tw a{display:grid;grid-template-columns:auto 1fr;gap:0 .8rem;align-items:center;padding:.45rem .3rem;border-radius:8px;text-decoration:none}
+.tw a{display:grid;grid-template-columns:auto 1fr;gap:0 .8rem;align-items:center;padding:.45rem .3rem;border-radius:var(--r2);text-decoration:none}
 .tw a:hover{background:var(--hover)}
 .tw img{grid-row:1/3;width:2.4rem;height:2.4rem;border-radius:50%;border:2px solid transparent;background:var(--tile)}
 .tw .an img{border-color:var(--down)}
 .tw small{color:var(--dim);font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tw .an small{color:var(--star)}
 .dash .marks{flex-direction:column;gap:.1rem}
-.dash .marks a{border:0;padding:.3rem .2rem;border-radius:6px}
+.dash .marks a{border:0;padding:.3rem .2rem;border-radius:var(--r2)}
 /* Übersicht */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr));gap:1rem}
 .card{display:flex;flex-direction:column;gap:.6rem;padding:1.2rem 1.3rem;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);text-decoration:none;min-height:12rem}
@@ -361,6 +381,37 @@ main:has(#p-start:not([hidden]))>header{display:none}
 .hagroup details{margin:.5rem 0 0 1.7rem}
 .hagroup summary{cursor:pointer;color:var(--dim);font-size:.9rem}
 .hagroup .checks{margin-top:.5rem}
+/* Stil-Editor */
+.set h3:not(:first-child){margin-top:1.3rem}
+.row{display:flex;gap:.5rem;align-items:center}
+.row input:not([type=range]){flex:1;min-width:0}
+.row input[type=range]{flex:1;accent-color:var(--accent)}
+.row output{min-width:3.5rem;color:var(--dim);font-size:.9rem;font-variant-numeric:tabular-nums}
+.farben{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.5rem}
+.farbe{display:flex;align-items:center;gap:.6rem;padding:.35rem .5rem;background:var(--tile);border:1px solid var(--line);border-radius:var(--r2);font-size:.9rem}
+.farbe input{width:2.2rem;height:1.8rem;padding:.1rem;border-radius:var(--r2)}
+.farbe span{flex:1}
+.farbe button{font:inherit;color:var(--dim);background:none;border:0;cursor:pointer;visibility:hidden}
+.farbe.eigen button{visibility:visible}
+.farbe.eigen span::after{content:" •";color:var(--accent)}
+.presets{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.4rem}
+.presets .p{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.presets .p button{font:inherit;font-size:.9rem;color:var(--star);background:var(--tile);border:0;padding:.35rem .8rem;cursor:pointer}
+.presets .p button:hover{background:var(--hover)}
+.presets .p button+button{color:var(--dim);padding-left:.2rem}
+.presets .note{color:var(--dim);font-size:.9rem}
+/* Abstände: kompakt / luftig */
+:root[data-dichte=kompakt] section{margin-top:1.4rem}
+:root[data-dichte=kompakt] :is(.list li>a,.list li>div,.guests .g){padding:.5rem .85rem}
+:root[data-dichte=kompakt] :is(.box,.tile,.card,.set,.stream,.trends .chart){padding:.65rem .8rem}
+:root[data-dichte=kompakt] :is(.dash,.dash .col){gap:.9rem}
+:root[data-dichte=kompakt] :is(.cards,.tiles,.trends,.streams,.videos,.guests,.dash .list){gap:.45rem}
+:root[data-dichte=kompakt] .card{min-height:0}
+:root[data-dichte=luftig] section{margin-top:3.5rem}
+:root[data-dichte=luftig] :is(.list li>a,.list li>div,.guests .g){padding:1.25rem 1.5rem}
+:root[data-dichte=luftig] :is(.box,.tile,.card,.set,.stream,.trends .chart){padding:1.5rem 1.6rem}
+:root[data-dichte=luftig] :is(.dash,.dash .col){gap:2.4rem}
+:root[data-dichte=luftig] :is(.cards,.tiles,.trends,.streams,.videos,.guests,.dash .list){gap:1.3rem}
 
 footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 </style>
@@ -432,7 +483,7 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 <div role="tabpanel" id="p-health" aria-labelledby="tab-health" hidden>
   <div id="health"><p class="hint">Lade Garmin-Werte aus Home Assistant…</p></div>
   <section>
-    <div class="bar"><h2>Verlauf</h2><span class="summary">Tageswerte, drüberfahren für Details</span>
+    <div class="bar"><h2>Verlauf</h2>
       <span class="chips" role="group" aria-label="Zeitraum" id="h-tage"><button type="button" data-t="7">7 Tage</button><button type="button" data-t="30">30 Tage</button><button type="button" data-t="90">90 Tage</button></span></div>
     <div class="trends" id="trends"><p class="hint">Lade Verlauf…</p></div>
   </section>
@@ -447,28 +498,41 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 </div>
 
 <div role="tabpanel" id="p-settings" aria-labelledby="tab-settings" hidden>
-  <nav class="subnav" aria-label="Einstellungen"><a href="#s-allgemein">Allgemein</a><a href="#s-dienste">Dienste</a><a href="#s-websites">Websites</a><a href="#s-lesezeichen">Lesezeichen</a><a href="#s-medien">Medien</a><a href="#s-zuhause">Zuhause</a><a href="#s-desktop">Desktop</a></nav>
+  <nav class="subnav" aria-label="Einstellungen"><a href="#s-allgemein">Allgemein</a><a href="#s-stil">Stil</a><a href="#s-dienste">Dienste</a><a href="#s-websites">Websites</a><a href="#s-lesezeichen">Lesezeichen</a><a href="#s-medien">Medien</a><a href="#s-desktop">Desktop</a><a href="#s-zuhause">Zuhause</a></nav>
+  <div class="sgrid">
   <section id="s-allgemein">
     <div class="bar"><h2>Allgemein</h2></div>
     <div class="set">
       <label class="field"><span>Start-Tab</span><select id="s-start"><option value="start">Übersicht</option><option value="homelab">Homelab</option><option value="zuhause">Zuhause</option><option value="health">Gesundheit</option><option value="medien">Medien</option><option value="server">Server</option><option value="zuletzt">der zuletzt offene</option></select></label>
       <label class="field"><span>Sekunden anzeigen</span><input type="checkbox" id="s-sek"></label>
-      <label class="field"><span>Design</span><select id="s-theme"><option value="glance">Glance-Stil (dunkel, Monospace)</option><option value="apple">Klar (wie das System, hell oder dunkel)</option><option value="terminal">Terminal (Monospace, ASCII-Akzente)</option><option value="dunkel">Nacht (Sternenhimmel)</option><option value="hell">Hell (Papier)</option><option value="ruhig">Ruhig (Creme, Serifen)</option><option value="ruhig-dunkel">Ruhig dunkel (warmes Dunkelgrau)</option><option value="brutal">Brutal (dicke Rahmen, Orange)</option><option value="glas">Glas (Farbverlauf, durchscheinend)</option></select></label>
-      <div class="field"><span>Akzentfarbe</span><span><input type="color" id="s-akzent" aria-label="Akzentfarbe"> <button class="btn" type="button" id="s-akzent-reset">Standard</button></span></div>
       <div class="field"><span>Wetter-Ort</span>
         <div><input id="s-ort" placeholder="Ort suchen, z. B. Erlangen" aria-label="Wetter-Ort"> <button class="btn" type="button" id="s-ort-suche">Suchen</button>
           <div class="places" id="s-orte"></div></div></div>
     </div>
   </section>
+  <section id="s-stil"><div class="bar"><h2>Stil</h2></div><div class="set">
+      <label class="field"><span>Grund-Design</span><select id="s-theme"><option value="glance">Glance-Stil (dunkel, Monospace)</option><option value="apple">Klar (wie das System, hell oder dunkel)</option><option value="terminal">Terminal (Monospace, ASCII-Akzente)</option><option value="dunkel">Nacht (Sternenhimmel)</option><option value="hell">Hell (Papier)</option><option value="ruhig">Ruhig (Creme, Serifen)</option><option value="ruhig-dunkel">Ruhig dunkel (warmes Dunkelgrau)</option><option value="brutal">Brutal (dicke Rahmen, Orange)</option><option value="glas">Glas (Farbverlauf, durchscheinend)</option></select></label>
+      <h3>Eigene Stile</h3>
+      <div class="presets" id="s-presets"></div>
+      <div class="field"><span>Als eigenen Stil</span><span class="row"><input id="s-pname" placeholder="Name, z. B. Abends" aria-label="Name für den Stil"><button class="btn" type="button" id="s-psave">Speichern</button></span></div>
+      <h3>Farben</h3>
+      <div class="farben" id="s-farben"></div>
+      <h3>Schrift und Form</h3>
+      <label class="field"><span>Schrift</span><select id="s-font"></select></label>
+      <label class="field"><span>Schrift Uhr und Zahlen</span><select id="s-fontnum"></select></label>
+      <div class="field"><span>Schriftgröße</span><span class="row"><input type="range" id="s-size" min="12" max="20" step="1"><output id="o-size"></output></span></div>
+      <div class="field"><span>Ecken</span><span class="row"><input type="range" id="s-r" min="0" max="28" step="1"><output id="o-r"></output></span></div>
+      <label class="field"><span>Abstände</span><select id="s-dichte"><option value="">normal</option><option value="kompakt">kompakt (mehr auf einen Blick)</option><option value="luftig">luftig</option></select></label>
+      <p><button class="btn" type="button" id="s-stil-reset">Alles auf Grund-Design zurücksetzen</button></p>
+  </div></section>
   <section id="s-dienste"><div class="bar"><h2>Dienste</h2></div><div class="set"><p class="note">Programme im Heimnetz. Reihenfolge: ziehen oder Pfeile. Logo = Name aus <a href="https://dashboard-icons.homarr.dev" target="_blank" rel="noopener">dashboard-icons</a> oder ein Zeichen. Status = Name des Monitors in Uptime Kuma (leer lassen = kein Status).</p><ul class="edit" id="e-dienste"></ul><p><button class="btn" type="button" data-add="dienste">Dienst hinzufügen</button></p></div></section>
   <section id="s-websites"><div class="bar"><h2>Websites</h2></div><div class="set"><p class="note">Deine eigenen Seiten. Lokal = Adresse zu Hause, Cloudflare = Adresse von unterwegs, Ordner = Name im Websites-Stack (für den Status).</p><ul class="edit" id="e-websites"></ul><p><button class="btn" type="button" data-add="websites">Website hinzufügen</button></p></div></section>
-  <section id="s-lesezeichen"><div class="bar"><h2>Lesezeichen</h2></div><div class="set"><p class="note">Einfache Links, unten auf „Homelab“.</p><ul class="edit" id="e-lesezeichen"></ul><p><button class="btn" type="button" data-add="lesezeichen">Lesezeichen hinzufügen</button></p></div></section>
+  <section id="s-lesezeichen"><div class="bar"><h2>Lesezeichen</h2></div><div class="set"><ul class="edit" id="e-lesezeichen"></ul><p><button class="btn" type="button" data-add="lesezeichen">Lesezeichen hinzufügen</button></p></div></section>
   <section id="s-medien"><div class="bar"><h2>Medien</h2></div><div class="set">
     <p class="note">YouTube: Kanal-ID steht auf der Kanalseite unter „Mehr“ → „Kanal teilen“ → „Kanal-ID kopieren“.</p>
     <h3>YouTube</h3><ul class="edit" id="e-youtube"></ul><p><button class="btn" type="button" data-add="youtube">Kanal hinzufügen</button></p>
     <h3 style="margin-top:1.2rem">Twitch</h3><ul class="edit" id="e-twitch"></ul><p><button class="btn" type="button" data-add="twitch">Twitch-Kanal hinzufügen</button></p>
   </div></section>
-  <section id="s-zuhause"><div class="bar"><h2>Zuhause</h2><span class="summary">Bereiche an- oder ausschalten, einzelne Geräte nur bei Bedarf</span></div><div class="set" id="e-ha"><p class="note">Lade Home Assistant…</p></div></section>
   <section id="s-desktop"><div class="bar"><h2>Desktop</h2><span class="summary">Hintergrund für Wallpaper Engine: <a href="desktop/" target="_blank" rel="noopener">Vorschau öffnen</a></span></div><div class="set">
     <p class="note">Gilt nach spätestens 30 Minuten oder sofort nach Neustart von Wallpaper Engine. Wetter-Ort wie oben unter Allgemein.</p>
     <label class="field"><span>Design</span><select id="d-stil"><option value="ruhig-dunkel">Ruhig dunkel (warmes Dunkelgrau)</option><option value="ruhig">Ruhig (Creme, Serifen)</option><option value="glas">Glas (Farbverlauf)</option><option value="brutal">Brutal (dicke Rahmen, Orange)</option><option value="nacht">Nacht (dunkelblau)</option></select></label>
@@ -476,6 +540,8 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
     <label class="field"><span>Sonnenauf- und -untergang</span><input type="checkbox" id="d-sonne"></label>
     <label class="field"><span>Sekunden anzeigen</span><input type="checkbox" id="d-sek"></label>
   </div></section>
+  <section id="s-zuhause" class="breit"><div class="bar"><h2>Zuhause</h2></div><div class="set" id="e-ha"><p class="note">Lade Home Assistant…</p></div></section>
+  </div>
   <div class="savebar"><button class="btn main" type="button" id="s-save">Speichern</button><button class="btn" type="button" id="s-undo">Verwerfen</button><span class="msg" id="s-msg" role="status"></span></div>
 </div>
 
@@ -517,9 +583,10 @@ const STANDARD = {
   twitch: [{name:"papaplatte"}, {name:"krokoboss"}, {name:"zarbex"}, {name:"trymacs"}, {name:"niekbeats"}],
   haAus: [],
   desktop: {stil:"ruhig-dunkel", tage:5, sonne:true, sekunden:false},  // gleiche Werte stehen in desktop/index.html
-  haGruppenAus: [],  // Bereiche im Tab Zuhause, die ganz ausgeblendet sind  // entity_ids, die im Tab Zuhause NICHT gezeigt werden
+  haGruppenAus: [],
+  stil: {farben: {}},  // eigene Anpassungen über dem Design: farben{night,…}, font, fontNum, size (px), r (px), dichte
+  presets: [],  // eigene Stile: {name, theme, akzent, stil}  // Bereiche im Tab Zuhause, die ganz ausgeblendet sind  // entity_ids, die im Tab Zuhause NICHT gezeigt werden
 };
-// Felder der bearbeitbaren Listen: [Schlüssel, Beschriftung]
 // Felder der bearbeitbaren Listen: [Schlüssel, Beschriftung, Beispiel]
 const FELDER = {
   dienste: [["name","Name","Jellyfin"],["url","Adresse","http://192.168.178.50:8096"],["icon","Logo","jellyfin"],["kuma","Status (Kuma-Monitor)","Jellyfin"]],
@@ -550,17 +617,33 @@ async function loadCfg(){
   } catch {}
 }
 
-function applyTheme(){
-  document.documentElement.dataset.theme = cfg.theme;
-  if (cfg.akzent) {
-    document.documentElement.style.setProperty("--accent", cfg.akzent);
+// Stil-Editor: Farben (CSS-Variable, Name) und Schriften (Name, CSS)
+const FARBEN = [["night","Hintergrund"],["panel","Flächen"],["tile","Felder"],["line","Linien"],["star","Text"],["dim","Text leise"],["accent","Akzent"],["up","Gut"],["warn","Warnung"],["down","Fehler"]];
+const SCHRIFTEN = {
+  "": ["wie das Design", ""],
+  bricolage: ["Bricolage (schmal)", '"Bricolage",system-ui,sans-serif'],
+  mono: ["Monospace (JetBrains Mono)", '"JetBrains Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace'],
+  system: ["System (Segoe UI / SF)", '-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif'],
+  serif: ["Serifen (Palatino)", '"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif'],
+  schmal: ["Schmal (Arial Narrow)", '"Arial Narrow","Helvetica Neue",Arial,sans-serif'],
+  kraeftig: ["Kräftig (Impact)", 'Impact,"Arial Narrow Bold",Arial,sans-serif'],
+};
+function applyTheme(c = cfg){
+  const el = document.documentElement, st = c.stil || {};
+  const f = {...(c.akzent ? {accent: c.akzent} : {}), ...st.farben};
+  el.dataset.theme = c.theme;
+  if (st.dichte) el.dataset.dichte = st.dichte; else delete el.dataset.dichte;
+  el.removeAttribute("style");
+  for (const [k, v] of Object.entries(f)) if (v) el.style.setProperty("--" + k, v);
+  if (f.accent) {
     // Schrift auf der Akzentfarbe: hell oder dunkel, je nach Helligkeit
-    const [r, g, b] = [1, 3, 5].map(i => parseInt(cfg.akzent.slice(i, i + 2), 16));
-    document.documentElement.style.setProperty("--on-accent", r * .3 + g * .59 + b * .11 > 150 ? "#0C1222" : "#FFFFFF");
-  } else {
-    document.documentElement.style.removeProperty("--accent");
-    document.documentElement.style.removeProperty("--on-accent");
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(f.accent.slice(i, i + 2), 16));
+    el.style.setProperty("--on-accent", r * .3 + g * .59 + b * .11 > 150 ? "#0C1222" : "#FFFFFF");
   }
+  if (SCHRIFTEN[st.font]?.[1]) el.style.setProperty("--font", SCHRIFTEN[st.font][1]);
+  if (SCHRIFTEN[st.fontNum]?.[1]) el.style.setProperty("--font-num", SCHRIFTEN[st.fontNum][1]);
+  if (st.size) el.style.fontSize = st.size + "px";
+  if (st.r != null) el.style.setProperty("--r", st.r + "px");
 }
 
 // Uhr
@@ -829,7 +912,7 @@ function guestRow(g){
   const an = g.status === "running", offen = pveOffen.has(g.id), base = `nodes/${g.node}/${g.id}`;
   const konsole = `${PVE_URL}/?console=${g.type === "lxc" ? "lxc&xtermjs=1" : "kvm&novnc=1"}&vmid=${g.vmid}&node=${encodeURIComponent(g.node)}`;
   const tags = (g.tags || "").split(/[;,\s]+/).filter(Boolean).map(esc).join(", ").replace(/^./, " · $&");
-  return `<li class="${an ? "" : "aus"}"><button type="button" class="g" data-id="${esc(g.id)}" aria-expanded="${offen}">
+  return `<li class="${an ? "" : "aus"} ${offen ? "offen" : ""}"><button type="button" class="g" data-id="${esc(g.id)}" aria-expanded="${offen}">
     <span class="logo">${g.type === "lxc" ? "CT" : "VM"}<span class="dot ${an ? "up" : "unknown"}" aria-label="${an ? "läuft" : "aus"}"></span></span>
     <span class="gname"><span class="name">${esc(g.name || g.id)}</span><span class="host">#${g.vmid}${tags} · ${an ? "seit " + dauer(g.uptime) : "aus"}</span></span>
     <span class="gm"><small>CPU ${an ? pctTxt(g.cpu) : "–"}</small>${meter(an ? g.cpu : 0)}</span>
@@ -848,17 +931,17 @@ function renderPVE(){
   const gaeste = pve.filter(x => (x.type === "qemu" || x.type === "lxc") && !x.template).sort((a, b) => a.vmid - b.vmid);
   const speicher = pve.filter(x => x.type === "storage" && x.status === "available" && x.maxdisk).sort((a, b) => a.storage.localeCompare(b.storage));
   const laufen = gaeste.filter(g => g.status === "running").length;
-  $("pve").innerHTML =
+  const speicherHtml = speicher.length ? `<section><div class="bar"><h2>Speicher</h2></div><ul class="list">${speicher.map(s => `<li><div><span class="lamp">▤</span>
+      <span class="name">${esc(s.storage)}</span><span class="host">${esc(s.plugintype || "")} · ${size(s.disk)} von ${size(s.maxdisk)}</span>
+      <span class="val">${pctTxt(pct(s.disk, s.maxdisk))}</span>${meter(pct(s.disk, s.maxdisk))}</div></li>`).join("")}</ul></section>` : "";
+  $("pve").innerHTML = `<div class="pve"><div class="pve-side">` +
     nodes.map(n => `<section><div class="bar"><h2>${esc(n.node)}</h2><span class="summary">${n.status === "online" ? `läuft seit ${dauer(n.uptime)}` : "offline"}</span></div>
       <div class="set">
         <div class="gauges">${gauge("CPU", n.cpu, `${n.maxcpu} Kerne`)}${gauge("RAM", pct(n.mem, n.maxmem), `${size(n.mem)} von ${size(n.maxmem)}`)}${gauge("System-Platte", pct(n.disk, n.maxdisk), `${size(n.disk)} von ${size(n.maxdisk)}`)}</div>
         <div class="charts" data-rrd="nodes/${esc(n.node)}">${charts("nodes/" + n.node)}</div></div></section>`).join("") +
-    `<section><div class="bar"><h2>VMs und Container</h2><span class="summary">${laufen} von ${gaeste.length} laufen</span>
+    speicherHtml + `</div><section class="pve-main"><div class="bar"><h2>VMs und Container</h2><span class="summary">${laufen} von ${gaeste.length} laufen</span>
       <span class="chips" role="group" aria-label="Filter">${Object.entries(PVE_FILTER).map(([k, [t]]) => `<button type="button" data-f="${k}" aria-pressed="${k === pveFilter}">${t}</button>`).join("")}</span></div>
-      <ul class="guests">${gaeste.filter(PVE_FILTER[pveFilter][1]).map(guestRow).join("") || `<li class="hint">Keine.</li>`}</ul></section>` +
-    (speicher.length ? `<section><div class="bar"><h2>Speicher</h2></div><ul class="list">${speicher.map(s => `<li><div><span class="lamp">▤</span>
-      <span class="name">${esc(s.storage)}</span><span class="host">${esc(s.plugintype || "")} · ${size(s.disk)} von ${size(s.maxdisk)}</span>
-      <span class="val">${pctTxt(pct(s.disk, s.maxdisk))}</span>${meter(pct(s.disk, s.maxdisk))}</div></li>`).join("")}</ul></section>` : "");
+      <ul class="guests">${gaeste.filter(PVE_FILTER[pveFilter][1]).map(guestRow).join("") || `<li class="hint">Keine.</li>`}</ul></section></div>`;
 }
 $("pve").onclick = e => {
   const f = e.target.closest("[data-f]"), g = e.target.closest(".g");
@@ -935,7 +1018,7 @@ function hinweise(){
   else if (tr != null && tr < 40) add("achtung", `Trainingsbereitschaft nur ${tr} %${rec > 0 ? `, Erholung noch ${num(rec, 0)} Std` : ""}: heute eher locker bewegen.`);
   const st = gN("steps"), ziel = gN("daily_step_goal");
   if (st != null && ziel && new Date().getHours() >= 17 && st < ziel) add("", `Noch ${num(ziel - st, 0)} Schritte bis zum Tagesziel, etwa ${num((ziel - st) / 110, 0)} Minuten Spaziergang.`);
-  if (!t.length) add("gut", "Alles im grünen Bereich. 👍");
+  if (!t.length) add("gut", "Alle Werte im Normalbereich.");
   return t.join("");
 }
 
@@ -971,7 +1054,7 @@ function renderHealth(){
       ${gE("average_stress_level") ? tile("Stress Ø", num(gN("average_stress_level"), 0), "", `${gE("stress_qualifier") ? de(gE("stress_qualifier").state) + " · " : ""}Ruhe ${num(gN("rest_stress_percentage"), 0)} % des Tages`, meter(gN("average_stress_level") / 100)) : ""}
       ${gE("training_readiness") ? tile("Trainingsbereitschaft", num(gN("training_readiness"), 0), "%", `${gE("training_status") ? de(gE("training_status").state) : ""}${gN("recovery_time") > 0 ? ` · Erholung noch ${num(gN("recovery_time"), 0)} Std` : ""}`, meter(gN("training_readiness") / 100)) : ""}
     </div></section>
-    <section><div class="bar"><h2>Hinweise</h2><span class="summary">Faustregeln, keine ärztliche Einschätzung</span></div><ul class="tips">${hinweise()}</ul></section>
+    <section><div class="bar"><h2>Hinweise</h2></div><ul class="tips">${hinweise()}</ul></section>
     ${facts.length ? `<section><div class="facts">${facts.map(([n, v, u]) => `<span>${n} <b>${typeof v === "number" ? num(v, 1) : v}</b>${u}</span>`).join("")}</div></section>` : ""}`;
 }
 
@@ -1080,7 +1163,7 @@ async function loadMedien(){
         <img src="${esc(c.bild)}" alt="" referrerpolicy="no-referrer"><span class="name">${esc(c.name)} <span class="live">LIVE</span></span>
         <small>${esc(c.spiel)}${c.spiel ? " · " : ""}${num(c.zuschauer, 0)} Zuschauer${c.seit ? " · seit " + vor(c.seit).replace("vor ", "") : ""}</small><small>${esc(c.titel)}</small></a>`).join("")}</div>
         ${aus.length ? `<p class="offline">Offline: ${aus.map(c => `<a href="https://twitch.tv/${esc(c.login)}" target="_blank" rel="noopener">${esc(c.name)}</a>`).join(", ")}</p>` : ""}`}</section>` : "") +
-    (cfg.youtube.length ? `<section><div class="bar"><h2>YouTube</h2><span class="summary">neueste Videos, ohne Shorts</span></div>
+    (cfg.youtube.length ? `<section><div class="bar"><h2>YouTube</h2></div>
       ${!yt ? fehlt : `<div class="videos">${yt.slice(0, 12).map(v => `<a class="video" href="${esc(v.url)}" target="_blank" rel="noopener">
         <img src="${esc(v.bild)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="t">${esc(v.titel)}</span><small>${esc(v.kanal)} · ${vor(v.zeit)}</small></a>`).join("")}</div>`}</section>` : "") ||
     `<p class="hint">Nichts eingestellt. Im Tab „Einstellungen“ unter „Medien“ Kanäle und Werte eintragen.</p>`;
@@ -1146,10 +1229,11 @@ let draft = null; // Arbeitskopie, wird erst mit „Speichern“ übernommen
 
 function openSettings(){
   draft = copy(cfg);
+  draft.stil = {...draft.stil, farben: {...draft.stil?.farben}};
+  draft.presets ||= [];
   $("s-start").value = draft.start;
   $("s-sek").checked = draft.sekunden;
-  $("s-theme").value = draft.theme;
-  $("s-akzent").value = draft.akzent || {apple:"#0071ec", terminal:"#ffb347", hell:"#1b2236", glance:"#d9c38c", ruhig:"#1d1b18", "ruhig-dunkel":"#e8c9a0", brutal:"#ff4a1c", glas:"#ffffff"}[draft.theme] || "#ece6d6";
+  fillStil(); renderPresets();
   $("s-ort").value = draft.ort.name;
   $("d-stil").value = draft.desktop.stil; $("d-tage").value = draft.desktop.tage;
   $("d-sonne").checked = draft.desktop.sonne; $("d-sek").checked = draft.desktop.sekunden;
@@ -1226,9 +1310,75 @@ $("d-stil").onchange = e => draft.desktop.stil = e.target.value;
 $("d-tage").onchange = e => draft.desktop.tage = +e.target.value;
 $("d-sonne").onchange = e => draft.desktop.sonne = e.target.checked;
 $("d-sek").onchange = e => draft.desktop.sekunden = e.target.checked;
-$("s-theme").onchange = e => { draft.theme = e.target.value; document.documentElement.dataset.theme = draft.theme; };
-$("s-akzent").oninput = e => { draft.akzent = e.target.value; document.documentElement.style.setProperty("--accent", draft.akzent); };
-$("s-akzent-reset").onclick = () => { draft.akzent = ""; document.documentElement.style.removeProperty("--accent"); };
+// ===== Stil-Editor: zeigt jede Änderung sofort, gespeichert wird mit „Speichern“ =====
+const hex = v => {
+  v = String(v).trim();
+  if (/^#[0-9a-f]{6}/i.test(v)) return v.slice(0, 7).toLowerCase();
+  if (/^#[0-9a-f]{3}$/i.test(v)) return "#" + [...v.slice(1)].map(c => c + c).join("").toLowerCase();
+  const m = v.match(/\d+/g);
+  return v.startsWith("rgb") && m ? "#" + m.slice(0, 3).map(x => (+x).toString(16).padStart(2, "0")).join("") : "#000000";
+};
+const opts = (sel, cur) => sel.innerHTML = Object.entries(SCHRIFTEN).map(([k, [t]]) => `<option value="${k}" ${k === (cur || "") ? "selected" : ""}>${t}</option>`).join("");
+function fillStil(){
+  applyTheme(draft);
+  const st = draft.stil, cs = getComputedStyle(document.documentElement), eigen = {...(draft.akzent ? {accent: draft.akzent} : {}), ...st.farben};
+  $("s-theme").value = draft.theme;
+  $("s-farben").innerHTML = FARBEN.map(([k, t]) => `<div class="farbe ${eigen[k] ? "eigen" : ""}"><input type="color" data-farbe="${k}" value="${hex(cs.getPropertyValue("--" + k))}" aria-label="${t}"><span>${t}</span><button type="button" data-reset="${k}" title="zurück zum Design" aria-label="${t} zurücksetzen">↺</button></div>`).join("");
+  opts($("s-font"), st.font); opts($("s-fontnum"), st.fontNum);
+  $("s-size").value = st.size || parseFloat(cs.fontSize);
+  $("s-r").value = st.r ?? (parseFloat(cs.getPropertyValue("--r")) || 0);
+  $("s-dichte").value = st.dichte || "";
+  outs();
+}
+function outs(){
+  $("o-size").textContent = $("s-size").value + " px" + (draft.stil.size ? "" : " (Design)");
+  $("o-r").textContent = $("s-r").value + " px" + (draft.stil.r != null ? "" : " (Design)");
+}
+$("s-theme").onchange = e => { draft.theme = e.target.value; fillStil(); };
+$("s-farben").addEventListener("input", e => {
+  const k = e.target.dataset.farbe; if (!k) return;
+  draft.stil.farben[k] = e.target.value;
+  if (k === "accent") draft.akzent = "";
+  e.target.parentElement.classList.add("eigen");
+  applyTheme(draft);
+});
+$("s-farben").addEventListener("click", e => {
+  const k = e.target.dataset.reset; if (!k) return;
+  delete draft.stil.farben[k];
+  if (k === "accent") draft.akzent = "";
+  fillStil();
+});
+$("s-font").onchange = e => { draft.stil.font = e.target.value; applyTheme(draft); };
+$("s-fontnum").onchange = e => { draft.stil.fontNum = e.target.value; applyTheme(draft); };
+$("s-dichte").onchange = e => { draft.stil.dichte = e.target.value; applyTheme(draft); };
+$("s-size").oninput = e => { draft.stil.size = +e.target.value; applyTheme(draft); outs(); };
+$("s-r").oninput = e => { draft.stil.r = +e.target.value; applyTheme(draft); outs(); };
+$("s-stil-reset").onclick = () => { draft.stil = {farben: {}}; draft.akzent = ""; fillStil(); };
+
+// Eigene Stile (Presets): Klick = übernehmen, ✕ = löschen
+function renderPresets(){
+  $("s-presets").innerHTML = draft.presets.map((p, i) => `<span class="p"><button type="button" data-p="${i}">${esc(p.name)}</button><button type="button" data-pdel="${i}" aria-label="${esc(p.name)} löschen">✕</button></span>`).join("")
+    || `<span class="note">Noch keine. Stil einstellen, Namen eingeben, speichern.</span>`;
+}
+$("s-presets").onclick = e => {
+  const i = e.target.dataset.p, d = e.target.dataset.pdel;
+  if (i != null) {
+    const p = draft.presets[i];
+    draft.theme = p.theme; draft.akzent = p.akzent || ""; draft.stil = {farben: {}, ...copy(p.stil)};
+    fillStil();
+    $("s-msg").textContent = `„${p.name}“ gewählt. Speichern, damit er bleibt.`;
+  }
+  if (d != null) { draft.presets.splice(d, 1); speichern(); }
+};
+$("s-psave").onclick = () => {
+  const name = $("s-pname").value.trim();
+  if (!name) { $("s-pname").focus(); return; }
+  const p = {name, theme: draft.theme, akzent: draft.akzent, stil: copy(draft.stil)};
+  const i = draft.presets.findIndex(x => x.name === name);
+  i < 0 ? draft.presets.push(p) : draft.presets[i] = p;
+  $("s-pname").value = "";
+  speichern();
+};
 
 // Ort suchen über die Geocoding-API von Open-Meteo
 $("s-ort-suche").onclick = async () => {
@@ -1246,7 +1396,7 @@ $("s-ort-suche").onclick = async () => {
   } catch { $("s-orte").innerHTML = `<span class="note">Suche gerade nicht möglich.</span>`; }
 };
 
-$("s-save").onclick = async () => {
+async function speichern(){
   // leere Zeilen weglassen
   for (const key of Object.keys(FELDER)) draft[key] = draft[key].filter(x => x[FELDER[key][0][0]]?.trim());
   const ortNeu = JSON.stringify(draft.ort) !== JSON.stringify(cfg.ort);
@@ -1262,7 +1412,8 @@ $("s-save").onclick = async () => {
     useCfg(draft); openSettings();
     $("s-msg").textContent = "Nur in diesem Browser gespeichert: der Helfer ist gerade nicht erreichbar.";
   }
-};
+}
+$("s-save").onclick = speichern;
 $("s-undo").onclick = () => { applyTheme(); openSettings(); $("s-msg").textContent = "Änderungen verworfen."; };
 
 // ===== Start =====
