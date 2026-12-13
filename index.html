@@ -335,8 +335,17 @@ main:has(#p-start:not([hidden]))>header{display:none}
 .row{display:flex;gap:.5rem;align-items:center}
 .row input:not([type=range]){flex:1;min-width:0}
 .row input[type=range]{flex:1;accent-color:var(--accent)}
-.row output{min-width:3.5rem;color:var(--dim);font-size:.9rem;font-variant-numeric:tabular-nums}
-.farben{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.5rem}
+.row output{min-width:6.5rem;white-space:nowrap;color:var(--dim);font-size:.9rem;font-variant-numeric:tabular-nums}
+.farben{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.5rem}
+.farbe .hex{width:5.6rem;flex:none;font:inherit;font-size:.8rem;font-variant-numeric:tabular-nums;padding:.25rem .4rem;text-transform:uppercase}
+.farbe .hex:invalid{border-color:var(--down)}
+.swatches{display:flex;flex-wrap:wrap;gap:.45rem}
+.swatches button{width:2rem;height:2rem;border-radius:50%;border:2px solid var(--line);cursor:pointer;transition:transform .15s}
+.swatches button:hover{transform:scale(1.12)}
+.swatches button[aria-pressed=true]{outline:2px solid var(--star);outline-offset:2px}
+.btn.klein{width:2rem;padding:.2rem 0;flex:none}
+#s-stil .bar .chips{margin-left:auto}
+#s-stil .bar .btn{font-size:.85rem;padding:.3rem .7rem}
 .farbe{display:flex;align-items:center;gap:.6rem;padding:.35rem .5rem;background:var(--tile);border:1px solid var(--line);border-radius:var(--r2);font-size:.9rem}
 .farbe input{width:2.2rem;height:1.8rem;padding:.1rem;border-radius:var(--r2)}
 .farbe span{flex:1}
@@ -476,20 +485,21 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
           <div class="places" id="s-orte"></div></div></div>
     </div>
   </section>
-  <section id="s-stil"><div class="bar"><h2>Stil</h2></div><div class="set">
+  <section id="s-stil"><div class="bar"><h2>Stil</h2><span class="chips"><button class="btn" type="button" id="s-zurueck" disabled>↶ Rückgängig</button><button class="btn" type="button" id="s-stil-reset">Alles zurücksetzen</button></span></div><div class="set">
       <label class="field"><span>Grund-Design</span><select id="s-theme"></select></label>
-      <h3>Eigene Stile</h3>
-      <div class="presets" id="s-presets"></div>
-      <div class="field"><span>Als eigenen Stil</span><span class="row"><input id="s-pname" placeholder="Name, z. B. Abends" aria-label="Name für den Stil"><button class="btn" type="button" id="s-psave">Speichern</button></span></div>
-      <h3>Farben</h3>
+      <h3>Akzent</h3>
+      <div class="swatches" id="s-swatches" role="group" aria-label="Akzentfarbe schnell wählen"></div>
+      <h3 id="h-farben">Farben</h3>
       <div class="farben" id="s-farben"></div>
       <h3>Schrift und Form</h3>
       <label class="field"><span>Schrift</span><select id="s-font"></select></label>
       <label class="field"><span>Schrift Uhr und Zahlen</span><select id="s-fontnum"></select></label>
-      <div class="field"><span>Schriftgröße</span><span class="row"><input type="range" id="s-size" min="12" max="20" step="1"><output id="o-size"></output></span></div>
-      <div class="field"><span>Ecken</span><span class="row"><input type="range" id="s-r" min="0" max="28" step="1"><output id="o-r"></output></span></div>
+      <div class="field"><span>Schriftgröße</span><span class="row"><button class="btn klein" type="button" data-schritt="size:-1" aria-label="kleiner">−</button><input type="range" id="s-size" min="12" max="20" step="1"><button class="btn klein" type="button" data-schritt="size:1" aria-label="größer">+</button><output id="o-size"></output></span></div>
+      <div class="field"><span>Ecken</span><span class="row"><button class="btn klein" type="button" data-schritt="r:-2" aria-label="eckiger">−</button><input type="range" id="s-r" min="0" max="28" step="1"><button class="btn klein" type="button" data-schritt="r:2" aria-label="runder">+</button><output id="o-r"></output></span></div>
       <label class="field"><span>Abstände</span><select id="s-dichte"><option value="">normal</option><option value="kompakt">kompakt (mehr auf einen Blick)</option><option value="luftig">luftig</option></select></label>
-      <p><button class="btn" type="button" id="s-stil-reset">Alles auf Grund-Design zurücksetzen</button></p>
+      <h3>Eigene Stile</h3>
+      <div class="presets" id="s-presets"></div>
+      <div class="field"><span>Aktuellen Stil merken</span><span class="row"><input id="s-pname" placeholder="Name, z. B. Abends" aria-label="Name für den Stil"><button class="btn" type="button" id="s-psave">Merken</button></span></div>
   </div></section>
   <section id="s-dienste"><div class="bar"><h2>Dienste</h2></div><div class="set"><p class="note">Programme im Heimnetz. Reihenfolge: ziehen oder Pfeile. Logo = Name aus <a href="https://dashboard-icons.homarr.dev" target="_blank" rel="noopener">dashboard-icons</a> oder ein Zeichen. Status = Name des Monitors in Uptime Kuma (leer lassen = kein Status).</p><ul class="edit" id="e-dienste"></ul><p><button class="btn" type="button" data-add="dienste">Dienst hinzufügen</button></p></div></section>
   <section id="s-websites"><div class="bar"><h2>Websites</h2></div><div class="set"><p class="note">Deine eigenen Seiten. Lokal = Adresse zu Hause, Cloudflare = Adresse von unterwegs, Ordner = Name im Websites-Stack (für den Status).</p><ul class="edit" id="e-websites"></ul><p><button class="btn" type="button" data-add="websites">Website hinzufügen</button></p></div></section>
@@ -551,7 +561,7 @@ const STANDARD = {
   haAus: [],  // entity_ids, die im Tab Zuhause NICHT gezeigt werden
   haGruppenAus: [],  // Bereiche im Tab Zuhause, die ganz ausgeblendet sind
   desktop: {stil:"ruhig", modus:"dunkel", tage:5, sonne:true, sekunden:false},  // gleiche Werte stehen in desktop/index.html
-  stil: {farben: {}},  // eigene Anpassungen über dem Design: farben{night,…}, font, fontNum, size (px), r (px), dichte
+  stil: {},  // eigene Anpassungen über dem Design: hell{night,…} / dunkel{…} (Farben je Modus), font, fontNum, size (px), r (px), dichte
   presets: [],  // eigene Stile: {name, theme, akzent, stil}
 };
 // Felder der bearbeitbaren Listen: [Schlüssel, Beschriftung, Beispiel]
@@ -611,9 +621,16 @@ const SCHRIFTEN = {
   schmal: ["Schmal (Arial Narrow)", '"Arial Narrow","Helvetica Neue",Arial,sans-serif'],
   kraeftig: ["Kräftig (Impact)", 'Impact,"Arial Narrow Bold",Arial,sans-serif'],
 };
+// Eigene Farben gelten je Modus (stil.hell / stil.dunkel). Ältere Stände (stil.farben, akzent) gelten für den aktuellen Modus.
+function farbenVon(c){
+  const st = c.stil ||= {}, m = c.modus || "dunkel";
+  if (st.farben || c.akzent) { st[m] = {...(c.akzent ? {accent: c.akzent} : {}), ...st.farben, ...st[m]}; delete st.farben; c.akzent = ""; }
+  return st[m] || {};
+}
+const eigeneFarben = c => c.stil[c.modus] ||= {};  // zum Schreiben
 function applyTheme(c = cfg){
   const el = document.documentElement, st = c.stil || {};
-  const f = {...(c.akzent ? {accent: c.akzent} : {}), ...st.farben};
+  const f = farbenVon(c);
   el.dataset.theme = c.theme; el.dataset.mode = c.modus;
   if (st.dichte) el.dataset.dichte = st.dichte; else delete el.dataset.dichte;
   el.removeAttribute("style");
@@ -1217,7 +1234,8 @@ for (const ev of ["input", "change", "click", "drop"]) $("p-settings").addEventL
 
 function openSettings(){
   draft = copy(cfg);
-  draft.stil = {...draft.stil, farben: {...draft.stil?.farben}};
+  draft.stil = copy(draft.stil || {});
+  verlauf = []; vorher = "";
   draft.presets ||= [];
   $("s-start").value = draft.start;
   $("s-sek").checked = draft.sekunden;
@@ -1315,59 +1333,91 @@ const hex = v => {
   return v.startsWith("rgb") && m ? "#" + m.slice(0, 3).map(x => (+x).toString(16).padStart(2, "0")).join("") : "#000000";
 };
 const opts = (sel, cur) => sel.innerHTML = Object.entries(SCHRIFTEN).map(([k, [t]]) => `<option value="${k}" ${k === (cur || "") ? "selected" : ""}>${t}</option>`).join("");
+const AKZENTE = ["#D9C38C", "#E8C9A0", "#FFB347", "#FF4A1C", "#E86A8A", "#B69CFF", "#5B8CFF", "#4CC9C0", "#7BD88F", "#ECE6D6"];
 function fillStil(){
   applyTheme(draft);
-  const st = draft.stil, cs = getComputedStyle(document.documentElement), eigen = {...(draft.akzent ? {accent: draft.akzent} : {}), ...st.farben};
+  const st = draft.stil, cs = getComputedStyle(document.documentElement), eigen = farbenVon(draft);
   $("s-theme").value = draft.theme;
-  $("s-farben").innerHTML = FARBEN.map(([k, t]) => `<div class="farbe ${eigen[k] ? "eigen" : ""}"><input type="color" data-farbe="${k}" value="${hex(cs.getPropertyValue("--" + k))}" aria-label="${t}"><span>${t}</span><button type="button" data-reset="${k}" title="zurück zum Design" aria-label="${t} zurücksetzen">↺</button></div>`).join("");
+  $("h-farben").textContent = `Farben für ${draft.modus === "hell" ? "Hell" : "Dunkel"}`;
+  const akzent = hex(cs.getPropertyValue("--accent"));
+  $("s-swatches").innerHTML = AKZENTE.map(c => `<button type="button" data-akzent="${c}" style="background:${c}" aria-label="Akzent ${c}" aria-pressed="${c.toLowerCase() === akzent}"></button>`).join("");
+  $("s-farben").innerHTML = FARBEN.map(([k, t]) => { const v = hex(cs.getPropertyValue("--" + k)); return `<div class="farbe ${eigen[k] ? "eigen" : ""}">
+    <input type="color" data-farbe="${k}" value="${v}" aria-label="${t}"><span>${t}</span><input class="hex" data-farbe="${k}" value="${v}" pattern="#?[0-9a-fA-F]{6}" maxlength="7" aria-label="${t} als Hex" spellcheck="false">
+    <button type="button" data-reset="${k}" title="zurück zum Design" aria-label="${t} zurücksetzen">↺</button></div>`; }).join("");
   opts($("s-font"), st.font); opts($("s-fontnum"), st.fontNum);
   $("s-size").value = st.size || parseFloat(cs.fontSize);
   $("s-r").value = st.r ?? (parseFloat(cs.getPropertyValue("--r")) || 0);
   $("s-dichte").value = st.dichte || "";
-  outs();
+  outs(); merken();
 }
 function outs(){
   $("o-size").textContent = $("s-size").value + " px" + (draft.stil.size ? "" : " (Design)");
   $("o-r").textContent = $("s-r").value + " px" + (draft.stil.r != null ? "" : " (Design)");
 }
-$("s-theme").onchange = e => { draft.theme = e.target.value; fillStil(); };
-$("s-farben").addEventListener("input", e => {
-  const k = e.target.dataset.farbe; if (!k) return;
-  draft.stil.farben[k] = e.target.value;
-  if (k === "accent") draft.akzent = "";
-  e.target.parentElement.classList.add("eigen");
-  applyTheme(draft);
-});
-$("s-farben").addEventListener("click", e => {
-  const k = e.target.dataset.reset; if (!k) return;
-  delete draft.stil.farben[k];
-  if (k === "accent") draft.akzent = "";
-  fillStil();
-});
-$("s-font").onchange = e => { draft.stil.font = e.target.value; applyTheme(draft); };
-$("s-fontnum").onchange = e => { draft.stil.fontNum = e.target.value; applyTheme(draft); };
+// Rückgängig: Verlauf der Stil-Stände (Design + Stil), ein Schritt je abgeschlossener Änderung
+let verlauf = [], vorher = "";
+const stand = () => JSON.stringify({theme: draft.theme, stil: draft.stil});
+function merken(){
+  const jetzt = stand();
+  if (vorher && jetzt !== vorher) { verlauf.push(vorher); if (verlauf.length > 50) verlauf.shift(); }
+  vorher = jetzt; $("s-zurueck").disabled = !verlauf.length;
+}
+$("s-zurueck").onclick = () => {
+  const alt = verlauf.pop(); if (!alt) return;
+  Object.assign(draft, JSON.parse(alt)); vorher = ""; fillStil();
+};
 // Größe und Abstände verschieben das Layout: erst beim Loslassen anwenden und das Bedienelement an derselben Stelle im Bild halten
 function anwenden(el){
   const y = el.getBoundingClientRect().top;
   applyTheme(draft);
   window.scrollBy(0, el.getBoundingClientRect().top - y);
 }
-$("s-dichte").onchange = e => { draft.stil.dichte = e.target.value; anwenden(e.target); };
+function setzeFarbe(k, v){
+  eigeneFarben(draft)[k] = v;
+  applyTheme(draft);
+  document.querySelectorAll(`#s-farben [data-farbe="${k}"]`).forEach(i => { if (document.activeElement !== i) i.value = v; i.parentElement.classList.add("eigen"); });
+}
+$("s-theme").onchange = e => { draft.theme = e.target.value; fillStil(); };
+$("s-swatches").onclick = e => { const c = e.target.dataset.akzent; if (c) { eigeneFarben(draft).accent = c.toLowerCase(); fillStil(); } };
+$("s-farben").addEventListener("input", e => {
+  const k = e.target.dataset.farbe; if (!k) return;
+  let v = e.target.value.trim();
+  if (e.target.classList.contains("hex")) { if (!/^#?[0-9a-f]{6}$/i.test(v)) return; if (v[0] !== "#") v = "#" + v; }
+  setzeFarbe(k, v.toLowerCase());
+});
+$("s-farben").addEventListener("change", merken);
+$("s-farben").addEventListener("click", e => {
+  const k = e.target.dataset.reset; if (!k) return;
+  delete farbenVon(draft)[k];
+  fillStil();
+});
+$("s-font").onchange = e => { draft.stil.font = e.target.value; applyTheme(draft); merken(); };
+$("s-fontnum").onchange = e => { draft.stil.fontNum = e.target.value; applyTheme(draft); merken(); };
+$("s-dichte").onchange = e => { draft.stil.dichte = e.target.value; anwenden(e.target); merken(); };
 $("s-size").oninput = e => { $("o-size").textContent = e.target.value + " px"; };
-$("s-size").onchange = e => { draft.stil.size = +e.target.value; anwenden(e.target); outs(); };
+$("s-size").onchange = e => { draft.stil.size = +e.target.value; anwenden(e.target); outs(); merken(); };
 $("s-r").oninput = e => { draft.stil.r = +e.target.value; applyTheme(draft); outs(); };
-$("s-stil-reset").onclick = () => { draft.stil = {farben: {}}; draft.akzent = ""; fillStil(); };
+$("s-r").onchange = merken;
+// − / + neben den Reglern: ein Schritt
+document.querySelectorAll("[data-schritt]").forEach(b => b.onclick = () => {
+  const [k, d] = b.dataset.schritt.split(":"), el = $("s-" + k);
+  el.value = Math.min(+el.max, Math.max(+el.min, +el.value + +d));
+  draft.stil[k] = +el.value; anwenden(el); outs(); merken();
+});
+$("s-stil-reset").onclick = () => { draft.stil = {}; fillStil(); };
 
 // Eigene Stile (Presets): Klick = übernehmen, ✕ = löschen
 function renderPresets(){
   $("s-presets").innerHTML = draft.presets.map((p, i) => `<span class="p"><button type="button" data-p="${i}">${esc(p.name)}</button><button type="button" data-pdel="${i}" aria-label="${esc(p.name)} löschen">✕</button></span>`).join("")
-    || `<span class="note">Noch keine. Stil einstellen, Namen eingeben, speichern.</span>`;
+    || `<span class="note">Noch keine. Stil einstellen, unten Namen eingeben, „Merken“.</span>`;
 }
 $("s-presets").onclick = e => {
   const i = e.target.dataset.p, d = e.target.dataset.pdel;
   if (i != null) {
     const p = draft.presets[i];
-    [draft.theme] = ALT[p.theme] || [p.theme]; draft.akzent = p.akzent || ""; draft.stil = {farben: {}, ...copy(p.stil)};
+    [draft.theme] = ALT[p.theme] || [p.theme];
+    const alt = {modus: draft.modus, akzent: p.akzent, stil: copy(p.stil || {})};
+    farbenVon(alt); draft.stil = alt.stil;
     fillStil();
   }
   if (d != null) { draft.presets.splice(d, 1); speichern(); }
@@ -1375,7 +1425,7 @@ $("s-presets").onclick = e => {
 $("s-psave").onclick = () => {
   const name = $("s-pname").value.trim();
   if (!name) { $("s-pname").focus(); return; }
-  const p = {name, theme: draft.theme, akzent: draft.akzent, stil: copy(draft.stil)};
+  const p = {name, theme: draft.theme, stil: copy(draft.stil)};
   const i = draft.presets.findIndex(x => x.name === name);
   i < 0 ? draft.presets.push(p) : draft.presets[i] = p;
   $("s-pname").value = "";
