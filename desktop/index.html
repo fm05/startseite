@@ -22,7 +22,7 @@ body{display:flex;background:var(--bild),var(--bg);color:var(--fg);font:400 1vw/
    Größen in cqw/cqh = Anteil des eigenen Monitors, nicht der ganzen Seite. */
 .mon{flex:1;position:relative;container-type:size;font-size:1cqw}
 .mon[hidden],#aus{display:none}
-.slot{position:absolute;bottom:9cqh;display:flex;flex-direction:column;gap:2.5cqw}
+.slot{position:absolute;bottom:9cqh;display:flex;flex-direction:column;gap:2.5cqw;zoom:var(--groesse,1)}
 .slot.L{left:6cqw}
 .slot.R{right:6cqw;text-align:right;align-items:flex-end}
 
@@ -47,25 +47,26 @@ body{display:flex;background:var(--bild),var(--bg);color:var(--fg);font:400 1vw/
 [data-theme=brutal] .clock,[data-theme=brutal] .now .temp{letter-spacing:-.01em}
 [data-theme=brutal] .date{color:var(--fg);text-transform:uppercase;letter-spacing:.06em}
 /* Zahnrad oben rechts: dreht sich langsam, Klick öffnet Mini-Einstellungen */
-.gear,.mode{position:fixed;top:1.2vw;right:1.2vw;width:max(26px,1.5vw);height:max(26px,1.5vw);padding:0;border:0;background:none;color:var(--fg);opacity:.35;cursor:pointer;pointer-events:auto;transition:opacity .2s}
-.gear svg{width:100%;height:100%;display:block;animation:spin 14s linear infinite}
+.gear,.mode{position:fixed;top:20px;right:20px;width:28px;height:28px;padding:0;border:0;background:none;color:var(--fg);opacity:.35;cursor:pointer;pointer-events:auto;transition:opacity .2s}
+.gear svg{width:100%;height:100%;display:block}
 .gear:hover,.gear[aria-expanded=true],.mode:hover{opacity:1}
-.mode{right:calc(1.2vw + max(26px,1.5vw) + .9vw)}
+.mode{right:64px}
 .mode svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;transition:opacity .35s,transform .5s cubic-bezier(.3,1.4,.5,1)}
 [data-mode=hell] .mode .mond,:root:not([data-mode=hell]) .mode .sonne{opacity:0;transform:rotate(-90deg) scale(.4)}
-.gear:hover svg{animation-duration:3s}
+.gear:hover svg{animation:spin 3s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.gear svg{animation:none}}
-.mini{position:fixed;top:calc(1.2vw + max(26px,1.5vw) + .6vw);right:1.2vw;width:max(260px,15vw);padding:max(14px,.9vw);display:grid;gap:max(10px,.6vw);
-  font-size:max(13px,.75vw);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:max(10px,.6vw);box-shadow:0 1vw 3vw #0006;pointer-events:auto;user-select:auto}
+.mini{position:fixed;top:60px;right:20px;width:300px;padding:16px;display:grid;gap:10px;
+  font-size:14px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:max(10px,.6vw);box-shadow:0 1vw 3vw #0006;pointer-events:auto;user-select:auto}
 .mini[hidden]{display:none}
 .mini label{display:flex;justify-content:space-between;align-items:center;gap:1em}
 .mini select{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:.4em;padding:.25em .4em}
 .mini select option{color:#000}
 .mini input{accent-color:var(--acc);width:1.1em;height:1.1em}
 .mini small{color:var(--dim)}
+.mini b{font-size:12px;color:var(--dim);font-weight:500;margin-top:4px}
 [data-theme=glas] .mini{background:var(--panel);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
-[data-theme=brutal] .mini{border:2px solid var(--line);border-radius:0;box-shadow:.35vw .35vw 0 var(--line)}
+[data-theme=brutal] .mini{border:2px solid var(--line);border-radius:0;box-shadow:6px 6px 0 var(--line)}
 [data-theme=brutal] .what{color:var(--acc);text-transform:uppercase;font-weight:700}
 </style>
 </head>
@@ -85,13 +86,19 @@ body{display:flex;background:var(--bild),var(--bg);color:var(--fg);font:400 1vw/
   <label>Vorhersage <select name="tage"><option value="0">keine</option><option value="3">3 Tage</option><option value="5">5 Tage</option><option value="7">7 Tage</option></select></label>
   <label>Sonnenzeiten <input type="checkbox" name="sonne"></label>
   <label>Sekunden <input type="checkbox" name="sekunden"></label>
+  <label>Größe <select name="groesse"><option value="0.5">50 %</option><option value="0.6">60 %</option><option value="0.7">70 %</option><option value="0.8">80 %</option><option value="0.9">90 %</option><option value="1">100 %</option><option value="1.2">120 %</option></select></label>
+  <b>Wo steht was?</b>
+  <label>Uhr <select name="p_uhr"></select></label>
+  <label>Wetter <select name="p_wetter"></select></label>
+  <label>Vorhersage <select name="p_vorhersage"></select></label>
+  <small>Monitor 2 gibt es nur, wenn die Seite über 2 Monitore gestreckt ist.</small>
   <small id="mini-msg" role="status"></small>
 </form>
 
 <script>
 // gleiche Standardwerte wie in index.html (STANDARD.ort / STANDARD.desktop)
 let ort = {lat:49.58, lon:10.61, name:"Neustadt a. d. Aisch"};
-let d = {stil:"ruhig", modus:"dunkel", tage:5, sonne:true, sekunden:false, plaetze:{uhr:"1L", wetter:"2R", vorhersage:"2R"}};
+let d = {stil:"ruhig", modus:"dunkel", tage:5, sonne:true, sekunden:false, groesse:1, plaetze:{uhr:"1L", wetter:"2R", vorhersage:"2R"}};
 const PLAETZE = {...d.plaetze};
 // Platz je Widget: Monitor (1/2) + Seite (L/R) oder "aus". Bei nur einem Monitor landet Monitor 2 auf Monitor 1.
 function platzieren(){
@@ -107,7 +114,7 @@ function norm(x){  // umrechnen() aus ../designs.js
   if (x.stil) [x.stil, x.modus] = umrechnen(x.stil, x.modus);
   return x;
 }
-const zeigeStil = () => { document.documentElement.dataset.theme = d.stil; document.documentElement.dataset.mode = d.modus; };
+const zeigeStil = () => { const h = document.documentElement; h.dataset.theme = d.stil; h.dataset.mode = d.modus; h.style.setProperty("--groesse", d.groesse || 1); };
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");
 const hm = iso => iso ? iso.slice(11, 16) : "–";
@@ -160,20 +167,25 @@ async function laden(){
 // Mini-Einstellungen: jede Änderung gilt sofort und wird gespeichert (nur der Teil „desktop“, Rest bleibt)
 const mini = $("mini"), gear = $("gear");
 mini.stil.innerHTML = designOptionen(true);
+const ORTE = [["1L","Monitor 1 links"],["1R","Monitor 1 rechts"],["2L","Monitor 2 links"],["2R","Monitor 2 rechts"],["aus","aus"]];
+for (const k of Object.keys(PLAETZE)) mini["p_" + k].innerHTML = ORTE.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
 function zeigeMini(an){
   mini.hidden = !an; gear.setAttribute("aria-expanded", an);
   if (!an) return;
   mini.stil.value = d.stil; mini.modus.value = d.modus; mini.tage.value = d.tage; mini.sonne.checked = d.sonne; mini.sekunden.checked = d.sekunden;
+  mini.groesse.value = String(d.groesse || 1);
+  for (const [k, v] of Object.entries({...PLAETZE, ...d.plaetze})) mini["p_" + k].value = v;
   $("mini-msg").textContent = "";
 }
 gear.onclick = () => zeigeMini(mini.hidden);
 document.addEventListener("keydown", e => { if (e.key === "Escape") zeigeMini(false); });
 document.addEventListener("pointerdown", e => { if (!mini.hidden && !e.target.closest(".mini,.gear,.mode")) zeigeMini(false); });
-mini.onchange = () => speichern({stil: mini.stil.value, modus: mini.modus.value, tage: +mini.tage.value, sonne: mini.sonne.checked, sekunden: mini.sekunden.checked});
+mini.onchange = () => speichern({stil: mini.stil.value, modus: mini.modus.value, tage: +mini.tage.value, sonne: mini.sonne.checked, sekunden: mini.sekunden.checked,
+  groesse: +mini.groesse.value, plaetze: Object.fromEntries(Object.keys(PLAETZE).map(k => [k, mini["p_" + k].value]))});
 $("mode").onclick = () => { speichern({modus: d.modus === "hell" ? "dunkel" : "hell"}); if (!mini.hidden) mini.modus.value = d.modus; };
 async function speichern(neu){
   d = {...d, ...neu};
-  zeigeStil();
+  zeigeStil(); platzieren();
   $("mini-msg").textContent = "Speichere…";
   try {
     const s = await (await fetch("/_api/settings", {cache:"no-store"})).json();
