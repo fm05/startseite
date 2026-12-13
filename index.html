@@ -595,6 +595,7 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
   </section>
   <section id="s-stil"><div class="bar"><h2>Stil</h2><span class="chips"><button class="btn" type="button" id="s-zurueck" disabled>↶ Rückgängig</button><button class="btn" type="button" id="s-stil-reset">Alles zurücksetzen</button></span></div><div class="set">
       <label class="field"><span>Grund-Design</span><select id="s-theme"></select></label>
+      <label class="field"><span>Hintergrund</span><select id="s-bg"></select></label>
       <h3>Akzent</h3>
       <div class="swatches" id="s-swatches" role="group" aria-label="Akzentfarbe schnell wählen"></div>
       <h3 id="h-farben">Farben</h3>
@@ -690,6 +691,7 @@ function norm(c){
   return c;
 }
 $("s-theme").innerHTML = designOptionen();
+$("s-bg").innerHTML = hintergrundOptionen();
 
 let cfg = {...copy(STANDARD), ...norm(JSON.parse(localStorage.getItem("cfg") || "{}"))};
 function useCfg(next){
@@ -748,6 +750,7 @@ function applyTheme(c = cfg){
   el.dataset.theme = c.theme; el.dataset.mode = c.modus;
   if (st.dichte) el.dataset.dichte = st.dichte; else delete el.dataset.dichte;
   el.removeAttribute("style");
+  setzeHintergrund(st.bg);
   for (const [k, v] of Object.entries(f)) if (v) el.style.setProperty("--" + k, v);
   if (f.accent) {
     // Schrift auf der Akzentfarbe: hell oder dunkel, je nach Helligkeit
@@ -1533,6 +1536,7 @@ function fillStil(){
   applyTheme(draft);
   const st = draft.stil, cs = getComputedStyle(document.documentElement), eigen = farbenVon(draft);
   $("s-theme").value = draft.theme;
+  $("s-bg").value = st.bg || "";
   $("h-farben").textContent = `Farben für ${draft.modus === "hell" ? "Hell" : "Dunkel"}`;
   const akzent = hex(cs.getPropertyValue("--accent"));
   $("s-swatches").innerHTML = AKZENTE.map(c => `<button type="button" data-akzent="${c}" style="background:${c}" aria-label="Akzent ${c}" aria-pressed="${c.toLowerCase() === akzent}"></button>`).join("");
@@ -1586,6 +1590,7 @@ $("s-farben").addEventListener("click", e => {
   delete farbenVon(draft)[k];
   fillStil();
 });
+$("s-bg").onchange = e => { draft.stil.bg = e.target.value; applyTheme(draft); merken(); };
 $("s-font").onchange = e => { draft.stil.font = e.target.value; applyTheme(draft); merken(); };
 $("s-fontnum").onchange = e => { draft.stil.fontNum = e.target.value; applyTheme(draft); merken(); };
 $("s-dichte").onchange = e => { draft.stil.dichte = e.target.value; anwenden(e.target); merken(); };

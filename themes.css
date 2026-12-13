@@ -95,3 +95,33 @@
   --bild:radial-gradient(40% 50% at 15% 20%,#FFB8CCcc,transparent 70%),radial-gradient(45% 55% at 85% 15%,#B5D5FFcc,transparent 70%),radial-gradient(50% 60% at 60% 90%,#D6C8FFcc,transparent 70%);
   --schatten:0 10px 40px #1b1f3a14;
 }
+
+/* Hintergrund-Muster, unabhängig vom Design: html[data-bg=…]. Nur Design-Variablen, daher passend in hell und dunkel.
+   Rein lokales CSS (Wallpaper Engine lädt nichts nach). */
+:root[data-bg] body{isolation:isolate}  /* eigene Ebene, damit das Muster über dem Body-Hintergrund liegt */
+:root[data-bg] body::before,:root[data-bg] body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+:root{--bg-a:color-mix(in srgb,var(--accent) 30%,transparent);--bg-b:color-mix(in srgb,var(--glow) 80%,transparent);--bg-l:color-mix(in srgb,var(--dim) 22%,transparent)}
+:root[data-mode=hell]{--bg-a:color-mix(in srgb,var(--accent) 16%,transparent);--bg-l:color-mix(in srgb,var(--dim) 18%,transparent)}
+/* Verlauf: zwei weiche Farbflecken, die langsam wandern */
+:root[data-bg=verlauf] body::before{inset:-20%;background:radial-gradient(40% 50% at 25% 30%,var(--bg-a),transparent 70%),radial-gradient(45% 55% at 75% 70%,var(--bg-b),transparent 70%);animation:bg-drift 40s ease-in-out infinite alternate}
+/* Aurora: verschwommene Bänder oben */
+:root[data-bg=aurora] body::before{inset:-10% -10% 40%;filter:blur(60px);opacity:.9;background:radial-gradient(30% 45% at 20% 40%,var(--bg-a),transparent 70%),radial-gradient(35% 40% at 55% 25%,var(--bg-b),transparent 70%),radial-gradient(25% 40% at 85% 45%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%);animation:bg-drift 60s ease-in-out infinite alternate}
+/* Punkte und Raster: zur Mitte hin sichtbar, zum Rand ausgeblendet */
+:root[data-bg=punkte] body::before{background:radial-gradient(circle,var(--bg-l) 1.2px,transparent 1.6px) 0 0/22px 22px;-webkit-mask:radial-gradient(ellipse 80% 70% at 50% 40%,#000 30%,transparent 100%);mask:radial-gradient(ellipse 80% 70% at 50% 40%,#000 30%,transparent 100%)}
+:root[data-bg=raster] body::before{background:linear-gradient(var(--bg-l) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,var(--bg-l) 1px,transparent 1px) 0 0/48px 48px;-webkit-mask:radial-gradient(ellipse 75% 65% at 50% 35%,#000 20%,transparent 100%);mask:radial-gradient(ellipse 75% 65% at 50% 35%,#000 20%,transparent 100%)}
+/* Körnung: feines Rauschen (SVG im CSS) plus Vignette */
+:root[data-bg=koernung] body::before{opacity:.10;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+:root[data-mode=hell][data-bg=koernung] body::before{opacity:.07}
+:root[data-bg=koernung] body::after{background:radial-gradient(ellipse 90% 80% at 50% 45%,transparent 50%,color-mix(in srgb,var(--night) 60%,#000 40%) 140%)}
+:root[data-mode=hell][data-bg=koernung] body::after{background:radial-gradient(ellipse 90% 80% at 50% 45%,transparent 55%,var(--bg-l) 140%)}
+/* Sterne: zwei Ebenen kleiner Punkte, die leicht funkeln */
+:root[data-bg=sterne] body::before,:root[data-bg=sterne] body::after{--s:color-mix(in srgb,var(--star) 55%,transparent);
+  background-image:radial-gradient(1px 1px at 10% 20%,var(--s),transparent),radial-gradient(1px 1px at 30% 75%,var(--s),transparent),radial-gradient(1.5px 1.5px at 55% 40%,var(--s),transparent),radial-gradient(1px 1px at 72% 12%,var(--s),transparent),radial-gradient(1px 1px at 85% 60%,var(--s),transparent),radial-gradient(1.5px 1.5px at 45% 90%,var(--s),transparent),radial-gradient(1px 1px at 92% 88%,var(--s),transparent),radial-gradient(1px 1px at 18% 52%,var(--s),transparent);
+  background-size:420px 380px}
+:root[data-bg=sterne] body::after{background-size:610px 530px;background-position:130px 90px;animation:bg-funkeln 6s ease-in-out infinite alternate}
+:root[data-mode=hell][data-bg=sterne] body::before,:root[data-mode=hell][data-bg=sterne] body::after{--s:color-mix(in srgb,var(--dim) 45%,transparent)}
+/* Wellen: feine Ringe wie Höhenlinien */
+:root[data-bg=wellen] body::before{background:repeating-radial-gradient(circle at 85% 0%,transparent 0 38px,var(--bg-l) 39px 40px),repeating-radial-gradient(circle at 5% 110%,transparent 0 46px,var(--bg-l) 47px 48px);-webkit-mask:linear-gradient(160deg,#000,transparent 45%,transparent 55%,#000);mask:linear-gradient(160deg,#000,transparent 45%,transparent 55%,#000)}
+@keyframes bg-drift{to{transform:translate(6%,-4%) rotate(4deg)}}
+@keyframes bg-funkeln{to{opacity:.35}}
+@media (prefers-reduced-motion:reduce){:root[data-bg] body::before,:root[data-bg] body::after{animation:none}}
