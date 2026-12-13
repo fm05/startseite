@@ -107,7 +107,7 @@ h2{font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
 .list li:is(:hover,:focus-within) .via{opacity:1;pointer-events:auto}
 @media(hover:none){.via{opacity:1;pointer-events:auto}.list li:has(.via) .host{visibility:hidden}}
 .list li:has(.via):is(:hover,:focus-within) .host{visibility:hidden}
-.via a{padding:0 .65rem;font-size:.78rem;line-height:1.55;color:var(--dim);background:var(--night);border:1px solid var(--line);border-radius:999px;text-decoration:none}
+.via a{padding:0 .55rem;font-size:.74rem;line-height:1.55;color:var(--dim);background:var(--night);border:1px solid var(--line);border-radius:999px;text-decoration:none}
 .via a:hover,.via a:focus-visible{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
 
 .marks{display:flex;flex-wrap:wrap;gap:.6rem}
@@ -592,6 +592,7 @@ const STANDARD = {
     {name:"Uptime Kuma", icon:"uptime-kuma", url:"http://192.168.178.36:3001", kuma:"@kuma"},
   ],
   websites: [
+    {name:"Dashboard", icon:"◫", lokal:"http://192.168.178.154:8080", tailscale:"https://proxmox.tail593a34.ts.net", cloud:"https://fm05.link", check:"startseite"},
     {name:"Sternenhimmel", icon:"✦", lokal:"http://192.168.178.154:8081", cloud:"https://sterne.fm05.link", check:"sterne"},
     {name:"Fotos", icon:"◎", lokal:"http://192.168.178.154:8082", cloud:"https://fotos.fm05.link", check:"fotos"},
   ],
@@ -619,7 +620,7 @@ const STANDARD = {
 // Felder der bearbeitbaren Listen: [Schlüssel, Beschriftung, Beispiel]
 const FELDER = {
   dienste: [["name","Name","Jellyfin"],["url","Adresse","http://192.168.178.50:8096"],["icon","Logo","jellyfin"],["kuma","Status (Kuma-Monitor)","Jellyfin"]],
-  websites: [["name","Name","Sternenhimmel"],["lokal","Lokal","http://192.168.178.154:8081"],["cloud","Cloudflare","https://sterne.fm05.link"],["check","Ordner","sterne"],["icon","Logo","✦"]],
+  websites: [["name","Name","Sternenhimmel"],["lokal","Lokal","http://192.168.178.154:8081"],["tailscale","Tailscale","https://…ts.net"],["cloud","Cloudflare","https://sterne.fm05.link"],["check","Ordner","sterne"],["icon","Logo","✦"]],
   lesezeichen: [["name","Name","FRITZ!Box"],["url","Adresse","http://192.168.178.1"]],
   youtube: [["id","Kanal-ID","UCHnyfMqiRRG1u-2MsSQLbXA"],["name","Name","Veritasium"]],
   twitch: [["name","Kanalname (aus twitch.tv/…)","papaplatte"]],
@@ -637,6 +638,10 @@ const copy = o => JSON.parse(JSON.stringify(o));
 // Einstellungen: erst Kopie aus diesem Browser (sofort da), dann die vom Helfer (überall gleich)
 // Designs: designs.js
 function norm(c){
+  if (c.websites && !c.dashboardKarte) {
+    if (!c.websites.some(w => w.check === "startseite")) c.websites.unshift(copy(STANDARD.websites[0]));
+    c.dashboardKarte = true;
+  }
   if (c.theme) [c.theme, c.modus] = umrechnen(c.theme, c.modus);
   if (c.desktop?.stil) [c.desktop.stil, c.desktop.modus] = umrechnen(c.desktop.stil, c.desktop.modus);
   return c;
@@ -730,7 +735,8 @@ function renderKal(){
 $("d-kal").onclick = e => { const k = e.target.dataset.k; if (k === undefined) return; kalVersatz = +k ? kalVersatz + +k : 0; renderKal(); };
 
 // Websites: Klick öffnet über Cloudflare, wenn diese Seite über fm05.link offen ist, sonst lokal
-const viaCloud = location.hostname.endsWith("fm05.link");
+const viaCloud = location.hostname.endsWith("fm05.link"), viaTs = location.hostname.endsWith(".ts.net");
+const WEGE = [["lokal", "Lokal"], ["tailscale", "Tailscale"], ["cloud", "Cloudflare"]];
 
 let kuma = null;     // {name: {status, uptime}} oder null, wenn Kuma nicht erreichbar
 let webStatus = {};  // {ordner: true/false}
@@ -772,8 +778,11 @@ function renderDienste(){
 function renderWebsites(){
   $("websites").innerHTML = cfg.websites.map(w => {
     const st = webStatus[w.check];
-    const via = w.lokal && w.cloud ? `<span class="via"><a href="${href(w.lokal)}">Lokal</a><a href="${href(w.cloud)}">Cloudflare</a></span>` : "";
-    return row(w.name, (viaCloud ? w.cloud : w.lokal) || w.lokal || w.cloud, st === undefined ? "unknown" : st ? "up" : "down", undefined, via, w.icon);
+    const wege = WEGE.filter(([k]) => w[k]);
+    const via = wege.length > 1 ? `<span class="via">${wege.map(([k, t]) => `<a href="${href(w[k])}">${t}</a>`).join("")}</span>` : "";
+    // Klick: der Weg, über den diese Seite gerade offen ist
+    const ziel = (viaCloud && w.cloud) || (viaTs && w.tailscale) || w.lokal || w.tailscale || w.cloud;
+    return row(w.name, ziel, st === undefined ? "unknown" : st ? "up" : "down", undefined, via, w.icon);
   }).join("");
   $("d-websites").innerHTML = $("websites").innerHTML;
 }
