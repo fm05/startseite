@@ -262,7 +262,16 @@ a.btn:hover{border-color:var(--dim)}
 /* Übersicht: 3 Spalten wie ein Armaturenbrett, Kopf (große Uhr) dort ausgeblendet */
 main:has(#p-start:not([hidden]))>header{display:none}
 .dash{display:grid;gap:1.6rem;align-items:start}
-@media(min-width:1250px){.dash{grid-template-columns:19rem minmax(0,1fr) 21rem}}
+@media(min-width:1250px){.dash{grid-template-columns:repeat(var(--spalten,3),minmax(0,1fr))}.dash.drei{grid-template-columns:19rem minmax(0,1fr) 21rem}}
+.dash [data-widget]:empty{display:none}
+/* eigener Bildschirm ohne Tab-Leiste (?bildschirm=2, Einstellungen → Bildschirme) */
+.kiosk main{max-width:none}
+.kiosk .tabs{display:none}
+.bs{display:grid;gap:.8rem;padding:.8rem 0;border-bottom:1px solid var(--line)}
+.bs:first-child{padding-top:0}
+.bs>.row{flex-wrap:wrap}
+.bs-w{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.5rem 1rem}
+.bs-w label{display:grid;gap:.2rem;color:var(--dim);font-size:.85rem}
 .dash .col{display:grid;gap:1.6rem;align-content:start;min-width:0}
 .w>.wh{display:flex;gap:.8rem;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);text-decoration:none;margin-bottom:.6rem}
 .w>a.wh:hover{color:var(--star)}
@@ -471,21 +480,24 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 <div role="tabpanel" id="p-start" aria-labelledby="tab-start" hidden>
   <div class="dash">
     <div class="col">
-      <section class="w"><div class="wh">Uhr</div><div class="box uhr"><span><b id="d-datum"></b><small id="d-jahr"></small></span><span style="text-align:right"><b id="d-zeit"></b><small id="d-tag"></small></span></div></section>
-      <section class="w"><div class="wh">Kalender</div><div class="box kal" id="d-kal"></div></section>
-      <section class="w" id="d-wetter-w" hidden><div class="wh">Wetter</div><div class="box wet" id="d-wetter"></div></section>
+      <section class="w" data-widget="uhr"><div class="wh">Uhr</div><div class="box uhr"><span><b id="d-datum"></b><small id="d-jahr"></small></span><span style="text-align:right"><b id="d-zeit"></b><small id="d-tag"></small></span></div></section>
+      <section class="w" data-widget="kalender"><div class="wh">Kalender</div><div class="box kal" id="d-kal"></div></section>
+      <section class="w" id="d-wetter-w" data-widget="wetter" hidden><div class="wh">Wetter</div><div class="box wet" id="d-wetter"></div></section>
     </div>
     <div class="col">
-      <section class="w"><a class="wh" href="#homelab" data-go="homelab">Dienste <span id="d-sum" style="text-transform:none;letter-spacing:0"></span></a><ul class="list" id="d-dienste"></ul></section>
-      <section class="w"><a class="wh" href="#homelab" data-go="homelab">Websites</a><ul class="list" id="d-websites"></ul></section>
-      <section class="w" id="d-yt-w"><a class="wh" href="#medien" data-go="medien">YouTube</a><div class="videos" id="d-yt"></div></section>
+      <section class="w" data-widget="dienste"><a class="wh" href="#homelab" data-go="homelab">Dienste <span id="d-sum" style="text-transform:none;letter-spacing:0"></span></a><ul class="list" id="d-dienste"></ul></section>
+      <section class="w" data-widget="websites"><a class="wh" href="#homelab" data-go="homelab">Websites</a><ul class="list" id="d-websites"></ul></section>
+      <section class="w" id="d-yt-w" data-widget="youtube"><a class="wh" href="#medien" data-go="medien">YouTube</a><div class="videos" id="d-yt"></div></section>
     </div>
     <div class="col">
-      <section class="w" id="d-tw-w"><a class="wh" href="#medien" data-go="medien">Twitch</a><div class="box"><ul class="tw" id="d-tw"></ul></div></section>
-      <div class="col" id="d-karten"></div>
-      <section class="w"><a class="wh" href="#homelab" data-go="homelab">Lesezeichen</a><div class="box"><nav class="marks" id="d-marks"></nav></div></section>
+      <section class="w" id="d-tw-w" data-widget="twitch"><a class="wh" href="#medien" data-go="medien">Twitch</a><div class="box"><ul class="tw" id="d-tw"></ul></div></section>
+      <div id="d-k-zuhause" data-widget="zuhause"></div>
+      <div id="d-k-health" data-widget="health"></div>
+      <div id="d-k-server" data-widget="server"></div>
+      <section class="w" data-widget="lesezeichen"><a class="wh" href="#homelab" data-go="homelab">Lesezeichen</a><div class="box"><nav class="marks" id="d-marks"></nav></div></section>
     </div>
   </div>
+  <div id="d-aus" hidden></div>
 </div>
 
 <div role="tabpanel" id="p-homelab" aria-labelledby="tab-homelab">
@@ -525,7 +537,7 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 </div>
 
 <div role="tabpanel" id="p-settings" aria-labelledby="tab-settings" hidden>
-  <nav class="subnav" aria-label="Einstellungen"><a href="#s-allgemein">Allgemein</a><a href="#s-stil">Stil</a><a href="#s-dienste">Dienste</a><a href="#s-websites">Websites</a><a href="#s-lesezeichen">Lesezeichen</a><a href="#s-medien">Medien</a><a href="#s-desktop">Desktop</a><a href="#s-zuhause">Zuhause</a></nav>
+  <nav class="subnav" aria-label="Einstellungen"><a href="#s-allgemein">Allgemein</a><a href="#s-stil">Stil</a><a href="#s-dienste">Dienste</a><a href="#s-websites">Websites</a><a href="#s-lesezeichen">Lesezeichen</a><a href="#s-medien">Medien</a><a href="#s-bildschirme">Bildschirme</a><a href="#s-desktop">Desktop</a><a href="#s-zuhause">Zuhause</a></nav>
   <div class="sgrid">
   <section id="s-allgemein">
     <div class="bar"><h2>Allgemein</h2></div>
@@ -560,6 +572,10 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
     <p class="note">YouTube: Kanal-ID steht auf der Kanalseite unter „Mehr“ → „Kanal teilen“ → „Kanal-ID kopieren“.</p>
     <h3>YouTube</h3><ul class="edit" id="e-youtube"></ul><p><button class="btn" type="button" data-add="youtube">Kanal hinzufügen</button></p>
     <h3 style="margin-top:1.2rem">Twitch</h3><ul class="edit" id="e-twitch"></ul><p><button class="btn" type="button" data-add="twitch">Twitch-Kanal hinzufügen</button></p>
+  </div></section>
+  <section id="s-bildschirme" class="breit"><div class="bar"><h2>Bildschirme</h2><span class="chips"><button class="btn" type="button" id="b-alle">Auf allen Monitoren öffnen</button></span></div><div class="set">
+    <div id="e-bs"></div>
+    <p><button class="btn" type="button" id="b-add">Bildschirm hinzufügen</button></p>
   </div></section>
   <section id="s-desktop"><div class="bar"><h2>Desktop</h2><span class="summary">Hintergrund für Wallpaper Engine: <a href="desktop/" target="_blank" rel="noopener">Vorschau öffnen</a></span></div><div class="set">
     <p class="note">Gilt nach spätestens 30 Minuten oder sofort nach Neustart von Wallpaper Engine. Wetter-Ort wie oben unter Allgemein.</p>
@@ -616,7 +632,13 @@ const STANDARD = {
   desktop: {stil:"ruhig", modus:"dunkel", tage:5, sonne:true, sekunden:false},  // gleiche Werte stehen in desktop/index.html
   stil: {},  // eigene Anpassungen über dem Design: hell{night,…} / dunkel{…} (Farben je Modus), font, fontNum, size (px), r (px), dichte
   presets: [],  // eigene Stile: {name, theme, akzent, stil}
+  // Übersicht je Monitor (?bildschirm=2): w = Spalte je Widget (0 = aus), kiosk = ohne Tab-Leiste. Ohne Parameter gilt der erste.
+  bildschirme: [{name:"Hauptbildschirm", kiosk:false, w:{uhr:1, kalender:1, wetter:1, dienste:2, websites:2, youtube:2, twitch:3, zuhause:3, health:3, server:3, lesezeichen:3}}],
 };
+// Widgets der Übersicht in Anzeige-Reihenfolge (innerhalb einer Spalte)
+const WIDGETS = [["uhr","Uhr"],["kalender","Kalender"],["wetter","Wetter"],["dienste","Dienste"],["websites","Websites"],["youtube","YouTube"],
+  ["twitch","Twitch"],["zuhause","Zuhause"],["health","Gesundheit"],["server","Server"],["lesezeichen","Lesezeichen"]];
+const B_PARAM = new URLSearchParams(location.search).get("bildschirm");
 // Felder der bearbeitbaren Listen: [Schlüssel, Beschriftung, Beispiel]
 const FELDER = {
   dienste: [["name","Name","Jellyfin"],["url","Adresse","http://192.168.178.50:8096"],["tailscale","Tailscale","https://…ts.net:8096"],["icon","Logo","jellyfin"],["kuma","Status (Kuma-Monitor)","Jellyfin"]],
@@ -663,7 +685,26 @@ let cfg = {...copy(STANDARD), ...norm(JSON.parse(localStorage.getItem("cfg") || 
 function useCfg(next){
   cfg = {...copy(STANDARD), ...norm(next)};
   localStorage.setItem("cfg", JSON.stringify(cfg));
-  applyTheme(); renderAll();
+  applyTheme(); renderAll(); layout();
+}
+// Übersicht nach dem gewählten Bildschirm aufbauen: Spalten 1–4, leere Spalten fallen weg
+function layout(){
+  const b = cfg.bildschirme[(+B_PARAM || 1) - 1] || cfg.bildschirme[0] || STANDARD.bildschirme[0];
+  const w = b.w || {};
+  const nr = [...new Set(WIDGETS.map(([k]) => +w[k] || 0).filter(n => n > 0))].sort((x, y) => x - y);
+  const cols = nr.map(() => Object.assign(document.createElement("div"), {className: "col"}));
+  for (const [k] of WIDGETS) {
+    const i = nr.indexOf(+w[k] || 0);
+    (i < 0 ? $("d-aus") : cols[i]).append(document.querySelector(`[data-widget="${k}"]`));
+  }
+  const dash = document.querySelector(".dash");
+  dash.replaceChildren(...cols);
+  dash.classList.toggle("drei", cols.length === 3);
+  dash.style.setProperty("--spalten", cols.length || 1);
+  const kiosk = B_PARAM != null && !!b.kiosk;
+  document.documentElement.classList.toggle("kiosk", kiosk);
+  if (B_PARAM != null) document.title = b.name || "Bildschirm " + B_PARAM;
+  if (kiosk && $("p-start").hidden) showTab("start");
 }
 // Holt den Stand vom Helfer. Jede Minute, damit ein lange offener Tab nicht mit altem Stand speichert.
 async function loadCfg(){
@@ -857,7 +898,7 @@ async function loadWeather(){
 
 // ===== Tabs: gemerkt und per #zuhause verlinkbar =====
 function showTab(name){
-  if (!$("p-" + name)) name = "start";
+  if (!$("p-" + name) || document.documentElement.classList.contains("kiosk")) name = "start";
   document.querySelectorAll("[role=tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === name));
   document.querySelectorAll("[role=tabpanel]").forEach(p => p.hidden = p.id !== "p-" + name);
   if (name !== "settings") localStorage.setItem("tab", name);
@@ -1261,21 +1302,21 @@ function karte(tab, titel, rechts, gross, zeilen){
     <div class="big">${gross}</div><ul>${zeilen.filter(Boolean).map(z => `<li>${z}</li>`).join("")}</ul><span class="more">Details →</span></a>`;
 }
 function renderStart(){
-  const k = [];
+  const k = {zuhause: "", health: "", server: ""};
   // Zuhause
   if (haStates) {
     const v = id => { const e = haStates.find(x => x.entity_id === id); return e && ok(e) ? Number(e.state) : null; };
     const lights = haStates.filter(e => e.entity_id.startsWith("light.") && ok(e)), an = lights.filter(e => e.state === "on");
     const co2 = v("sensor.luftsensor_kohlendioxid"), temp = v("sensor.luftsensor_temperatur");
     const home = haStates.filter(e => e.entity_id.startsWith("person.") && e.state === "home").map(nameOf);
-    k.push(karte("zuhause", "Zuhause", home.length ? `${esc(home.join(", "))} zu Hause` : "", temp != null ? `${num(temp)}°<small>innen</small>` : `${an.length}<small>Lichter an</small>`, [
+    k.zuhause = (karte("zuhause", "Zuhause", home.length ? `${esc(home.join(", "))} zu Hause` : "", temp != null ? `${num(temp)}°<small>innen</small>` : `${an.length}<small>Lichter an</small>`, [
       co2 != null ? `CO₂ <b class="${co2 < 1000 ? "" : co2 < 1400 ? "mid" : "bad"}">${num(co2, 0)} ppm</b>${co2 >= 1000 ? " · lüften" : ""}` : "",
       `Lichter: <b>${an.length ? an.length + " an" : "alle aus"}</b>${an.length ? " · " + an.slice(0, 3).map(e => esc(nameOf(e))).join(", ") : ""}`,
     ]));
     // Gesundheit
     if (gE("body_battery") || gE("steps")) {
       const st = gN("steps"), ziel = gN("daily_step_goal");
-      k.push(karte("health", "Gesundheit", "Garmin", `${num(gN("body_battery"), 0)}<small>% Body Battery</small>`, [
+      k.health = (karte("health", "Gesundheit", "Garmin", `${num(gN("body_battery"), 0)}<small>% Body Battery</small>`, [
         gE("sleep_score") ? `Schlaf <b>${num(gN("sleep_score"), 0)}</b> · ${hm(gN("sleep_duration"))}` : "",
         st != null ? `Schritte <b>${num(st, 0)}</b>${ziel ? ` von ${num(ziel, 0)}` : ""}${ziel ? meter(Math.min(1, st / ziel)) : ""}` : "",
         gE("resting_heart_rate") ? `Ruhepuls <b>${num(gN("resting_heart_rate"), 0)} bpm</b>` : "",
@@ -1287,13 +1328,13 @@ function renderStart(){
   if (node) {
     const g = pve.filter(x => (x.type === "qemu" || x.type === "lxc") && !x.template), an = g.filter(x => x.status === "running").length;
     const voll = pve.filter(x => x.type === "storage" && x.maxdisk).map(x => [x.storage, pct(x.disk, x.maxdisk)]).sort((a, b) => b[1] - a[1])[0];
-    k.push(karte("server", "Server", esc(node.node), `${pctTxt(node.cpu)}<small>CPU</small>`, [
+    k.server = (karte("server", "Server", esc(node.node), `${pctTxt(node.cpu)}<small>CPU</small>`, [
       `RAM <b>${pctTxt(pct(node.mem, node.maxmem))}</b> · ${size(node.mem)} von ${size(node.maxmem)}`,
       `<b>${an} von ${g.length}</b> VMs/Container laufen`,
       voll ? `Speicher ${esc(voll[0])} <b class="${voll[1] > .9 ? "bad" : voll[1] > .75 ? "mid" : ""}">${pctTxt(voll[1])}</b> voll` : "",
     ]));
   }
-  $("d-karten").innerHTML = k.join("");
+  for (const w in k) $("d-k-" + w).innerHTML = k[w];
 }
 document.querySelector(".dash").onclick = e => {
   const a = e.target.closest("[data-go]"); if (!a) return;
@@ -1321,6 +1362,7 @@ function openSettings(){
   $("d-sonne").checked = draft.desktop.sonne; $("d-sek").checked = draft.desktop.sekunden;
   $("s-orte").innerHTML = "";
   Object.keys(FELDER).forEach(renderEdit);
+  renderBildschirme();
   renderHAChecks();
   basis = JSON.stringify(draft); pruefen();
 }
@@ -1368,6 +1410,38 @@ document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
   renderEdit(key);
   $("e-" + key).lastElementChild.querySelector("input").focus();
 });
+
+// Bildschirme: je Monitor eine Übersicht, Spalte je Widget
+function renderBildschirme(){
+  $("e-bs").innerHTML = draft.bildschirme.map((b, i) => `<div class="bs" data-i="${i}">
+    <div class="row"><b>${i + 1}</b><input data-f="name" value="${esc(b.name)}" placeholder="z. B. Links" aria-label="Name von Bildschirm ${i + 1}">
+      <label class="row"><input type="checkbox" data-f="kiosk"${b.kiosk ? " checked" : ""}> ohne Tab-Leiste</label>
+      <a class="btn" href="?bildschirm=${i + 1}" target="_blank" rel="noopener">Öffnen</a>
+      ${i ? `<button class="btn klein" type="button" data-op="del" aria-label="Bildschirm ${i + 1} löschen">✕</button>` : ""}</div>
+    <div class="bs-w">${WIDGETS.map(([k, n]) => `<label>${n}<select data-k="${k}">${[0, 1, 2, 3, 4].map(j => `<option value="${j}"${(+(b.w || {})[k] || 0) === j ? " selected" : ""}>${j ? "Spalte " + j : "aus"}</option>`).join("")}</select></label>`).join("")}</div>
+  </div>`).join("");
+}
+$("e-bs").addEventListener("change", e => {
+  const b = draft.bildschirme[e.target.closest(".bs").dataset.i], t = e.target;
+  if (t.dataset.k) (b.w ||= {})[t.dataset.k] = +t.value;
+  else if (t.dataset.f === "kiosk") b.kiosk = t.checked;
+  else if (t.dataset.f) b[t.dataset.f] = t.value;
+});
+$("e-bs").addEventListener("input", e => { if (e.target.dataset.f === "name") draft.bildschirme[e.target.closest(".bs").dataset.i].name = e.target.value; });
+$("e-bs").addEventListener("click", e => {
+  if (e.target.dataset.op !== "del") return;
+  draft.bildschirme.splice(e.target.closest(".bs").dataset.i, 1); renderBildschirme();
+});
+$("b-add").onclick = () => { draft.bildschirme.push({name: "Bildschirm " + (draft.bildschirme.length + 1), kiosk: true, w: {}}); renderBildschirme(); };
+// Jeden Bildschirm als Fenster auf seinem Monitor öffnen (Chrome/Edge, nur über https; sonst alle hier als Tabs)
+$("b-alle").onclick = async () => {
+  let mons = [];
+  try { mons = (await window.getScreenDetails()).screens; } catch {}
+  cfg.bildschirme.forEach((b, i) => {
+    const m = mons[i], url = location.pathname + "?bildschirm=" + (i + 1);
+    window.open(url, "bildschirm" + (i + 1), m ? `popup,left=${m.availLeft},top=${m.availTop},width=${m.availWidth},height=${m.availHeight}` : "");
+  });
+};
 
 async function renderHAChecks(){
   if (!haStates) await loadHA();
@@ -1560,7 +1634,7 @@ $("modus").onclick = () => {
 
 // ===== Start =====
 $("foot").textContent = `Geöffnet über ${location.host}`;
-applyTheme(); renderAll();
+applyTheme(); renderAll(); layout();
 showTab(location.hash.slice(1) || (cfg.start === "zuletzt" ? localStorage.getItem("tab") : cfg.start) || "start");
 loadCfg().then(() => { loadWeather(); loadWebsites(); });
 loadKuma();
