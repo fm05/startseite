@@ -585,7 +585,7 @@ const STANDARD = {
   // url = Adresse im Heimnetz (unterwegs über Tailscale). Admin-Dienste gibt es seit 12.12. bewusst nicht über Cloudflare.
   dienste: [
     {name:"Proxmox", icon:"proxmox", url:"https://192.168.178.130:8006", tailscale:"https://proxmox.tail593a34.ts.net:8006", kuma:"Proxmox"},
-    {name:"Home Assistant", icon:"home-assistant", url:"http://192.168.178.131:8123", kuma:"Home Assistant"},
+    {name:"Home Assistant", icon:"home-assistant", url:"http://192.168.178.131:8123", tailscale:"https://proxmox.tail593a34.ts.net:8123", kuma:"Home Assistant"},
     {name:"Immich", icon:"immich", url:"http://192.168.178.124:2283", tailscale:"https://proxmox.tail593a34.ts.net:2283", kuma:"Immich"},
     {name:"Dockge", icon:"dockge", url:"http://192.168.178.154:5001", tailscale:"https://proxmox.tail593a34.ts.net:5001", kuma:"Dockge"},
     {name:"OpenMediaVault", icon:"openmediavault", url:"http://192.168.178.124", tailscale:"https://proxmox.tail593a34.ts.net:9000", kuma:"OpenMediaVault"},
@@ -639,7 +639,7 @@ const copy = o => JSON.parse(JSON.stringify(o));
 // Designs: designs.js
 // Tailscale-Adressen (13.12.) einmal in gespeicherte Einträge übernehmen, erkannt an der lokalen Adresse
 const TS = "https://proxmox.tail593a34.ts.net";
-const TS_NACH_LOKAL = {"https://192.168.178.130:8006": TS + ":8006", "http://192.168.178.124:2283": TS + ":2283", "http://192.168.178.154:5001": TS + ":5001",
+const TS_NACH_LOKAL = {"https://192.168.178.130:8006": TS + ":8006", "http://192.168.178.124:2283": TS + ":2283", "http://192.168.178.154:5001": TS + ":5001", "http://192.168.178.131:8123": TS + ":8123",
   "http://192.168.178.124": TS + ":9000", "http://192.168.178.36:3001": TS + ":3001", "http://192.168.178.154:8080": TS, "http://192.168.178.154:8081": TS + ":8081", "http://192.168.178.154:8082": TS + ":8082"};
 function norm(c){
   if (!c.tailscaleDazu && (c.dienste || c.websites)) {
