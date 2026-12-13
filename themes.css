@@ -96,6 +96,21 @@
   --schatten:0 10px 40px #1b1f3a14;
 }
 
+/* Navy: tiefes Blau mit Leuchten, runde Karten, kräftiges Blau, Türkis für „gut“ */
+:root[data-theme=navy]{
+  --font:system-ui,"Segoe UI",Roboto,sans-serif;--font-num:var(--font);--r:22px;--clock-w:300;
+  --night:#0A1026;--panel:#0F1733;--tile:#151F42;--hover:#1A2550;--line:#1F2A55;--star:#EEF2FF;--dim:#8F9AC0;--off:#4A5580;
+  --up:#3EE6C1;--warn:#FFC163;--down:#FF6B81;--accent:#2F6BFF;--on-accent:#FFFFFF;--glow:#1E3FA8;
+  --bild:radial-gradient(60% 45% at 50% -10%,#2F6BFF55,transparent 70%),radial-gradient(40% 40% at 100% 100%,#1E3FA844,transparent 70%);
+  --schatten:0 12px 40px #02051466;
+}
+:root[data-theme=navy][data-mode=hell]{
+  --night:#EEF2FB;--panel:#FFFFFF;--tile:#F3F6FD;--hover:#E6ECFB;--line:#DCE3F5;--star:#0E1533;--dim:#5B6690;--off:#A9B2D0;
+  --up:#0FA584;--warn:#B7791F;--down:#D63B56;--accent:#2F6BFF;--on-accent:#FFFFFF;--glow:#D5E1FF;
+  --bild:radial-gradient(60% 45% at 50% -10%,#2F6BFF22,transparent 70%);
+  --schatten:0 10px 30px #2F6BFF14;
+}
+
 /* Hintergrund-Muster, unabhängig vom Design: html[data-bg=…]. Nur Design-Variablen, daher passend in hell und dunkel.
    Rein lokales CSS (Wallpaper Engine lädt nichts nach). */
 :root[data-bg] body{isolation:isolate}  /* eigene Ebene, damit das Muster über dem Body-Hintergrund liegt */
