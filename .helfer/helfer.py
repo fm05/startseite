@@ -33,12 +33,16 @@ def read_settings():
         return {}
 
 
+SCHREIBEN = threading.Lock()  # zwei gleichzeitige PUTs dürfen sich die Temp-Datei nicht teilen
+
+
 def write_settings(obj):
     os.makedirs(DATA, exist_ok=True)
     tmp = SETTINGS + ".neu"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(obj, f, ensure_ascii=False, indent=1)
-    os.replace(tmp, SETTINGS)  # atomar: nie eine halbe Datei
+    with SCHREIBEN:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(obj, f, ensure_ascii=False, indent=1)
+        os.replace(tmp, SETTINGS)  # atomar: nie eine halbe Datei
 
 
 # ---------- Home Assistant: Langzeit-Statistik über den WebSocket (nur lesen) ----------

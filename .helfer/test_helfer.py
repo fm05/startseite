@@ -42,6 +42,11 @@ try:
     try: urllib.request.urlopen(kaputt); assert False, "kaputte Länge muss abgelehnt werden"
     except urllib.error.HTTPError as e: assert e.code == 413, e.code
     assert req("GET")[1] == {"a": 1, "ä": "ü"}, "kaputter PUT darf nichts überschreiben"
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(8) as ex:
+        codes = list(ex.map(lambda i: req("PUT", json.dumps({"i": i, "x": "y" * 50000}).encode())[0], range(16)))
+    assert codes == [200] * 16, codes
+    assert req("GET")[1]["x"] == "y" * 50000, "gleichzeitige PUTs: Datei muss heil bleiben"
     assert req("GET", pfad="/ha/stats?ids=sensor.a&days=0")[0] == 400
     assert req("GET", pfad="/ha/stats?ids=light.a&days=7")[0] == 400
     assert req("GET", pfad="/ha/stats?ids=sensor.a;x&days=7")[0] == 400
