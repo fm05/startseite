@@ -8,6 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3l3 10 10 3-10 3-3 10-3-10-10-3 10-3z' fill='%23ECE6D6'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="themes.css">
+<script src="designs.js"></script>
 <style>
 /* Variablen der Designs: themes.css. Hier nur, was ein Design an Bauteilen anders macht. */
 :root:not([data-theme=nacht]) .sky,:root[data-mode=hell] .sky{display:none}
@@ -543,11 +544,11 @@ const STANDARD = {
     {id:"UCDoJIpPvtEwFvfNXsZvCqKw", name:"Xander Budnick"},
   ],
   twitch: [{name:"papaplatte"}, {name:"krokoboss"}, {name:"zarbex"}, {name:"trymacs"}, {name:"niekbeats"}],
-  haAus: [],
+  haAus: [],  // entity_ids, die im Tab Zuhause NICHT gezeigt werden
+  haGruppenAus: [],  // Bereiche im Tab Zuhause, die ganz ausgeblendet sind
   desktop: {stil:"ruhig", modus:"dunkel", tage:5, sonne:true, sekunden:false},  // gleiche Werte stehen in desktop/index.html
-  haGruppenAus: [],
   stil: {farben: {}},  // eigene Anpassungen über dem Design: farben{night,…}, font, fontNum, size (px), r (px), dichte
-  presets: [],  // eigene Stile: {name, theme, akzent, stil}  // Bereiche im Tab Zuhause, die ganz ausgeblendet sind  // entity_ids, die im Tab Zuhause NICHT gezeigt werden
+  presets: [],  // eigene Stile: {name, theme, akzent, stil}
 };
 // Felder der bearbeitbaren Listen: [Schlüssel, Beschriftung, Beispiel]
 const FELDER = {
@@ -561,26 +562,20 @@ const FELDER = {
 
 const $ = id => document.getElementById(id);
 const host = u => String(u || "").replace(/^https?:\/\//, "");
+// Links aus den Einstellungen nur mit http(s), sonst könnte ein Eintrag wie javascript:… Code ausführen
+const href = u => /^https?:\/\//i.test(String(u ?? "").trim()) ? esc(String(u).trim()) : "#";
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const num = (v, d = 1) => Number(v).toLocaleString("de-DE", {maximumFractionDigits: d});
 const copy = o => JSON.parse(JSON.stringify(o));
 
 // Einstellungen: erst Kopie aus diesem Browser (sofort da), dann die vom Helfer (überall gleich)
-// Designs (Variablen in themes.css), jedes gibt es hell und dunkel. Gleiche Liste in desktop/index.html.
-const DESIGNS = {glance:"Glance-Stil (Monospace, Gold)", apple:"Klar (Systemschrift)", terminal:"Terminal (Monospace, ASCII-Akzente)", nacht:"Nacht (Sternenhimmel / Papier)", ruhig:"Ruhig (warm, Serifen)", brutal:"Brutal (dicke Rahmen, Orange)", glas:"Glas (Farbverlauf, durchscheinend)"};
-// Alte Design-Namen (vor hell/dunkel) umrechnen: [Design, Modus]
-const ALT = {hell:["nacht","hell"], dunkel:["nacht","dunkel"], "ruhig-dunkel":["ruhig","dunkel"]};
-const NATUR_HELL = ["ruhig", "brutal", "apple"];  // waren früher hell, wenn noch kein Modus gespeichert ist
+// Designs: designs.js
 function norm(c){
-  if (c.theme && !c.modus) c.modus = NATUR_HELL.includes(c.theme) ? "hell" : "dunkel";
-  if (ALT[c.theme]) [c.theme, c.modus] = ALT[c.theme];
-  const d = c.desktop;
-  if (d?.stil && !d.modus) d.modus = ["ruhig", "brutal"].includes(d.stil) ? "hell" : "dunkel";
-  if (d && ALT[d.stil]) [d.stil, d.modus] = ALT[d.stil];
+  if (c.theme) [c.theme, c.modus] = umrechnen(c.theme, c.modus);
+  if (c.desktop?.stil) [c.desktop.stil, c.desktop.modus] = umrechnen(c.desktop.stil, c.desktop.modus);
   return c;
 }
-console.assert(norm({theme:"ruhig-dunkel"}).theme === "ruhig" && norm({theme:"hell"}).modus === "hell" && norm({theme:"ruhig"}).modus === "hell", "norm");
-for (const sel of ["s-theme", "d-stil"]) $(sel).innerHTML = Object.entries(DESIGNS).map(([k, t]) => `<option value="${k}">${t}</option>`).join("");
+for (const sel of ["s-theme", "d-stil"]) $(sel).innerHTML = designOptionen();
 
 let cfg = {...copy(STANDARD), ...norm(JSON.parse(localStorage.getItem("cfg") || "{}"))};
 function useCfg(next){
@@ -588,10 +583,16 @@ function useCfg(next){
   localStorage.setItem("cfg", JSON.stringify(cfg));
   applyTheme(); renderAll();
 }
+// Holt den Stand vom Helfer. Jede Minute, damit ein lange offener Tab nicht mit altem Stand speichert.
 async function loadCfg(){
+  if (draft && JSON.stringify(draft) !== basis) return;  // ungespeicherte Änderungen nicht wegwerfen
   try {
     const r = await fetch("/_api/settings", {cache:"no-store"});
-    if (r.ok) useCfg(await r.json());
+    if (!r.ok) return;
+    const neu = {...copy(STANDARD), ...norm(await r.json())};
+    if (JSON.stringify(neu) === JSON.stringify(cfg)) return;
+    useCfg(neu);
+    if (!$("p-settings").hidden) openSettings();
   } catch {}
 }
 
@@ -674,7 +675,7 @@ function logoHtml(icon = ""){
 }
 
 function row(name, url, state, uptime, extra = "", icon = ""){
-  return `<li><a href="${esc(url)}"><span class="logo">${logoHtml(icon)}<span class="dot ${state}" title="${STATUS_TEXT[state]}" aria-label="${STATUS_TEXT[state]}"></span></span>
+  return `<li><a href="${href(url)}"><span class="logo">${logoHtml(icon)}<span class="dot ${state}" title="${STATUS_TEXT[state]}" aria-label="${STATUS_TEXT[state]}"></span></span>
     <span class="name">${esc(name)}</span><span class="host">${esc(host(url))}</span>
     <span class="uptime">${uptime ?? ""}</span></a>${extra}</li>`;
 }
@@ -698,7 +699,7 @@ function renderDienste(){
 function renderWebsites(){
   $("websites").innerHTML = cfg.websites.map(w => {
     const st = webStatus[w.check];
-    const via = w.lokal && w.cloud ? `<span class="via"><a href="${esc(w.lokal)}">Lokal</a><a href="${esc(w.cloud)}">Cloudflare</a></span>` : "";
+    const via = w.lokal && w.cloud ? `<span class="via"><a href="${href(w.lokal)}">Lokal</a><a href="${href(w.cloud)}">Cloudflare</a></span>` : "";
     return row(w.name, (viaCloud ? w.cloud : w.lokal) || w.lokal || w.cloud, st === undefined ? "unknown" : st ? "up" : "down", undefined, via, w.icon);
   }).join("");
   $("d-websites").innerHTML = $("websites").innerHTML;
@@ -706,7 +707,7 @@ function renderWebsites(){
 
 function renderAll(){
   tick(); renderDienste(); renderWebsites();
-  $("marks").innerHTML = $("d-marks").innerHTML = cfg.lesezeichen.map(l => `<a href="${esc(l.url)}">${esc(l.name)} ↗</a>`).join("");
+  $("marks").innerHTML = $("d-marks").innerHTML = cfg.lesezeichen.map(l => `<a href="${href(l.url)}">${esc(l.name)} ↗</a>`).join("");
   renderKal();
   if (!$("p-zuhause").hidden) renderHA();
 }
@@ -1131,7 +1132,7 @@ async function loadMedien(){
   $("d-tw").innerHTML = !tw ? `<li class="note">Gerade nicht erreichbar.</li>` : [...tw].sort((a, b) => b.live - a.live || (b.zuschauer || 0) - (a.zuschauer || 0)).map(c => `<li class="${c.live ? "an" : ""}"><a href="https://twitch.tv/${esc(c.login)}" target="_blank" rel="noopener">
     <img src="${esc(c.bild)}" alt="" referrerpolicy="no-referrer"><span class="name">${esc(c.name)}${c.live ? ` <span class="live">LIVE</span>` : ""}</span>
     <small>${c.live ? `${esc(c.spiel)}${c.spiel ? " · " : ""}${num(c.zuschauer, 0)} Zuschauer` : "offline"}</small></a></li>`).join("");
-  $("d-yt").innerHTML = !yt ? `<p class="hint">Gerade nicht erreichbar.</p>` : yt.slice(0, 12).map(v => `<a class="video" href="${esc(v.url)}" target="_blank" rel="noopener">
+  $("d-yt").innerHTML = !yt ? `<p class="hint">Gerade nicht erreichbar.</p>` : yt.slice(0, 12).map(v => `<a class="video" href="${href(v.url)}" target="_blank" rel="noopener">
     <img src="${esc(v.bild)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="t">${esc(v.titel)}</span><small>${esc(v.kanal)} · ${vor(v.zeit)}</small></a>`).join("");
   const fehlt = `<p class="hint">Gerade nicht erreichbar.</p>`;
   const live = (tw || []).filter(c => c.live).sort((a, b) => b.zuschauer - a.zuschauer), aus = (tw || []).filter(c => !c.live);
@@ -1142,7 +1143,7 @@ async function loadMedien(){
         <small>${esc(c.spiel)}${c.spiel ? " · " : ""}${num(c.zuschauer, 0)} Zuschauer${c.seit ? " · seit " + vor(c.seit).replace("vor ", "") : ""}</small><small>${esc(c.titel)}</small></a>`).join("")}</div>
         ${aus.length ? `<p class="offline">Offline: ${aus.map(c => `<a href="https://twitch.tv/${esc(c.login)}" target="_blank" rel="noopener">${esc(c.name)}</a>`).join(", ")}</p>` : ""}`}</section>` : "") +
     (cfg.youtube.length ? `<section><div class="bar"><h2>YouTube</h2></div>
-      ${!yt ? fehlt : `<div class="videos">${yt.slice(0, 12).map(v => `<a class="video" href="${esc(v.url)}" target="_blank" rel="noopener">
+      ${!yt ? fehlt : `<div class="videos">${yt.slice(0, 12).map(v => `<a class="video" href="${href(v.url)}" target="_blank" rel="noopener">
         <img src="${esc(v.bild)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="t">${esc(v.titel)}</span><small>${esc(v.kanal)} · ${vor(v.zeit)}</small></a>`).join("")}</div>`}</section>` : "") ||
     `<p class="hint">Nichts eingestellt. Im Tab „Einstellungen“ unter „Medien“ Kanäle und Werte eintragen.</p>`;
 }
@@ -1407,7 +1408,10 @@ $("modus").onclick = () => {
     if (draft) { draft.modus = neu; basis = JSON.stringify({...JSON.parse(basis), modus: neu}); if (!$("p-settings").hidden) fillStil(); }
   };
   document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches ? document.startViewTransition(go) : go();
-  fetch("/_api/settings", {method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify({...cfg, modus: neu})}).catch(() => {});  // go() läuft bei der Überblendung erst später
+  // nur den Modus ändern, Rest vom aktuellen Stand des Helfers (nicht vom evtl. alten Stand dieses Tabs)
+  fetch("/_api/settings", {cache:"no-store"}).then(r => r.ok ? r.json() : Promise.reject())
+    .then(s => fetch("/_api/settings", {method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify({...s, modus: neu})}))
+    .catch(() => {});
 };
 
 // ===== Start =====
@@ -1416,7 +1420,7 @@ applyTheme(); renderAll();
 showTab(location.hash.slice(1) || (cfg.start === "zuletzt" ? localStorage.getItem("tab") : cfg.start) || "start");
 loadCfg().then(() => { loadWeather(); loadWebsites(); });
 loadKuma();
-setInterval(() => { loadKuma(); loadWebsites(); }, 60000);
+setInterval(() => { loadKuma(); loadWebsites(); loadCfg(); }, 60000);
 setInterval(() => { if (!$("p-zuhause").hidden) loadHA(); }, 30000);
 setInterval(() => { if (!$("p-start").hidden) loadStart(); }, 60000);
 setInterval(() => { if (!$("p-server").hidden) loadPVE(); }, 10000);
