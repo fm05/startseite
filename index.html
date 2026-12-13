@@ -267,6 +267,9 @@ main:has(#p-start:not([hidden]))>header{display:none}
 /* eigener Bildschirm ohne Tab-Leiste (?bildschirm=2, Einstellungen → Bildschirme) */
 .kiosk main{max-width:none}
 .kiosk .tabs{display:none}
+iframe.globus{display:block;width:100%;height:max(26rem,60vh);border:1px solid var(--line);border-radius:var(--r);background:#000}
+#p-globus iframe.globus{height:calc(100vh - 12rem)}
+.kiosk iframe.globus{height:calc(100vh - 7rem)}
 .bs{display:grid;gap:.8rem;padding:.8rem 0;border-bottom:1px solid var(--line)}
 .bs:first-child{padding-top:0}
 .bs>.row{flex-wrap:wrap}
@@ -405,6 +408,7 @@ main:has(#p-start:not([hidden]))>header{display:none}
     background:var(--night);border:0;border-top:1px solid var(--line)}
   /* kein backdrop-filter an der Leiste: sonst hängt der Hell/Dunkel-Knopf (fixed) an der Leiste statt oben rechts */
   :root[data-theme=glas] .tabs{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--night);border-radius:0;padding:.35rem .25rem calc(.35rem + env(safe-area-inset-bottom));border:0!important;border-top:1px solid var(--line)!important}
+  #tab-globus{display:none!important}
   .tabs button{flex:1;display:grid;justify-items:center;gap:.1rem;padding:.3rem 0;margin:0;border:0;font-size:.68rem;min-width:0}
   .tabs button[aria-selected=true]{color:var(--accent);background:none!important}
   :root[data-theme=terminal] .tabs button[aria-selected=true]::before{content:none}
@@ -458,6 +462,7 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
   <button role="tab" id="tab-health" aria-controls="p-health" data-tab="health"><i aria-hidden="true">♡</i><span class="lang">Gesundheit</span><span class="kurz" aria-hidden="true">Gesund</span></button>
   <button role="tab" id="tab-medien" aria-controls="p-medien" data-tab="medien"><i aria-hidden="true">▶</i><span class="lang">Medien</span><span class="kurz" aria-hidden="true">Medien</span></button>
   <button role="tab" id="tab-server" aria-controls="p-server" data-tab="server"><i aria-hidden="true">▦</i><span class="lang">Server</span><span class="kurz" aria-hidden="true">Server</span></button>
+  <button role="tab" id="tab-globus" aria-controls="p-globus" data-tab="globus"><i aria-hidden="true">◍</i><span class="lang">Globus</span><span class="kurz" aria-hidden="true">Globus</span></button>
   <button role="tab" id="tab-settings" aria-controls="p-settings" data-tab="settings" class="gear"><i aria-hidden="true">⚙</i><span class="lang">Einstellungen</span><span class="kurz" aria-hidden="true">Einst.</span></button>
   <button type="button" class="modus" id="modus" aria-label="Hell oder dunkel umschalten" title="Hell / Dunkel">
     <svg class="sonne" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -494,6 +499,7 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
       <div id="d-k-zuhause" data-widget="zuhause"></div>
       <div id="d-k-health" data-widget="health"></div>
       <div id="d-k-server" data-widget="server"></div>
+      <section class="w" data-widget="globus"><a class="wh" href="#globus" data-go="globus">Globus</a><iframe class="globus" id="g-w" title="God's Eye View" allow="fullscreen" allowfullscreen></iframe></section>
       <section class="w" data-widget="lesezeichen"><a class="wh" href="#homelab" data-go="homelab">Lesezeichen</a><div class="box"><nav class="marks" id="d-marks"></nav></div></section>
     </div>
   </div>
@@ -536,8 +542,13 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
   <div id="pve"><p class="hint">Lade Proxmox…</p></div>
 </div>
 
+<div role="tabpanel" id="p-globus" aria-labelledby="tab-globus" hidden>
+  <div class="bar"><h2>Globus</h2><span class="summary"><a id="g-voll" target="_blank" rel="noopener">Mit allen Bedienelementen öffnen ↗</a></span></div>
+  <iframe class="globus" id="g-tab" title="God's Eye View" allow="fullscreen; geolocation" allowfullscreen></iframe>
+</div>
+
 <div role="tabpanel" id="p-settings" aria-labelledby="tab-settings" hidden>
-  <nav class="subnav" aria-label="Einstellungen"><a href="#s-allgemein">Allgemein</a><a href="#s-stil">Stil</a><a href="#s-dienste">Dienste</a><a href="#s-websites">Websites</a><a href="#s-lesezeichen">Lesezeichen</a><a href="#s-medien">Medien</a><a href="#s-bildschirme">Bildschirme</a><a href="#s-desktop">Desktop</a><a href="#s-zuhause">Zuhause</a></nav>
+  <nav class="subnav" aria-label="Einstellungen"><a href="#s-allgemein">Allgemein</a><a href="#s-stil">Stil</a><a href="#s-dienste">Dienste</a><a href="#s-websites">Websites</a><a href="#s-lesezeichen">Lesezeichen</a><a href="#s-medien">Medien</a><a href="#s-globus">Globus</a><a href="#s-bildschirme">Bildschirme</a><a href="#s-desktop">Desktop</a><a href="#s-zuhause">Zuhause</a></nav>
   <div class="sgrid">
   <section id="s-allgemein">
     <div class="bar"><h2>Allgemein</h2></div>
@@ -572,6 +583,12 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
     <p class="note">YouTube: Kanal-ID steht auf der Kanalseite unter „Mehr“ → „Kanal teilen“ → „Kanal-ID kopieren“.</p>
     <h3>YouTube</h3><ul class="edit" id="e-youtube"></ul><p><button class="btn" type="button" data-add="youtube">Kanal hinzufügen</button></p>
     <h3 style="margin-top:1.2rem">Twitch</h3><ul class="edit" id="e-twitch"></ul><p><button class="btn" type="button" data-add="twitch">Twitch-Kanal hinzufügen</button></p>
+  </div></section>
+  <section id="s-globus"><div class="bar"><h2>Globus</h2></div><div class="set">
+    <p class="note">God's Eye View im Stack „globus“. Ansicht: im Globus Ebenen und Ort einstellen, „Share Link“ kopieren und hier einfügen (leer = ganze Erde).</p>
+    <label class="field"><span>Lokal</span><input id="g-lokal" placeholder="http://192.168.178.154:4173"></label>
+    <label class="field"><span>Tailscale</span><input id="g-ts" placeholder="https://proxmox.tail593a34.ts.net:4173"></label>
+    <label class="field"><span>Ansicht (Share Link)</span><input id="g-ansicht" placeholder="leer = ganze Erde"></label>
   </div></section>
   <section id="s-bildschirme" class="breit"><div class="bar"><h2>Bildschirme</h2><span class="chips"><button class="btn" type="button" id="b-alle">Auf allen Monitoren öffnen</button></span></div><div class="set">
     <div id="e-bs"></div>
@@ -633,11 +650,13 @@ const STANDARD = {
   stil: {},  // eigene Anpassungen über dem Design: hell{night,…} / dunkel{…} (Farben je Modus), font, fontNum, size (px), r (px), dichte
   presets: [],  // eigene Stile: {name, theme, akzent, stil}
   // Übersicht je Monitor (?bildschirm=2): w = Spalte je Widget (0 = aus), kiosk = ohne Tab-Leiste. Ohne Parameter gilt der erste.
+  // God's Eye View (Stack globus). Eingebettet mit ?embed=1, der Container erlaubt das nur für das Dashboard (GEV_EMBED_FRAME_ANCESTORS).
+  globus: {lokal:"http://192.168.178.154:4173", tailscale:"https://proxmox.tail593a34.ts.net:4173", ansicht:""},
   bildschirme: [{name:"Hauptbildschirm", kiosk:false, w:{uhr:1, kalender:1, wetter:1, dienste:2, websites:2, youtube:2, twitch:3, zuhause:3, health:3, server:3, lesezeichen:3}}],
 };
 // Widgets der Übersicht in Anzeige-Reihenfolge (innerhalb einer Spalte)
 const WIDGETS = [["uhr","Uhr"],["kalender","Kalender"],["wetter","Wetter"],["dienste","Dienste"],["websites","Websites"],["youtube","YouTube"],
-  ["twitch","Twitch"],["zuhause","Zuhause"],["health","Gesundheit"],["server","Server"],["lesezeichen","Lesezeichen"]];
+  ["twitch","Twitch"],["zuhause","Zuhause"],["health","Gesundheit"],["server","Server"],["lesezeichen","Lesezeichen"],["globus","Globus"]];
 const B_PARAM = new URLSearchParams(location.search).get("bildschirm");
 // Felder der bearbeitbaren Listen: [Schlüssel, Beschriftung, Beispiel]
 const FELDER = {
@@ -687,6 +706,20 @@ function useCfg(next){
   localStorage.setItem("cfg", JSON.stringify(cfg));
   applyTheme(); renderAll(); layout();
 }
+// Globus-Adresse: auf https-Seiten (Cloudflare, Tailscale) die Tailscale-Adresse, sonst lokal. Ansicht = Share Link, nur Pfad/Parameter werden übernommen.
+function globusUrl(embed = true){
+  const g = cfg.globus || {}, base = location.protocol === "https:" ? g.tailscale : g.lokal;
+  if (!/^https?:\/\//i.test(base || "")) return "";
+  let a; try { a = new URL(g.ansicht || "/", base); } catch { a = new URL("/", base); }
+  const u = new URL(a.pathname + a.search + a.hash, base);
+  if (embed) u.searchParams.set("embed", "1");
+  return u.href;
+}
+// iframe nur laden, solange es zu sehen ist (der Globus braucht viel Grafikleistung)
+function globusLaden(id, an){
+  const f = $(id), url = an ? globusUrl() : "";
+  if (f.dataset.url !== url) { f.dataset.url = url; f.src = url || "about:blank"; }
+}
 // Übersicht nach dem gewählten Bildschirm aufbauen: Spalten 1–4, leere Spalten fallen weg
 function layout(){
   const b = cfg.bildschirme[(+B_PARAM || 1) - 1] || cfg.bildschirme[0] || STANDARD.bildschirme[0];
@@ -704,6 +737,7 @@ function layout(){
   const kiosk = B_PARAM != null && !!b.kiosk;
   document.documentElement.classList.toggle("kiosk", kiosk);
   if (B_PARAM != null) document.title = b.name || "Bildschirm " + B_PARAM;
+  globusLaden("g-w", nr.includes(+w.globus || 0) && !$("p-start").hidden);
   if (kiosk && $("p-start").hidden) showTab("start");
 }
 // Holt den Stand vom Helfer. Jede Minute, damit ein lange offener Tab nicht mit altem Stand speichert.
@@ -908,6 +942,9 @@ function showTab(name){
   if (name === "health") loadHealth();
   if (name === "medien") loadMedien();
   if (name === "settings") openSettings();
+  globusLaden("g-tab", name === "globus");
+  if (name === "globus") $("g-voll").href = globusUrl(false) || "#";
+  globusLaden("g-w", name === "start" && !$("d-aus").contains($("g-w")));
 }
 document.querySelectorAll("[role=tab]").forEach(b => b.onclick = () => { history.replaceState(null, "", "#" + b.dataset.tab); showTab(b.dataset.tab); });
 
@@ -1359,6 +1396,8 @@ function openSettings(){
   fillStil(); renderPresets();
   $("s-ort").value = draft.ort.name;
   $("d-stil").value = draft.desktop.stil; $("d-modus").value = draft.desktop.modus; $("d-tage").value = draft.desktop.tage;
+  draft.globus = {...STANDARD.globus, ...draft.globus};
+  $("g-lokal").value = draft.globus.lokal; $("g-ts").value = draft.globus.tailscale; $("g-ansicht").value = draft.globus.ansicht;
   $("d-sonne").checked = draft.desktop.sonne; $("d-sek").checked = draft.desktop.sekunden;
   $("s-orte").innerHTML = "";
   Object.keys(FELDER).forEach(renderEdit);
@@ -1421,6 +1460,7 @@ function renderBildschirme(){
     <div class="bs-w">${WIDGETS.map(([k, n]) => `<label>${n}<select data-k="${k}">${[0, 1, 2, 3, 4].map(j => `<option value="${j}"${(+(b.w || {})[k] || 0) === j ? " selected" : ""}>${j ? "Spalte " + j : "aus"}</option>`).join("")}</select></label>`).join("")}</div>
   </div>`).join("");
 }
+for (const [id, f] of [["g-lokal", "lokal"], ["g-ts", "tailscale"], ["g-ansicht", "ansicht"]]) $(id).oninput = e => draft.globus[f] = e.target.value.trim();
 $("e-bs").addEventListener("change", e => {
   const b = draft.bildschirme[e.target.closest(".bs").dataset.i], t = e.target;
   if (t.dataset.k) (b.w ||= {})[t.dataset.k] = +t.value;
