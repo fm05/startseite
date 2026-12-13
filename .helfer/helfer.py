@@ -129,6 +129,8 @@ def ha_stats(ids, days, period="day"):
     res = ws_anfrage(HA_URL, token, {"type": "recorder/statistics_during_period", "start_time": start,
                                      "statistic_ids": ids, "period": period,
                                      "types": ["mean", "state"] if period == "hour" else ["mean", "min", "max", "state", "change"]})
+    if len(CACHE) > 200:  # nur gegen absichtlich viele verschiedene Anfragen; normal sind es ein paar Dutzend
+        CACHE.clear()
     CACHE[key] = (time.time(), res)
     return res
 
@@ -155,6 +157,8 @@ def gecacht(art, key, sekunden, fn):
         # lieber alte Daten als gar keine; ohne alte Daten 60 s warten statt den Dienst zu bestürmen
         MEDIEN_CACHE[(art, key)] = (time.time() - sekunden + 60, alt[1] if alt else None)
         return alt[1] if alt else None
+    if len(MEDIEN_CACHE) > 500:
+        MEDIEN_CACHE.clear()
     MEDIEN_CACHE[(art, key)] = (time.time(), wert)
     return wert
 
@@ -273,7 +277,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_PUT(self):
         if self.path != "/settings":
             return self.send(404, {"fehler": "unbekannt"})
-        n = int(self.headers.get("Content-Length") or 0)
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            n = 0
         if not 0 < n <= MAX_BODY:
             return self.send(413, {"fehler": "zu groß oder leer"})
         try:

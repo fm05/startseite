@@ -1,5 +1,5 @@
-"""Selbsttest: python3 .helfer/test_helfer.py /tmp/irgendein-leerer-ordner"""
-import json, os, subprocess, time, urllib.request, sys
+"""Selbsttest: python3 .helfer/test_helfer.py [leerer-ordner]  (ohne Angabe: neuer Ordner unter /tmp)"""
+import json, os, subprocess, tempfile, time, urllib.request, sys
 # Parser mit Beispielantworten (Aufbau wie die echten Antworten von YouTube, Twitch)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import helfer
@@ -22,7 +22,8 @@ off = helfer.twitch_parsen("zarbex", [{"data": {"userOrError": {"displayName": "
                                       {"data": {"user": {"stream": None}}, "extensions": {"operationName": "StreamMetadata"}}])
 assert off["live"] is False and off["name"] == "Zarbex", off
 
-env = dict(os.environ, DATA_DIR=sys.argv[1], HA_TOKEN="", HA_URL="http://127.0.0.1:9")
+ORDNER = sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp()
+env = dict(os.environ, DATA_DIR=ORDNER, HA_TOKEN="", HA_URL="http://127.0.0.1:9")
 p = subprocess.Popen([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "helfer.py")], env=env)
 time.sleep(0.8)
 def req(m, body=None, pfad="/settings"):
@@ -37,6 +38,9 @@ try:
     assert req("PUT", b"[1]")[0] == 400
     assert req("PUT", b"kaputt")[0] == 400
     assert req("PUT", b"x" * (256*1024+1))[0] == 413
+    kaputt = urllib.request.Request("http://127.0.0.1:8000/settings", method="PUT", data=b"{}", headers={"Content-Length": "abc"})
+    try: urllib.request.urlopen(kaputt); assert False, "kaputte Länge muss abgelehnt werden"
+    except urllib.error.HTTPError as e: assert e.code == 413, e.code
     assert req("GET")[1] == {"a": 1, "ä": "ü"}, "kaputter PUT darf nichts überschreiben"
     assert req("GET", pfad="/ha/stats?ids=sensor.a&days=0")[0] == 400
     assert req("GET", pfad="/ha/stats?ids=light.a&days=7")[0] == 400
