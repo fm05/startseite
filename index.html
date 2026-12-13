@@ -601,6 +601,9 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
     <label class="field"><span>Vorhersage</span><select id="d-tage"><option value="0">keine</option><option value="3">3 Tage</option><option value="5">5 Tage</option><option value="7">7 Tage</option></select></label>
     <label class="field"><span>Sonnenauf- und -untergang</span><input type="checkbox" id="d-sonne"></label>
     <label class="field"><span>Sekunden anzeigen</span><input type="checkbox" id="d-sek"></label>
+    <h3>Monitore</h3>
+    <p class="note">In Wallpaper Engine die Seite über beide Monitore strecken. Ist sie breiter als 2,5 : 1, teilt sie sich in Monitor 1 (links) und Monitor 2 (rechts). Bei einem Monitor landet alles von Monitor 2 auf Monitor 1.</p>
+    <div id="d-plaetze"></div>
   </div></section>
   <section id="s-zuhause" class="breit"><div class="bar"><h2>Zuhause</h2></div><div class="set" id="e-ha"><p class="note">Lade Home Assistant…</p></div></section>
   </div>
@@ -646,7 +649,7 @@ const STANDARD = {
   twitch: [{name:"papaplatte"}, {name:"krokoboss"}, {name:"zarbex"}, {name:"trymacs"}, {name:"niekbeats"}],
   haAus: [],  // entity_ids, die im Tab Zuhause NICHT gezeigt werden
   haGruppenAus: [],  // Bereiche im Tab Zuhause, die ganz ausgeblendet sind
-  desktop: {stil:"ruhig", modus:"dunkel", tage:5, sonne:true, sekunden:false},  // gleiche Werte stehen in desktop/index.html
+  desktop: {stil:"ruhig", modus:"dunkel", tage:5, sonne:true, sekunden:false, plaetze:{uhr:"1L", wetter:"2R", vorhersage:"2R"}},  // gleiche Werte stehen in desktop/index.html
   stil: {},  // eigene Anpassungen über dem Design: hell{night,…} / dunkel{…} (Farben je Modus), font, fontNum, size (px), r (px), dichte
   presets: [],  // eigene Stile: {name, theme, akzent, stil}
   // Übersicht je Monitor (?bildschirm=2): w = Spalte je Widget (0 = aus), kiosk = ohne Tab-Leiste. Ohne Parameter gilt der erste.
@@ -1399,6 +1402,9 @@ function openSettings(){
   draft.globus = {...STANDARD.globus, ...draft.globus};
   $("g-lokal").value = draft.globus.lokal; $("g-ts").value = draft.globus.tailscale; $("g-ansicht").value = draft.globus.ansicht;
   $("d-sonne").checked = draft.desktop.sonne; $("d-sek").checked = draft.desktop.sekunden;
+  draft.desktop.plaetze = {...STANDARD.desktop.plaetze, ...draft.desktop.plaetze};
+  $("d-plaetze").innerHTML = [["uhr","Uhr und Datum"],["wetter","Wetter"],["vorhersage","Vorhersage"]].map(([k, n]) => `<label class="field"><span>${n}</span><select data-p="${k}">${
+    [["1L","Monitor 1 links"],["1R","Monitor 1 rechts"],["2L","Monitor 2 links"],["2R","Monitor 2 rechts"],["aus","aus"]].map(([v, t]) => `<option value="${v}"${draft.desktop.plaetze[k] === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>`).join("");
   $("s-orte").innerHTML = "";
   Object.keys(FELDER).forEach(renderEdit);
   renderBildschirme();
@@ -1514,6 +1520,7 @@ $("d-modus").onchange = e => draft.desktop.modus = e.target.value;
 $("d-tage").onchange = e => draft.desktop.tage = +e.target.value;
 $("d-sonne").onchange = e => draft.desktop.sonne = e.target.checked;
 $("d-sek").onchange = e => draft.desktop.sekunden = e.target.checked;
+$("d-plaetze").onchange = e => draft.desktop.plaetze[e.target.dataset.p] = e.target.value;
 // ===== Stil-Editor: zeigt jede Änderung sofort, gespeichert wird mit „Speichern“ =====
 const hex = v => {
   v = String(v).trim();
