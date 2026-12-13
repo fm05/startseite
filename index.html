@@ -95,8 +95,8 @@ h2{font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
 
 /* Listen */
 .list{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.list li{position:relative;border-bottom:1px solid var(--line)}
-@media(min-width:880px){.list li:nth-child(odd){border-right:1px solid var(--line)}}
+/* Jede Karte zeichnet rechts und unten eine Linie, egal wie viele Spalten. Der Rand am Listenende liegt unter dem Listenrahmen. */
+.list li{position:relative;border:solid var(--line);border-width:0 1px 1px 0;margin:0 -1px -1px 0}
 .list li>a,.list li>div{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.25rem 1rem;padding:.95rem 1.2rem;text-decoration:none}
 .list li>a:hover{background:var(--hover)}
 .name{font-weight:550;font-size:1.05rem}
@@ -292,7 +292,7 @@ iframe.globus{display:block;width:100%;height:max(26rem,60vh);border:1px solid v
 .dash .list{background:none;border:0;border-radius:0;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));overflow:visible}
 /* nur ein Raster ohne eigene Fläche: kein Schatten, kein Glas-Effekt (sonst Linie bis zum Rand und Kasten in leeren Zellen) */
 :root .dash .list{box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.dash .list li{border:1px solid var(--line)!important;background:var(--panel);border-radius:var(--r);overflow:hidden}
+.dash .list li{margin:0;border:1px solid var(--line)!important;background:var(--panel);border-radius:var(--r);overflow:hidden}
 .dash .list li>a,.dash .list li>div{padding:.7rem .9rem}
 .dash .videos{grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:.8rem}
 .dash .card{min-height:0}
