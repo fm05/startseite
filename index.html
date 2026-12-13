@@ -686,27 +686,12 @@ const host = u => String(u || "").replace(/^https?:\/\//, "");
 // Links aus den Einstellungen nur mit http(s), sonst könnte ein Eintrag wie javascript:… Code ausführen
 const href = u => /^https?:\/\//i.test(String(u ?? "").trim()) ? esc(String(u).trim()) : "#";
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const num = (v, d = 1) => Number(v).toLocaleString("de-DE", {maximumFractionDigits: d});
+const num = (v, d = 1) => v == null || v === "" || isNaN(v) ? "–" : Number(v).toLocaleString("de-DE", {maximumFractionDigits: d});
 const copy = o => JSON.parse(JSON.stringify(o));
 
 // Einstellungen: erst Kopie aus diesem Browser (sofort da), dann die vom Helfer (überall gleich)
 // Designs: designs.js
-// Tailscale-Adressen (13.12.) einmal in gespeicherte Einträge übernehmen, erkannt an der lokalen Adresse
-const TS = "https://proxmox.tail593a34.ts.net";
-const TS_NACH_LOKAL = {"https://192.168.178.130:8006": TS + ":8006", "http://192.168.178.124:2283": TS + ":2283", "http://192.168.178.154:5001": TS + ":5001", "http://192.168.178.131:8123": TS + ":8123",
-  "http://192.168.178.124": TS + ":9000", "http://192.168.178.36:3001": TS + ":3001", "http://192.168.178.154:8080": TS, "http://192.168.178.154:8081": TS + ":8081", "http://192.168.178.154:8082": TS + ":8082"};
 function norm(c){
-  if (!c.tailscaleDazu && (c.dienste || c.websites)) {
-    for (const x of [...(c.dienste || []), ...(c.websites || [])]) {
-      const lokal = String(x.url || x.lokal || "").replace(/\/$/, "");
-      if (!x.tailscale && TS_NACH_LOKAL[lokal]) x.tailscale = TS_NACH_LOKAL[lokal];
-    }
-    c.tailscaleDazu = true;
-  }
-  if (c.websites && !c.dashboardKarte) {
-    if (!c.websites.some(w => w.check === "startseite")) c.websites.unshift(copy(STANDARD.websites[0]));
-    c.dashboardKarte = true;
-  }
   if (c.theme) [c.theme, c.modus] = umrechnen(c.theme, c.modus);
   if (c.desktop?.stil) [c.desktop.stil, c.desktop.modus] = umrechnen(c.desktop.stil, c.desktop.modus);
   return c;
@@ -792,14 +777,15 @@ function tick(){
   $("d-datum").textContent = d.toLocaleDateString("de-DE", {day:"numeric", month:"long"});
   $("d-jahr").textContent = d.getFullYear();
   $("d-tag").textContent = d.toLocaleDateString("de-DE", {weekday:"long"});
-  if (d.getSeconds() === 0 && d.getHours() === 0 && d.getMinutes() === 0) renderKal();
+  if (d.toDateString() !== kalTag) renderKal();  // auch nach Schlaf oder gedrosseltem Hintergrund-Tab
 }
 setInterval(tick, 1000);
 
 // Kalender (Woche beginnt Montag), Pfeile blättern Monate
-let kalVersatz = 0;
+let kalVersatz = 0, kalTag = "";
 function renderKal(){
   const heute = new Date(), m = new Date(heute.getFullYear(), heute.getMonth() + kalVersatz, 1);
+  kalTag = heute.toDateString();
   const start = new Date(m); start.setDate(1 - (m.getDay() + 6) % 7);
   let zellen = "";
   for (let i = 0; i < 42; i++) {
@@ -992,7 +978,10 @@ function stift(an){
   $("stift").setAttribute("aria-pressed", an);
   alleAnordnen();
 }
-$("stift").onclick = async () => { if (stiftAn && ungespeichert()) await speichern(); stift(!stiftAn); };
+$("stift").onclick = async () => {
+  if (stiftAn && ungespeichert() && !await speichern()) return;  // Stift bleibt an, nichts geht verloren
+  stift(!stiftAn);
+};
 // Ziehen und Ablegen: Bereich vor den Bereich unter der Maus, sonst ans Ende der Spalte bzw. Ablage
 let gezogen = null;
 document.addEventListener("dragstart", e => {
@@ -1030,19 +1019,20 @@ const HA_GRUPPEN = [
 const haGruppe = (filter, alle = false) => (haStates || []).filter(e => ok(e) && filter(e) && (alle || !cfg.haAus.includes(e.entity_id)))
   .sort((a, b) => nameOf(a).localeCompare(nameOf(b), "de"));
 
+// Einmal für Zuhause, Gesundheit und Übersicht: setzt haStates, wirft "token" oder "net"
+async function haHolen(){
+  const r = await fetch("/_ha/states", {cache:"no-store"}).catch(() => null);
+  if (r?.status === 401 || r?.status === 403) throw "token";
+  if (!r?.ok) throw "net";
+  return haStates = await r.json();
+}
+const haFehler = e => `<p class="hint">${e === "token"
+  ? "Home Assistant lässt die Startseite nicht rein: in Dockge beim Stack „websites“ in der .env <code>HA_TOKEN=…</code> eintragen und neu deployen."
+  : "Home Assistant ist gerade nicht erreichbar."}</p>`;
+
 async function loadHA(){
-  try {
-    const r = await fetch("/_ha/states", {cache:"no-store"});
-    if (r.status === 401 || r.status === 403) throw "token";
-    if (!r.ok) throw "net";
-    haStates = await r.json();
-  } catch (e) {
-    haStates = null;
-    $("ha").innerHTML = `<p class="hint">${e === "token"
-      ? "Home Assistant lässt die Startseite nicht rein: in Dockge beim Stack „websites“ in der .env <code>HA_TOKEN=…</code> eintragen und neu deployen."
-      : "Home Assistant ist gerade nicht erreichbar."}</p>`;
-    return;
-  }
+  try { await haHolen(); }
+  catch (e) { haStates = null; $("ha").innerHTML = haFehler(e); return; }
   renderHA();
 }
 
@@ -1203,14 +1193,8 @@ const TRENDS = [
 ];
 
 async function loadHealth(){
-  try {
-    const r = await fetch("/_ha/states", {cache:"no-store"});
-    if (!r.ok) throw r.status;
-    haStates = await r.json();
-  } catch (e) {
-    $("health").innerHTML = `<p class="hint">Home Assistant ist gerade nicht erreichbar.</p>`;
-    return;
-  }
+  try { await haHolen(); }
+  catch (e) { $("health").innerHTML = haFehler(e); return; }
   renderHealth();
   if (!$("p-health").hidden) loadTrends();
 }
@@ -1277,7 +1261,7 @@ function renderHealth(){
       ${gE("training_readiness") ? tile("Trainingsbereitschaft", num(gN("training_readiness"), 0), "%", `${gE("training_status") ? de(gE("training_status").state) : ""}${gN("recovery_time") > 0 ? ` · Erholung noch ${num(gN("recovery_time"), 0)} Std` : ""}`, meter(gN("training_readiness") / 100)) : ""}
     </div></section>
     <section><div class="bar"><h2>Hinweise</h2></div><ul class="tips">${hinweise()}</ul></section>
-    ${facts.length ? `<section><div class="facts">${facts.map(([n, v, u]) => `<span>${n} <b>${typeof v === "number" ? num(v, 1) : v}</b>${u}</span>`).join("")}</div></section>` : ""}`;
+    ${facts.length ? `<section data-widget="werte"><div class="facts">${facts.map(([n, v, u]) => `<span>${n} <b>${typeof v === "number" ? num(v, 1) : v}</b>${u}</span>`).join("")}</div></section>` : ""}`;
 }
 
 // Tageswert = letzter Stundenwert des Tages (Garmin-Werte ändern sich meist einmal am Tag)
@@ -1362,6 +1346,8 @@ function vor(iso){
   const m = Math.max(0, (Date.now() - new Date(iso)) / 60000);
   return m < 60 ? `vor ${Math.round(m)} Min` : m < 1440 ? `vor ${Math.round(m / 60)} Std` : m < 2880 ? "gestern" : `vor ${Math.round(m / 1440)} Tagen`;
 }
+const video = v => `<a class="video" href="${href(v.url)}" target="_blank" rel="noopener">
+    <img src="${esc(v.bild)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="t">${esc(v.titel)}</span><small>${esc(v.kanal)} · ${vor(v.zeit)}</small></a>`;
 async function loadMedien(){
   const q = (art, p, liste) => liste.length
     ? fetch(`/_api/medien/${art}?${p}=${encodeURIComponent(liste.join(","))}`, {cache:"no-store"}).then(r => r.ok ? r.json() : null).catch(() => null)
@@ -1375,8 +1361,7 @@ async function loadMedien(){
   $("d-tw").innerHTML = !tw ? `<li class="note">Gerade nicht erreichbar.</li>` : [...tw].sort((a, b) => b.live - a.live || (b.zuschauer || 0) - (a.zuschauer || 0)).map(c => `<li class="${c.live ? "an" : ""}"><a href="https://twitch.tv/${esc(c.login)}" target="_blank" rel="noopener">
     <img src="${esc(c.bild)}" alt="" referrerpolicy="no-referrer"><span class="name">${esc(c.name)}${c.live ? ` <span class="live">LIVE</span>` : ""}</span>
     <small>${c.live ? `${esc(c.spiel)}${c.spiel ? " · " : ""}${num(c.zuschauer, 0)} Zuschauer` : "offline"}</small></a></li>`).join("");
-  $("d-yt").innerHTML = !yt ? `<p class="hint">Gerade nicht erreichbar.</p>` : yt.slice(0, 12).map(v => `<a class="video" href="${href(v.url)}" target="_blank" rel="noopener">
-    <img src="${esc(v.bild)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="t">${esc(v.titel)}</span><small>${esc(v.kanal)} · ${vor(v.zeit)}</small></a>`).join("");
+  $("d-yt").innerHTML = !yt ? `<p class="hint">Gerade nicht erreichbar.</p>` : yt.slice(0, 12).map(video).join("");
   const fehlt = `<p class="hint">Gerade nicht erreichbar.</p>`;
   const live = (tw || []).filter(c => c.live).sort((a, b) => b.zuschauer - a.zuschauer), aus = (tw || []).filter(c => !c.live);
   $("medien").innerHTML =
@@ -1386,8 +1371,7 @@ async function loadMedien(){
         <small>${esc(c.spiel)}${c.spiel ? " · " : ""}${num(c.zuschauer, 0)} Zuschauer${c.seit ? " · seit " + vor(c.seit).replace("vor ", "") : ""}</small><small>${esc(c.titel)}</small></a>`).join("")}</div>
         ${aus.length ? `<p class="offline">Offline: ${aus.map(c => `<a href="https://twitch.tv/${esc(c.login)}" target="_blank" rel="noopener">${esc(c.name)}</a>`).join(", ")}</p>` : ""}`}</section>` : "") +
     (cfg.youtube.length ? `<section><div class="bar"><h2>YouTube</h2></div>
-      ${!yt ? fehlt : `<div class="videos">${yt.slice(0, 12).map(v => `<a class="video" href="${href(v.url)}" target="_blank" rel="noopener">
-        <img src="${esc(v.bild)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="t">${esc(v.titel)}</span><small>${esc(v.kanal)} · ${vor(v.zeit)}</small></a>`).join("")}</div>`}</section>` : "") ||
+      ${!yt ? fehlt : `<div class="videos">${yt.slice(0, 12).map(video).join("")}</div>`}</section>` : "") ||
     `<p class="hint">Nichts eingestellt. Mit dem Stift oben rechts Kanäle eintragen.</p>`;
 }
 
@@ -1396,7 +1380,7 @@ let medienDaten = null;
 async function loadStart(){
   renderStart();
   await Promise.allSettled([
-    fetch("/_ha/states", {cache:"no-store"}).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => haStates = d),
+    haHolen(),
     pveGet("cluster/resources").then(d => pve = d),
     loadMedien(),
   ]);
@@ -1689,9 +1673,11 @@ async function speichern(){
     leiste("Gespeichert", true); leisteHalten = Date.now() + 1800; setTimeout(pruefen, 1900);
     if (ortNeu) loadWeather();
     loadWebsites();
+    return true;
   } catch {
-    useCfg(draft); openSettings();
-    leiste("Nur in diesem Browser gespeichert, Helfer nicht erreichbar"); leisteHalten = Date.now() + 4000; setTimeout(pruefen, 4100);
+    // Entwurf bleibt ungespeichert, sonst holt loadCfg() gleich wieder den alten Stand
+    leiste("Nicht gespeichert, Helfer nicht erreichbar. Bitte nochmal speichern."); leisteHalten = Date.now() + 4000; setTimeout(pruefen, 4100);
+    return false;
   }
 }
 $("s-save").onclick = speichern;
