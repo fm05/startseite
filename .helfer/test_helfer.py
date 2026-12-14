@@ -47,6 +47,15 @@ try:
         codes = list(ex.map(lambda i: req("PUT", json.dumps({"i": i, "x": "y" * 50000}).encode())[0], range(16)))
     assert codes == [200] * 16, codes
     assert req("GET")[1]["x"] == "y" * 50000, "gleichzeitige PUTs: Datei muss heil bleiben"
+    # Englischtrainer: zusammenführen, neuerer Stand gewinnt, nichts geht verloren
+    E = "/englisch"
+    assert req("GET", pfad=E) == (200, {})
+    assert req("PUT", b'{"v1":{"b":2,"t":10},"v2":{"b":1,"t":5}}', E)[0] == 200
+    assert req("PUT", b'{"v1":{"b":0,"t":3},"v3":{"b":4,"t":7}}', E)[0] == 200  # altes Gerät: v1 bleibt
+    assert req("PUT", b'{"v2":{"b":3,"t":9}}', E)[0] == 200
+    assert req("GET", pfad=E)[1] == {"v1": {"b": 2, "t": 10}, "v2": {"b": 3, "t": 9}, "v3": {"b": 4, "t": 7}}, req("GET", pfad=E)
+    assert req("PUT", b"[1]", E)[0] == 400
+    assert req("GET")[1]["x"] == "y" * 50000, "Englisch darf die Einstellungen nicht anfassen"
     assert req("GET", pfad="/ha/stats?ids=sensor.a&days=0")[0] == 400
     assert req("GET", pfad="/ha/stats?ids=light.a&days=7")[0] == 400
     assert req("GET", pfad="/ha/stats?ids=sensor.a;x&days=7")[0] == 400

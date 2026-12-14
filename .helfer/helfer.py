@@ -3,6 +3,8 @@
 nginx reicht /_api/<pfad> hierher durch. Bisher:
   GET  /settings  -> gespeicherte Einstellungen (JSON-Objekt, {} wenn noch keine)
   PUT  /settings  -> Einstellungen speichern (JSON-Objekt, max. 256 KB)
+  GET  /englisch  -> Lernfortschritt des Englischtrainers ({schlüssel: {…, t: zeit}}, {} wenn noch keiner)
+  PUT  /englisch  -> Fortschritt zusammenführen: je Schlüssel gewinnt der neuere Stand (t), nichts wird gelöscht
   GET  /ha/stats?ids=sensor.a,sensor.b&days=30[&period=hour]
                   -> Tages- oder Stundenwerte (mean/min/max/state/change) aus der Langzeit-Statistik von Home Assistant.
                      Die gibt es nur über den WebSocket von HA, deshalb hier und nicht im nginx.
@@ -22,12 +24,13 @@ from urllib.parse import parse_qs, urlsplit
 
 DATA = os.environ.get("DATA_DIR", "/data")
 SETTINGS = os.path.join(DATA, "settings.json")
+ENGLISCH = os.path.join(DATA, "englisch.json")
 MAX_BODY = 256 * 1024
 
 
-def read_settings():
+def read_settings(pfad=SETTINGS):
     try:
-        with open(SETTINGS, encoding="utf-8") as f:
+        with open(pfad, encoding="utf-8") as f:
             return json.load(f)
     except FileNotFoundError:
         return {}
@@ -36,13 +39,27 @@ def read_settings():
 SCHREIBEN = threading.Lock()  # zwei gleichzeitige PUTs dürfen sich die Temp-Datei nicht teilen
 
 
-def write_settings(obj):
+def write_settings(obj, pfad=SETTINGS):
     os.makedirs(DATA, exist_ok=True)
-    tmp = SETTINGS + ".neu"
+    tmp = pfad + ".neu"
     with SCHREIBEN:
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(obj, f, ensure_ascii=False, indent=1)
-        os.replace(tmp, SETTINGS)  # atomar: nie eine halbe Datei
+        os.replace(tmp, pfad)  # atomar: nie eine halbe Datei
+
+
+ENGLISCH_LOCK = threading.Lock()  # lesen + zusammenführen + schreiben am Stück, sonst gehen Stände verloren
+
+
+def englisch_merge(neu):
+    """Fortschritt von einem Gerät übernehmen: je Schlüssel der neuere Stand, alte Schlüssel bleiben."""
+    with ENGLISCH_LOCK:
+        alt = read_settings(ENGLISCH)
+        for k, v in neu.items():
+            if isinstance(v, dict) and (k not in alt or (v.get("t") or 0) >= (alt[k].get("t") or 0)):
+                alt[k] = v
+        write_settings(alt, ENGLISCH)
+        return alt
 
 
 # ---------- Home Assistant: Langzeit-Statistik über den WebSocket (nur lesen) ----------
@@ -274,12 +291,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(502, {"fehler": "Home Assistant: " + str(e)})
         if self.path == "/settings":
             return self.send(200, read_settings())
+        if self.path == "/englisch":
+            return self.send(200, read_settings(ENGLISCH))
         if self.path == "/ping":
             return self.send(200, {"ok": True})
         self.send(404, {"fehler": "unbekannt"})
 
     def do_PUT(self):
-        if self.path != "/settings":
+        if self.path not in ("/settings", "/englisch"):
             return self.send(404, {"fehler": "unbekannt"})
         try:
             n = int(self.headers.get("Content-Length") or 0)
@@ -293,7 +312,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(400, {"fehler": "kein JSON"})
         if not isinstance(obj, dict):
             return self.send(400, {"fehler": "JSON-Objekt erwartet"})
-        write_settings(obj)
+        if self.path == "/englisch":
+            englisch_merge(obj)
+        else:
+            write_settings(obj)
         self.send(200, {"ok": True})
 
     def log_message(self, fmt, *args):
