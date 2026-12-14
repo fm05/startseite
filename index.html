@@ -283,6 +283,7 @@ main:has(#p-start:not([hidden]))>header{display:none}
 .dash [data-widget]:empty{display:none}
 iframe.globus{display:block;width:100%;height:max(26rem,60vh);border:1px solid var(--line);border-radius:var(--r);background:#000}
 #p-globus iframe.globus{height:calc(100vh - 12rem)}
+#e-tab{display:block;width:100%;height:calc(100vh - 8rem);border:1px solid var(--line);border-radius:var(--r);background:#fff}
 .dash .col{display:grid;gap:1.6rem;align-content:start;min-width:0}
 .w>.wh{display:flex;gap:.8rem;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);text-decoration:none;margin-bottom:.6rem}
 .w>a.wh:hover{color:var(--star)}
@@ -472,6 +473,7 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
   <button role="tab" id="tab-medien" aria-controls="p-medien" data-tab="medien"><i aria-hidden="true">▶</i><span class="lang">Medien</span><span class="kurz" aria-hidden="true">Medien</span></button>
   <button role="tab" id="tab-server" aria-controls="p-server" data-tab="server"><i aria-hidden="true">▦</i><span class="lang">Server</span><span class="kurz" aria-hidden="true">Server</span></button>
   <button role="tab" id="tab-globus" aria-controls="p-globus" data-tab="globus"><i aria-hidden="true">◍</i><span class="lang">Globus</span><span class="kurz" aria-hidden="true">Globus</span></button>
+  <button role="tab" id="tab-englisch" aria-controls="p-englisch" data-tab="englisch"><i aria-hidden="true">Aa</i><span class="lang">Englisch</span><span class="kurz" aria-hidden="true">Englisch</span></button>
   <button role="tab" id="tab-settings" aria-controls="p-settings" data-tab="settings" class="gear"><i aria-hidden="true">⚙</i><span class="lang">Einstellungen</span><span class="kurz" aria-hidden="true">Einst.</span></button>
   <button type="button" class="modus stift" id="stift" aria-pressed="false" aria-label="Diese Seite anpassen" title="Seite anpassen">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>
@@ -581,6 +583,11 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
   </div>
   <div class="bar"><h2>Globus</h2><span class="summary"><a id="g-voll" target="_blank" rel="noopener">Mit allen Bedienelementen öffnen ↗</a></span></div>
   <iframe class="globus" id="g-tab" title="God's Eye View" allow="fullscreen; geolocation" allowfullscreen></iframe>
+</div>
+
+<div role="tabpanel" id="p-englisch" aria-labelledby="tab-englisch" hidden>
+  <div class="bar"><h2>Englischtrainer</h2><span class="summary"><a href="englisch/" target="_blank" rel="noopener">Im eigenen Fenster öffnen ↗</a></span></div>
+  <iframe id="e-tab" title="Englischtrainer" allow="autoplay"></iframe>
 </div>
 
 <div role="tabpanel" id="p-settings" aria-labelledby="tab-settings" hidden>
@@ -922,6 +929,7 @@ function showTab(name){
   if (name === "medien") loadMedien();
   if (name === "settings" && !ungespeichert()) openSettings();
   globusLaden("g-tab", name === "globus");
+  if (name === "englisch" && !$("e-tab").src) $("e-tab").src = "englisch/";
   if (name === "globus") $("g-voll").href = globusUrl(false) || "#";
   globusLaden("g-w", name === "start" && !$("g-w").closest(".ablage"));
   if (stiftAn) anordnen(name);
