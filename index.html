@@ -72,6 +72,10 @@ h2{font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
 .tabs button[aria-selected=true]{color:var(--star);border-bottom-color:var(--accent);font-weight:550}
 .tabs button:hover{color:var(--star)}
 .tabs .gear{margin-left:auto}
+/* Einstellungen als Zahnrad (am Handy mit kurzem Namen darunter) */
+.tabs .gear i{display:block}.tabs .gear .lang{display:none}
+.tabs .gear svg{display:block;width:1.2em;height:1.2em}
+.bearbeiten .tabs [draggable=true]{cursor:grab}.tabs .ziehen{opacity:.3}
 /* Stift: Seite anpassen. Bereiche ziehen, in „Ausgeblendet“ ablegen, Inhalte direkt im Tab pflegen */
 .stift[aria-pressed=true]{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
 .werkzeug{display:none}
@@ -474,7 +478,7 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
   <button role="tab" id="tab-server" aria-controls="p-server" data-tab="server"><i aria-hidden="true">▦</i><span class="lang">Server</span><span class="kurz" aria-hidden="true">Server</span></button>
   <button role="tab" id="tab-globus" aria-controls="p-globus" data-tab="globus"><i aria-hidden="true">◍</i><span class="lang">Globus</span><span class="kurz" aria-hidden="true">Globus</span></button>
   <button role="tab" id="tab-englisch" aria-controls="p-englisch" data-tab="englisch"><i aria-hidden="true">Aa</i><span class="lang">Englisch</span><span class="kurz" aria-hidden="true">Englisch</span></button>
-  <button role="tab" id="tab-settings" aria-controls="p-settings" data-tab="settings" class="gear"><i aria-hidden="true">⚙</i><span class="lang">Einstellungen</span><span class="kurz" aria-hidden="true">Einst.</span></button>
+  <button role="tab" id="tab-settings" aria-controls="p-settings" data-tab="settings" class="gear" aria-label="Einstellungen" title="Einstellungen"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></i><span class="lang">Einstellungen</span><span class="kurz" aria-hidden="true">Einst.</span></button>
   <button type="button" class="modus stift" id="stift" aria-pressed="false" aria-label="Diese Seite anpassen" title="Seite anpassen">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>
   </button>
@@ -967,7 +971,14 @@ function anordnen(tab){
     .forEach(([el, [i]]) => (l.aus || []).includes(el.dataset.k) ? ab.append(el) : spalten[i].append(el));
   beobachter[tab]?.takeRecords();
 }
-const alleAnordnen = () => Object.keys(BEREICHE).forEach(anordnen);
+// Tabs oben in gespeicherter Reihenfolge (cfg.tabs); Einstellungen bleibt ganz rechts, neue Tabs hinten
+const TABS_STANDARD = [...document.querySelectorAll(".tabs [role=tab]")].map(b => b.dataset.tab);
+function tabsOrdnen(){
+  const reihe = (stiftAn && draft ? draft : cfg).tabs || [], rang = b => (reihe.indexOf(b.dataset.tab) + 1 || 100 + TABS_STANDARD.indexOf(b.dataset.tab));
+  [...document.querySelectorAll(".tabs [role=tab]:not(#tab-settings)")].sort((a, b) => rang(a) - rang(b))
+    .forEach(b => { $("tab-settings").before(b); b.draggable = stiftAn; });
+}
+const alleAnordnen = () => { Object.keys(BEREICHE).forEach(anordnen); tabsOrdnen(); };
 // Neu gezeichnete Tabs (Zuhause, Gesundheit, Medien) gleich wieder anordnen
 const beobachter = {};
 for (const tab of ["zuhause", "health", "medien"]) {
@@ -1014,6 +1025,24 @@ document.addEventListener("drop", e => {
   vor && vor !== gezogen && box.contains(vor) ? vor.before(gezogen) : box.append(gezogen);
   merkeAnordnung(tab);
   if (tab === "start") globusLaden("g-w", !$("g-w").closest(".ablage"));
+});
+
+// Stift: Tabs oben ziehen. Abgelegt wird links oder rechts vom Tab unter der Maus, je nach Hälfte.
+let tabGezogen = null;
+const tabLeiste = document.querySelector(".tabs");
+tabLeiste.addEventListener("dragstart", e => {
+  tabGezogen = stiftAn && e.target.closest?.("[role=tab]:not(#tab-settings)") || null;
+  if (tabGezogen) { tabGezogen.classList.add("ziehen"); e.dataTransfer.effectAllowed = "move"; }
+});
+tabLeiste.addEventListener("dragend", () => { tabGezogen?.classList.remove("ziehen"); tabGezogen = null; });
+tabLeiste.addEventListener("dragover", e => { if (tabGezogen) e.preventDefault(); });
+tabLeiste.addEventListener("drop", e => {
+  const vor = tabGezogen && e.target.closest("[role=tab]"); if (!vor) return;
+  e.preventDefault();
+  const r = vor.getBoundingClientRect();
+  if (vor !== tabGezogen) vor.id !== "tab-settings" && e.clientX > r.left + r.width / 2 ? vor.after(tabGezogen) : vor.before(tabGezogen);
+  draft.tabs = [...tabLeiste.querySelectorAll("[role=tab]:not(#tab-settings)")].map(b => b.dataset.tab);
+  pruefen();
 });
 
 // ===== Zuhause: Home Assistant, nur lesend über das eigene nginx (/_ha/states, Token bleibt dort) =====
