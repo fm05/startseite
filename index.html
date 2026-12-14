@@ -285,8 +285,6 @@ main>header{display:none}
 .dash{display:grid;gap:1.6rem;align-items:start}
 @media(min-width:1250px){.dash{grid-template-columns:19rem minmax(0,1fr) 21rem}}
 .dash [data-widget]:empty{display:none}
-iframe.globus{display:block;width:100%;height:max(26rem,60vh);border:1px solid var(--line);border-radius:var(--r);background:#000}
-#p-globus iframe.globus{height:calc(100vh - 12rem)}
 #e-tab{display:block;width:100%;height:calc(100vh - 8rem);border:0;background:transparent}
 @media(max-width:700px){#p-englisch{padding-top:2.75rem}}
 .dash .col{display:grid;gap:1.6rem;align-content:start;min-width:0}
@@ -421,7 +419,6 @@ iframe.globus{display:block;width:100%;height:max(26rem,60vh);border:1px solid v
     background:var(--night);border:0;border-top:1px solid var(--line)}
   /* kein backdrop-filter an der Leiste: sonst hängt der Hell/Dunkel-Knopf (fixed) an der Leiste statt oben rechts */
   :root[data-theme=glas] .tabs{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--night);border-radius:0;padding:.35rem .25rem calc(.35rem + env(safe-area-inset-bottom));border:0!important;border-top:1px solid var(--line)!important}
-  #tab-globus{display:none!important}
   .tabs button{flex:1;display:grid;justify-items:center;gap:.1rem;padding:.3rem 0;margin:0;border:0;font-size:.68rem;min-width:0}
   .tabs button[aria-selected=true]{color:var(--accent);background:none!important}
   :root[data-theme=terminal] .tabs button[aria-selected=true]::before{content:none}
@@ -476,7 +473,6 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
   <button role="tab" id="tab-health" aria-controls="p-health" data-tab="health"><i aria-hidden="true">♡</i><span class="lang">Gesundheit</span><span class="kurz" aria-hidden="true">Gesund</span></button>
   <button role="tab" id="tab-medien" aria-controls="p-medien" data-tab="medien"><i aria-hidden="true">▶</i><span class="lang">Medien</span><span class="kurz" aria-hidden="true">Medien</span></button>
   <button role="tab" id="tab-server" aria-controls="p-server" data-tab="server"><i aria-hidden="true">▦</i><span class="lang">Server</span><span class="kurz" aria-hidden="true">Server</span></button>
-  <button role="tab" id="tab-globus" aria-controls="p-globus" data-tab="globus"><i aria-hidden="true">◍</i><span class="lang">Globus</span><span class="kurz" aria-hidden="true">Globus</span></button>
   <button role="tab" id="tab-englisch" aria-controls="p-englisch" data-tab="englisch"><i aria-hidden="true">Aa</i><span class="lang">Englisch</span><span class="kurz" aria-hidden="true">Englisch</span></button>
   <button role="tab" id="tab-settings" aria-controls="p-settings" data-tab="settings" class="gear" aria-label="Einstellungen" title="Einstellungen"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></i><span class="lang">Einstellungen</span><span class="kurz" aria-hidden="true">Einst.</span></button>
   <button type="button" class="modus stift" id="stift" aria-pressed="false" aria-label="Diese Seite anpassen" title="Seite anpassen">
@@ -517,7 +513,6 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
       <div id="d-k-zuhause" data-widget="zuhause"></div>
       <div id="d-k-health" data-widget="health"></div>
       <div id="d-k-server" data-widget="server"></div>
-      <section class="w" data-widget="globus"><a class="wh" href="#globus" data-go="globus">Globus</a><iframe class="globus" id="g-w" title="God's Eye View" allow="fullscreen" allowfullscreen></iframe></section>
       <section class="w" data-widget="lesezeichen"><a class="wh" href="#homelab" data-go="homelab">Lesezeichen</a><div class="box"><nav class="marks" id="d-marks"></nav></div></section>
     </div>
   </div>
@@ -574,19 +569,6 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 
 <div role="tabpanel" id="p-server" aria-labelledby="tab-server" hidden>
   <div id="pve"><p class="hint">Lade Proxmox…</p></div>
-</div>
-
-<div role="tabpanel" id="p-globus" aria-labelledby="tab-globus" hidden>
-  <div class="werkzeug">
-  <section id="s-globus"><div class="bar"><h2>Globus</h2></div><div class="set">
-    <p class="note">God's Eye View im Stack „globus“. Ansicht: im Globus Ebenen und Ort einstellen, „Share Link“ kopieren und hier einfügen (leer = ganze Erde).</p>
-    <label class="field"><span>Lokal</span><input id="g-lokal" placeholder="http://192.168.178.154:4173"></label>
-    <label class="field"><span>Tailscale</span><input id="g-ts" placeholder="https://proxmox.tail593a34.ts.net:4173"></label>
-    <label class="field"><span>Ansicht (Share Link)</span><input id="g-ansicht" placeholder="leer = ganze Erde"></label>
-  </div></section>
-  </div>
-  <div class="bar"><h2>Globus</h2><span class="summary"><a id="g-voll" target="_blank" rel="noopener">Mit allen Bedienelementen öffnen ↗</a></span></div>
-  <iframe class="globus" id="g-tab" title="God's Eye View" allow="fullscreen; geolocation" allowfullscreen></iframe>
 </div>
 
 <div role="tabpanel" id="p-englisch" aria-labelledby="tab-englisch" hidden>
@@ -677,10 +659,8 @@ const STANDARD = {
   desktop: {stil:"ruhig", modus:"dunkel", tage:5, sonne:true, sekunden:false},  // eingestellt auf der Desktop-Seite selbst (Zahnrad), Standardwerte dort
   stil: {},  // eigene Anpassungen über dem Design: hell{night,…} / dunkel{…} (Farben je Modus), font, fontNum, size (px), r (px), dichte
   presets: [],  // eigene Stile: {name, theme, akzent, stil}
-  // God's Eye View (Stack globus). Eingebettet mit ?embed=1, der Container erlaubt das nur für das Dashboard (GEV_EMBED_FRAME_ANCESTORS).
   // Anordnung je Tab (Stift): spalten = Liste von Spalten mit Bereichen, aus = ausgeblendet. Bereiche heißen nach data-widget bzw. Überschrift.
-  layout: {start: {spalten: [["uhr","kalender","wetter"], ["dienste","websites","youtube"], ["twitch","zuhause","health","server","lesezeichen"]], aus: ["globus"]}},
-  globus: {lokal:"http://192.168.178.154:4173", tailscale:"https://proxmox.tail593a34.ts.net:4173", ansicht:""},
+  layout: {start: {spalten: [["uhr","kalender","wetter"], ["dienste","websites","youtube"], ["twitch","zuhause","health","server","lesezeichen"]], aus: []}},
 };
 // Felder der bearbeitbaren Listen: [Schlüssel, Beschriftung, Beispiel]
 const FELDER = {
@@ -715,20 +695,6 @@ function useCfg(next){
   cfg = {...copy(STANDARD), ...norm(next)};
   localStorage.setItem("cfg", JSON.stringify(cfg));
   applyTheme(); renderAll(); alleAnordnen();
-}
-// Globus-Adresse: auf https-Seiten (Cloudflare, Tailscale) die Tailscale-Adresse, sonst lokal. Ansicht = Share Link, nur Pfad/Parameter werden übernommen.
-function globusUrl(embed = true){
-  const g = cfg.globus || {}, base = location.protocol === "https:" ? g.tailscale : g.lokal;
-  if (!/^https?:\/\//i.test(base || "")) return "";
-  let a; try { a = new URL(g.ansicht || "/", base); } catch { a = new URL("/", base); }
-  const u = new URL(a.pathname + a.search + a.hash, base);
-  if (embed) u.searchParams.set("embed", "1");
-  return u.href;
-}
-// iframe nur laden, solange es zu sehen ist (der Globus braucht viel Grafikleistung)
-function globusLaden(id, an){
-  const f = $(id), url = an ? globusUrl() : "";
-  if (f.dataset.url !== url) { f.dataset.url = url; f.src = url || "about:blank"; }
 }
 // Holt den Stand vom Helfer. Jede Minute, damit ein lange offener Tab nicht mit altem Stand speichert.
 async function loadCfg(){
@@ -935,10 +901,7 @@ function showTab(name){
   if (name === "health") loadHealth();
   if (name === "medien") loadMedien();
   if (name === "settings" && !ungespeichert()) openSettings();
-  globusLaden("g-tab", name === "globus");
   if (name === "englisch" && !$("e-tab").src) $("e-tab").src = "englisch/";
-  if (name === "globus") $("g-voll").href = globusUrl(false) || "#";
-  globusLaden("g-w", name === "start" && !$("g-w").closest(".ablage"));
   if (stiftAn) anordnen(name);
 }
 document.querySelectorAll("[role=tab]").forEach(b => b.onclick = () => { history.replaceState(null, "", "#" + b.dataset.tab); showTab(b.dataset.tab); });
@@ -1024,7 +987,6 @@ document.addEventListener("drop", e => {
   const [tab, box] = z, vor = e.target.closest("[data-k]");
   vor && vor !== gezogen && box.contains(vor) ? vor.before(gezogen) : box.append(gezogen);
   merkeAnordnung(tab);
-  if (tab === "start") globusLaden("g-w", !$("g-w").closest(".ablage"));
 });
 
 // Stift: Tabs oben ziehen. Abgelegt wird links oder rechts vom Tab unter der Maus, je nach Hälfte.
@@ -1487,8 +1449,6 @@ function openSettings(){
   $("s-sek").checked = draft.sekunden;
   fillStil(); renderPresets();
   $("s-ort").value = draft.ort.name;
-  draft.globus = {...STANDARD.globus, ...draft.globus};
-  $("g-lokal").value = draft.globus.lokal; $("g-ts").value = draft.globus.tailscale; $("g-ansicht").value = draft.globus.ansicht;
   $("s-orte").innerHTML = "";
   Object.keys(FELDER).forEach(renderEdit);
   renderHAChecks();
