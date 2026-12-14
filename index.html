@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -42,7 +42,7 @@
 :root[data-theme=glas] :is(.list,.set,.card,.hint,.guests>li,.person,.tabs,.tile,.box,.dash .list li,.savebar){-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%)}
 :root[data-theme=glas] .tabs{background:var(--panel);border:1px solid var(--line)!important;border-radius:var(--r);padding:.6rem}
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--night)}
+html{background:var(--night);touch-action:pan-x pan-y} /* kein Zoomen am Handy (Pinch + Doppeltipp) */
 body{min-height:100vh;color:var(--star);font:400 1rem/1.5 var(--font);font-optical-sizing:auto;
   background:var(--bild),var(--night)}
 .sky{position:fixed;inset:0;pointer-events:none;opacity:.7;background-image:radial-gradient(1px 1px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 78% 12%,#fffa,transparent),radial-gradient(1.5px 1.5px at 33% 70%,#fff6,transparent),radial-gradient(1px 1px at 88% 64%,#fff7,transparent),radial-gradient(1px 1px at 55% 35%,#fff5,transparent),radial-gradient(1.5px 1.5px at 22% 88%,#fff6,transparent),radial-gradient(1px 1px at 67% 85%,#fff8,transparent),radial-gradient(1px 1px at 5% 50%,#fff5,transparent),radial-gradient(1px 1px at 95% 30%,#fff6,transparent),radial-gradient(1px 1px at 44% 8%,#fff7,transparent)}
@@ -276,8 +276,8 @@ a.btn:hover{border-color:var(--dim)}
 .video .t{font-weight:550;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .video small{color:var(--dim);font-size:.85rem}
 
-/* Übersicht: 3 Spalten wie ein Armaturenbrett, Kopf (große Uhr) dort ausgeblendet */
-main:has(#p-start:not([hidden]))>header,main:has(#p-englisch:not([hidden]))>header{display:none}
+/* Übersicht: 3 Spalten wie ein Armaturenbrett. Kopf (große Uhr, Wetter) überall aus: Uhr/Wetter gibt es nur als Kacheln in der Übersicht */
+main>header{display:none}
 .dash{display:grid;gap:1.6rem;align-items:start}
 @media(min-width:1250px){.dash{grid-template-columns:19rem minmax(0,1fr) 21rem}}
 .dash [data-widget]:empty{display:none}
@@ -413,7 +413,6 @@ iframe.globus{display:block;width:100%;height:max(26rem,60vh);border:1px solid v
 /* Handy: Tab-Leiste unten wie eine App, kompakte Übersicht, Hell/Dunkel oben rechts */
 @media(max-width:700px){
   main{padding:calc(env(safe-area-inset-top) + 1rem) 1rem calc(6rem + env(safe-area-inset-bottom))}
-  main>header{display:none}
   .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;gap:0;justify-content:space-around;padding:.35rem .25rem calc(.35rem + env(safe-area-inset-bottom));
     background:var(--night);border:0;border-top:1px solid var(--line)}
   /* kein backdrop-filter an der Leiste: sonst hängt der Hell/Dunkel-Knopf (fixed) an der Leiste statt oben rechts */
@@ -633,6 +632,8 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
 </main>
 
 <script>
+// iOS Safari ignoriert user-scalable=no: Pinch-Geste selbst abfangen
+for (const ev of ["gesturestart", "gesturechange"]) document.addEventListener(ev, e => e.preventDefault(), {passive:false});
 // ===== Standard-Einstellungen. Geändert wird im Tab „Einstellungen“ und mit dem Stift im jeweiligen Tab, gespeichert im Helfer (/_api/settings) =====
 const STANDARD = {
   start: "start", sekunden: true, theme: "glance", modus: "dunkel", akzent: "",
