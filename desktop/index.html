@@ -58,11 +58,11 @@ body{display:flex;background:var(--bild),var(--bg);color:var(--fg);font:400 1vw/
 .gear:hover svg{animation:spin 3s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.gear svg{animation:none}}
-.mini{position:fixed;top:60px;right:20px;width:300px;padding:16px;display:grid;gap:10px;
+.mini{position:fixed;top:60px;right:20px;width:min(340px,calc(100vw - 40px));max-height:calc(100vh - 80px);overflow:auto;box-sizing:border-box;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;
   font-size:14px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:max(10px,.6vw);box-shadow:0 1vw 3vw #0006;pointer-events:auto;user-select:auto}
 .mini[hidden]{display:none}
 .mini label{display:flex;justify-content:space-between;align-items:center;gap:1em}
-.mini select{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:.4em;padding:.25em .4em}
+.mini select{min-width:0;max-width:60%;text-overflow:ellipsis;font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:.4em;padding:.25em .4em}
 .mini select option{color:#000}
 .mini input{accent-color:var(--acc);width:1.1em;height:1.1em}
 .mini small{color:var(--dim)}
