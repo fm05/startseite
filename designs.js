@@ -1,5 +1,5 @@
 // Designs (Variablen in themes.css), jedes gibt es hell und dunkel. Gemeinsam für index.html und desktop/.
-const DESIGNS = {glance:"Glance-Stil (Monospace, Gold)", apple:"Klar (Systemschrift)", terminal:"Terminal (Monospace, ASCII-Akzente)", nacht:"Nacht (Sternenhimmel / Papier)", ruhig:"Ruhig (warm, Serifen)", brutal:"Brutal (dicke Rahmen, Orange)", glas:"Glas (Farbverlauf, durchscheinend)", navy:"Navy (tiefblau, leuchtend)"};
+const DESIGNS = {glance:"Glance-Stil (Monospace, Gold)", apple:"Klar (Systemschrift)", terminal:"Terminal (Monospace, ASCII-Akzente)", nacht:"Nacht (Sternenhimmel / Papier)", ruhig:"Ruhig (warm, Serifen)", brutal:"Brutal (dicke Rahmen, Orange)", glas:"Glas (Farbverlauf, durchscheinend)", navy:"Navy (tiefblau, leuchtend)", leitstand:"Leitstand (Schaltwarte, Meldeleuchten)"};
 // Alte Namen (vor hell/dunkel) umrechnen. Ohne gespeicherten Modus: so, wie das Design früher aussah.
 const ALT = {hell:["nacht","hell"], dunkel:["nacht","dunkel"], "ruhig-dunkel":["ruhig","dunkel"]};
 const NATUR_HELL = ["ruhig", "brutal", "apple"];

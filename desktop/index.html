@@ -10,8 +10,8 @@
      Uhr rechnet im Browser. Wetter (Open-Meteo) und Einstellungen (Tab „Einstellungen“ → Desktop) holt die Seite
      beim Laden und alle 30 Minuten; klappt das nicht, bleibt einfach nur die Uhr. -->
 <!-- shortcut: ?v= bei jeder Änderung an themes.css/designs.js hochzählen, sonst nimmt Wallpaper Engine die alte Datei aus dem Cache. Besser: nginx no-cache für .js/.css. -->
-<link rel="stylesheet" href="../themes.css?v=26">
-<script src="../designs.js?v=26"></script>
+<link rel="stylesheet" href="../themes.css?v=27">
+<script src="../designs.js?v=27"></script>
 <style>
 /* Farben und Schriften kommen aus ../themes.css (gleiche Designs wie die Startseite) */
 :root{--bg:var(--night);--fg:var(--star);--acc:var(--accent);--sans:var(--font);--num:var(--font-num);--num-w:var(--clock-w)}
@@ -70,6 +70,10 @@ body{display:flex;background:var(--bild),var(--bg);color:var(--fg);font:400 1vw/
 [data-theme=glas] .mini{background:var(--panel);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
 [data-theme=brutal] .mini{border:2px solid var(--line);border-radius:0;box-shadow:6px 6px 0 var(--line)}
 [data-theme=brutal] .what{color:var(--acc);text-transform:uppercase;font-weight:700}
+[data-theme=leitstand] :is(.clock,.now .temp){font-stretch:118%;letter-spacing:-.02em}
+[data-theme=leitstand] .day{border-radius:.25cqw;background:var(--panel);box-shadow:var(--schatten)}
+[data-theme=leitstand] .day b{font-stretch:80%;font-weight:650}
+[data-theme=leitstand] .mini{border-radius:4px}
 </style>
 </head>
 <body>

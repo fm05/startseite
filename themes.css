@@ -2,6 +2,7 @@
    data-theme = Design, data-mode = hell | dunkel. Jedes Design hat beide Varianten.
    --bild = Hintergrund-Verlauf, --schatten = Schatten unter Flächen. */
 @font-face{font-family:"Bricolage";src:url(fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:"Archivo";src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 :root{
   --font:"Bricolage",system-ui,sans-serif;--font-num:var(--font);--r:14px;--r2:min(var(--r),calc(var(--r)*.4 + 4px));--clock-w:250;
   --night:#0C1222;--panel:#121A2E;--tile:#0E1528;--hover:#18223B;--line:#222D48;--star:#ECE6D6;--dim:#8E98AE;
@@ -109,6 +110,20 @@
   --up:#0FA584;--warn:#B7791F;--down:#D63B56;--accent:#2F6BFF;--on-accent:#FFFFFF;--glow:#D5E1FF;
   --bild:radial-gradient(60% 45% at 50% -10%,#2F6BFF22,transparent 70%);
   --schatten:0 10px 30px #2F6BFF14;
+}
+
+/* Leitstand: Schaltwarte. Dunkles Grüngrau / Lichtgrau RAL 7035, Signalgelb, Status als Meldeleuchten.
+   Eine Schrift (Archivo) in drei Breiten: schmal für Überschriften, normal für Text, breit für Zahlen. */
+:root[data-theme=leitstand]{
+  --font:"Archivo",system-ui,sans-serif;--font-num:"Archivo",system-ui,sans-serif;--r:4px;--clock-w:300;--glow:transparent;--bild:none;
+  --night:#1C2321;--panel:#232B29;--tile:#2A3330;--hover:#2C3633;--line:#36413D;--star:#E3E7DF;--dim:#97A39C;--off:#5A6660;
+  --up:#4ED07A;--warn:#FFA21F;--down:#FF5140;--accent:#F2B807;--on-accent:#1C2321;
+  --schatten:inset 0 1px 0 #ffffff08;
+}
+:root[data-theme=leitstand][data-mode=hell]{
+  --night:#D3D7D0;--panel:#E7EAE4;--tile:#DCE0D9;--hover:#EFF1EC;--line:#B6BCB3;--star:#1C2321;--dim:#4C5651;--off:#959D96;
+  --up:#1D8A45;--warn:#B25F00;--down:#C8301F;--accent:#C79200;--on-accent:#1C2321;
+  --schatten:inset 0 1px 0 #ffffff99,0 1px 0 #1c232114;
 }
 
 /* Hintergrund-Muster, unabhängig vom Design: html[data-bg=…]. Nur Design-Variablen, daher passend in hell und dunkel.
