@@ -635,6 +635,7 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
       <div class="field"><span>Wetter-Ort</span>
         <div><input id="s-ort" placeholder="Ort suchen, z. B. Erlangen" aria-label="Wetter-Ort"> <button class="btn" type="button" id="s-ort-suche">Suchen</button>
           <div class="places" id="s-orte"></div></div></div>
+      <div class="field"><span>Version</span><span id="s-version">–</span></div>
     </div>
   </section>
   <section id="s-stil"><div class="bar"><h2>Stil</h2><span class="chips"><button class="btn" type="button" id="s-zurueck" disabled>↶ Rückgängig</button><button class="btn" type="button" id="s-stil-reset">Alles zurücksetzen</button></span></div><div class="set">
@@ -655,7 +656,7 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
       <div class="field"><span>Aktuellen Stil merken</span><span class="row"><input id="s-pname" placeholder="Name, z. B. Abends" aria-label="Name für den Stil"><button class="btn" type="button" id="s-psave">Merken</button></span></div>
   </div></section>
   <section id="s-desktop"><div class="bar"><h2>Desktop</h2></div><div class="set">
-    <p class="note">Hintergrund für Wallpaper Engine. Eingestellt wird direkt dort über das Zahnrad oben rechts.</p>
+    <p class="note">Hintergrund für Wallpaper Engine. Eingestellt wird direkt dort über das Zahnrad.</p>
     <p><a class="btn" href="desktop/" target="_blank" rel="noopener">Desktop-Hintergrund öffnen ↗</a></p>
   </div></section>
   </div>
@@ -1753,6 +1754,10 @@ setInterval(() => { if (!$("p-server").hidden) loadPVE(); }, 10000);
 setInterval(() => { if (!$("p-health").hidden) loadHealth(); }, 5 * 60000);
 setInterval(() => { if (!$("p-medien").hidden) loadMedien(); }, 2 * 60000);
 setInterval(loadWeather, 30 * 60000);
+</script>
+<script>
+// Version = Nummer des letzten gemergten PRs (version.json, wird mit jedem PR hochgezählt), ohne Cache, also das, was wirklich ausgeliefert wird
+fetch("version.json", {cache:"no-store"}).then(r => r.json()).then(v => document.getElementById("s-version").textContent = `PR ${v.pr} · ${v.stand}`).catch(() => {});
 </script>
 </body>
 </html>
