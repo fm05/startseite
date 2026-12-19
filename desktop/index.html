@@ -25,8 +25,8 @@ body{display:flex;background:var(--bild),var(--bg);color:var(--fg);font:400 1vw/
 /* Frei verschobene Widgets: Platz in % der ganzen Seite (cfg.desktop.pos), Größe wie ein 16:9-Monitor in Seitenhöhe,
    damit Hochkant-Monitore und gestreckte Seiten nicht riesig werden. */
 #frei{position:fixed;inset:0;container-type:size;--u:calc(min(1cqw,1.78cqh)*var(--groesse,1))}
-#frei>[data-w]{position:absolute;display:flex;flex-direction:column;width:max-content}
-#frei>.R{text-align:right;align-items:flex-end}
+#frei>[data-w]{position:absolute;width:max-content}
+#frei>.R{text-align:right}
 #frei>.R .now{justify-content:flex-end}
 #frei>:not(.R) .now{justify-content:flex-start}
 /* Verschiebe-Modus */
