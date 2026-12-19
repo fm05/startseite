@@ -80,7 +80,7 @@ body{display:flex;background:var(--bild),var(--bg);color:var(--fg);font:400 1vw/
 .mini[hidden]{display:none}
 .mini label{display:flex;justify-content:space-between;align-items:center;gap:1em}
 .mini select{min-width:0;max-width:60%;text-overflow:ellipsis;font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:.4em;padding:.25em .4em}
-.mini select option{color:#000}
+.mini select :is(option,optgroup){color:var(--fg);background:var(--bg)}
 .mini input{accent-color:var(--acc);width:1.1em;height:1.1em}
 .mini small{color:var(--dim)}
 :is(.mini,.zieh-knoepfe) button{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:.4em;padding:.35em .7em;cursor:pointer}
