@@ -10,8 +10,8 @@
      Uhr rechnet im Browser. Wetter (Open-Meteo) und Einstellungen (Tab „Einstellungen“ → Desktop) holt die Seite
      beim Laden und alle 30 Minuten; klappt das nicht, bleibt einfach nur die Uhr. -->
 <!-- shortcut: ?v= bei jeder Änderung an themes.css/designs.js hochzählen, sonst nimmt Wallpaper Engine die alte Datei aus dem Cache. Besser: nginx no-cache für .js/.css. -->
-<link rel="stylesheet" href="../themes.css?v=27">
-<script src="../designs.js?v=27"></script>
+<link rel="stylesheet" href="../themes.css?v=28">
+<script src="../designs.js?v=28"></script>
 <style>
 /* Farben und Schriften kommen aus ../themes.css (gleiche Designs wie die Startseite) */
 :root{--bg:var(--night);--fg:var(--star);--acc:var(--accent);--sans:var(--font);--num:var(--font-num);--num-w:var(--clock-w)}
@@ -20,13 +20,16 @@ html,body{height:100%;overflow:hidden;cursor:default;user-select:none;pointer-ev
 body{display:flex;background:var(--bild),var(--bg);color:var(--fg);font:400 1vw/1.4 var(--sans);transition:background-color .4s,color .4s}
 
 /* Ganze Seite. Größen in cqw/cqh, gedeckelt auf 16:9 in Seitenhöhe und auf WQHD (über 2 Monitore gestreckt sonst riesig). */
-.mon{flex:1;position:relative;container-type:size;font-size:1cqw;--u:min(1cqw,1.78cqh,25.6px)}
+.mon{flex:1;position:relative;container-type:size;font-size:1cqw;--u0:min(1cqw,1.78cqh,25.6px)}
 /* Mitte: sicherer Startplatz, sichtbar egal wie die Monitore angeordnet sind */
 .slot.M{left:50%;top:50%;transform:translate(-50%,-50%);align-items:center;text-align:center}
 .slot.M .now{justify-content:center}
 /* Frei verschobene Widgets: Platz in % der ganzen Seite (cfg.desktop.pos), Größe wie ein 16:9-Monitor in Seitenhöhe,
    damit Hochkant-Monitore und gestreckte Seiten nicht riesig werden. */
-#frei{position:fixed;inset:0;container-type:size;--u:calc(min(1cqw,1.78cqh,25.6px)*var(--groesse,1))}
+#frei{position:fixed;inset:0;container-type:size;--u0:min(1cqw,1.78cqh,25.6px)}
+/* Größe je Widget (--gw), das Zahnrad bleibt immer gleich groß */
+.slot{--u:var(--u0)}
+[data-w]:not(.knoepfe){--u:calc(var(--u0)*var(--gw,1))}
 #frei>[data-w]{position:absolute;width:max-content}
 #frei>.R{text-align:right}
 #frei>.R .now{justify-content:flex-end}
@@ -40,7 +43,6 @@ body{display:flex;background:var(--bild),var(--bg);color:var(--fg);font:400 1vw/
 .ziehen .zieh-knoepfe{display:flex}
 .mon[hidden],#aus{display:none}
 .slot{position:absolute;display:flex;flex-direction:column;gap:calc(2.5*var(--u))}
-.slot>[data-w]:not(.knoepfe){zoom:var(--groesse,1)}  /* Zahnrad bleibt immer gleich groß */
 
 .clock{font-family:var(--num);font-weight:var(--num-w);font-size:calc(11*var(--u));line-height:.85;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .clock small{font-size:.25em;color:var(--dim);letter-spacing:0;margin-left:.2em}
@@ -83,6 +85,8 @@ body{display:flex;background:var(--bild),var(--bg);color:var(--fg);font:400 1vw/
 .mini small{color:var(--dim)}
 :is(.mini,.zieh-knoepfe) button{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:.4em;padding:.35em .7em;cursor:pointer}
 :is(.mini,.zieh-knoepfe) button:hover{border-color:var(--acc)}
+.mini fieldset{border:0;padding:0;display:grid;gap:8px}
+.mini fieldset[data-aus]>label:not(:first-of-type){display:none}
 .mini b{font-size:12px;color:var(--dim);font-weight:500;margin-top:4px}
 [data-theme=glas] .mini{background:var(--panel);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
 [data-theme=brutal] .mini{border:2px solid var(--line);border-radius:0;box-shadow:6px 6px 0 var(--line)}
@@ -108,14 +112,17 @@ body{display:flex;background:var(--bild),var(--bg);color:var(--fg);font:400 1vw/
   <label>Design <select name="stil"></select></label>
   <label>Hintergrund <select name="bg"></select></label>
   <label>Hell oder dunkel <select name="modus"><option value="dunkel">dunkel</option><option value="hell">hell</option></select></label>
-  <label>Vorhersage-Tage <select name="tage"><option value="3">3 Tage</option><option value="5">5 Tage</option><option value="7">7 Tage</option></select></label>
-  <label>Sonnenzeiten <input type="checkbox" name="sonne"></label>
-  <label>Sekunden <input type="checkbox" name="sekunden"></label>
-  <label>Größe <select name="groesse"><option value="0.5">50 %</option><option value="0.6">60 %</option><option value="0.7">70 %</option><option value="0.8">80 %</option><option value="0.9">90 %</option><option value="1">100 %</option><option value="1.2">120 %</option></select></label>
-  <b>Widgets</b>
-  <label>Uhr <input type="checkbox" name="z_uhr"></label>
-  <label>Wetter <input type="checkbox" name="z_wetter"></label>
-  <label>Vorhersage <input type="checkbox" name="z_vorhersage"></label>
+  <b>Widgets auf diesem Monitor</b>
+  <fieldset data-w-opt="uhr"><label>Uhr <input type="checkbox" name="z_uhr"></label>
+    <label>Datum <input type="checkbox" name="o_uhr_datum"></label>
+    <label>Sekunden <input type="checkbox" name="o_uhr_sekunden"></label>
+    <label>Größe <select name="o_uhr_groesse"><option value="0.5">50 %</option><option value="0.6">60 %</option><option value="0.7">70 %</option><option value="0.8">80 %</option><option value="0.9">90 %</option><option value="1">100 %</option><option value="1.2">120 %</option><option value="1.5">150 %</option></select></label></fieldset>
+  <fieldset data-w-opt="wetter"><label>Wetter <input type="checkbox" name="z_wetter"></label>
+    <label>Sonnenzeiten <input type="checkbox" name="o_wetter_sonne"></label>
+    <label>Größe <select name="o_wetter_groesse"><option value="0.5">50 %</option><option value="0.6">60 %</option><option value="0.7">70 %</option><option value="0.8">80 %</option><option value="0.9">90 %</option><option value="1">100 %</option><option value="1.2">120 %</option><option value="1.5">150 %</option></select></label></fieldset>
+  <fieldset data-w-opt="vorhersage"><label>Vorhersage <input type="checkbox" name="z_vorhersage"></label>
+    <label>Tage <select name="o_vorhersage_tage"><option value="3">3 Tage</option><option value="5">5 Tage</option><option value="7">7 Tage</option></select></label>
+    <label>Größe <select name="o_vorhersage_groesse"><option value="0.5">50 %</option><option value="0.6">60 %</option><option value="0.7">70 %</option><option value="0.8">80 %</option><option value="0.9">90 %</option><option value="1">100 %</option><option value="1.2">120 %</option><option value="1.5">150 %</option></select></label></fieldset>
   <button type="button" id="ziehen-an">Frei verschieben (Drag &amp; Drop)</button>
   <small id="mini-msg" role="status"></small>
   <small id="version"></small>
@@ -129,11 +136,15 @@ let d = {stil:"ruhig", modus:"dunkel", tage:5, sonne:true, sekunden:false, groes
 // Wallpaper Engine öffnet die Seite je Monitor einzeln: jeder Monitor (erkannt an seiner Größe) hat eigene Widgets und Plätze.
 const MON = () => `${Math.round(innerWidth / 10) * 10}x${Math.round(innerHeight / 10) * 10}`;
 const lay = () => ({aus: [...WIDGETS], pos: {}, ...d.monitore?.[MON()]});
+// Einstellungen je Widget (und Monitor). Standard: die früheren gemeinsamen Werte (sekunden, sonne, tage, groesse).
+const optStd = () => ({uhr: {datum: true, sekunden: !!d.sekunden, groesse: d.groesse || 1}, wetter: {sonne: d.sonne !== false, groesse: d.groesse || 1}, vorhersage: {tage: +d.tage || 5, groesse: d.groesse || 1}});
+const opt = w => ({...optStd()[w], ...lay().opt?.[w]});
 const setzeLay = neu => speichern({monitore: {...d.monitore, [MON()]: {...lay(), ...neu}}});
 // Am Anfang ist nur das Zahnrad da (Mitte). Widgets fügt man im Zahnrad hinzu (aus), sie erscheinen in der Mitte und lassen sich verschieben (pos).
 function platzieren(){
   for (const el of document.querySelectorAll("[data-w]")) {
     const L = lay(), f = L.pos[el.dataset.w];
+    el.style.setProperty("--gw", opt(el.dataset.w).groesse || 1);
     // frei verschoben: x = Abstand zum linken (r: rechten) Rand, y = oben, beides in % der Seite
     el.style.left = f && !f.r ? f.x + "%" : ""; el.style.right = f?.r ? f.x + "%" : ""; el.style.top = f ? f.y + "%" : "";
     el.classList.toggle("R", !!f?.r);
@@ -145,18 +156,19 @@ function norm(x){  // umrechnen() aus ../designs.js
   if (x.stil) [x.stil, x.modus] = umrechnen(x.stil, x.modus);
   return x;
 }
-const zeigeStil = () => { const h = document.documentElement; h.dataset.theme = d.stil; h.dataset.mode = d.modus; h.style.setProperty("--groesse", d.groesse || 1); setzeHintergrund(d.bg); };
+const zeigeStil = () => { const h = document.documentElement; h.dataset.theme = d.stil; h.dataset.mode = d.modus; setzeHintergrund(d.bg); };
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");
 const hm = iso => iso ? iso.slice(11, 16) : "–";
 
 function tick(){
   const n = new Date();
-  $("clock").innerHTML = `${pad(n.getHours())}:${pad(n.getMinutes())}` + (d.sekunden ? `<small>${pad(n.getSeconds())}</small>` : "");
+  $("clock").innerHTML = `${pad(n.getHours())}:${pad(n.getMinutes())}` + (opt("uhr").sekunden ? `<small>${pad(n.getSeconds())}</small>` : "");
   // Kalenderwoche nach ISO 8601
   const t = new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()));
   t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
   const kw = Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7);
+  $("date").hidden = !opt("uhr").datum;
   $("date").textContent = `${n.toLocaleDateString("de-DE", {weekday:"long", day:"numeric", month:"long"})} · KW ${kw}`;
 }
 
@@ -172,8 +184,8 @@ function wetter(c){
   return ["⛈", "Gewitter"];
 }
 
-async function laden(){
-  try {
+async function laden(nurAnzeige){
+  if (!nurAnzeige) try {
     const s = await (await fetch("/_api/settings", {cache:"no-store"})).json();
     if (s.ort) ort = s.ort;
     d = {...d, ...norm({...s.desktop})};
@@ -187,14 +199,14 @@ async function laden(){
     const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${ort.lat}&longitude=${ort.lon}&current=temperature_2m,apparent_temperature,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&timezone=Europe%2FBerlin&forecast_days=8`)).json();
     const [ico, txt] = wetter(w.current.weather_code), t = w.daily, r = Math.round;
     setzeWetter(w.current.weather_code);
-    const tage = t.time.slice(1, 1 + (+d.tage || 5)).map((x, i) => `<div class="day"><b>${new Date(x).toLocaleDateString("de-DE", {weekday:"short"})}</b>
+    const tage = t.time.slice(1, 1 + (+opt("vorhersage").tage || 5)).map((x, i) => `<div class="day"><b>${new Date(x).toLocaleDateString("de-DE", {weekday:"short"})}</b>
       <span>${wetter(t.weather_code[i + 1])[0]}</span><small>${r(t.temperature_2m_max[i + 1])}° / ${r(t.temperature_2m_min[i + 1])}°</small></div>`).join("");
     $("days").innerHTML = tage;
     $("days").toggleAttribute("data-leer", !tage);
     $("wx").innerHTML = `<div class="now"><span class="ico">${ico}</span><span class="temp">${r(w.current.temperature_2m)}°</span></div>
       <div class="what">${txt} in ${ort.name}</div>
       <div class="meta">gefühlt ${r(w.current.apparent_temperature)}° · heute ${r(t.temperature_2m_min[0])}° bis ${r(t.temperature_2m_max[0])}° · Regen ${t.precipitation_probability_max[0] ?? 0} %</div>
-      ${d.sonne ? `<div class="meta">Sonne ${hm(t.sunrise[0])} – ${hm(t.sunset[0])}</div>` : ""}`;
+      ${opt("wetter").sonne ? `<div class="meta">Sonne ${hm(t.sunrise[0])} – ${hm(t.sunset[0])}</div>` : ""}`;
     $("wx").removeAttribute("data-leer");
   } catch { $("wx").setAttribute("data-leer", ""); $("days").setAttribute("data-leer", ""); }
 }
@@ -206,17 +218,27 @@ function zeigeMini(an){
   mini.hidden = !an; gear.setAttribute("aria-expanded", an);
   if (!an) return;
   daneben(mini);
-  mini.stil.value = d.stil; mini.bg.value = d.bg || ""; mini.modus.value = d.modus; mini.tage.value = d.tage; mini.sonne.checked = d.sonne; mini.sekunden.checked = d.sekunden;
-  mini.groesse.value = String(d.groesse || 1);
+  mini.stil.value = d.stil; mini.bg.value = d.bg || ""; mini.modus.value = d.modus;
+  for (const w of WIDGETS) for (const [k, v] of Object.entries(opt(w))) { const f = mini[`o_${w}_${k}`]; if (f.type === "checkbox") f.checked = v; else f.value = String(v); }
   for (const k of WIDGETS) mini["z_" + k].checked = !lay().aus.includes(k);
+  zeigeOptionen();
   $("mini-msg").textContent = "";
   fetch("../version.json", {cache:"no-store"}).then(r => r.json()).then(v => $("version").textContent = `Version: PR ${v.pr} · ${v.stand}`).catch(() => {});
 }
 gear.onclick = () => zeigeMini(mini.hidden);
 document.addEventListener("keydown", e => { if (e.key === "Escape") { zeigeMini(false); ziehModus(false); } });
 document.addEventListener("pointerdown", e => { if (!mini.hidden && !e.target.closest(".mini,.gear,.mode")) zeigeMini(false); });
-mini.onchange = e => e.target.name?.startsWith("z_") ? setzeLay({aus: WIDGETS.filter(k => !mini["z_" + k].checked)}) : speichern({stil: mini.stil.value, bg: mini.bg.value, modus: mini.modus.value, tage: +mini.tage.value, sonne: mini.sonne.checked, sekunden: mini.sekunden.checked,
-  groesse: +mini.groesse.value});
+// Optionen eines Widgets nur zeigen, wenn es auf diesem Monitor angehakt ist
+const zeigeOptionen = () => { for (const w of WIDGETS) mini.querySelector(`[data-w-opt=${w}]`).toggleAttribute("data-aus", !mini["z_" + w].checked); };
+mini.onchange = e => {
+  const n = e.target.name || "";
+  if (n.startsWith("z_")) { zeigeOptionen(); return setzeLay({aus: WIDGETS.filter(k => !mini["z_" + k].checked)}); }
+  if (n.startsWith("o_")) {
+    const o = Object.fromEntries(WIDGETS.map(w => [w, Object.fromEntries(Object.keys(opt(w)).map(k => { const f = mini[`o_${w}_${k}`]; return [k, f.type === "checkbox" ? f.checked : +f.value]; }))]));
+    setzeLay({opt: o}); tick(); return;
+  }
+  speichern({stil: mini.stil.value, bg: mini.bg.value, modus: mini.modus.value});
+};
 
 // Einstellungen neben das Zahnrad legen: das Zahnrad ist sicher sichtbar, die Bildschirmecken nicht
 function daneben(el){
@@ -273,18 +295,25 @@ document.addEventListener("pointerup", () => {
   setzeLay({pos: {...lay().pos, [el.dataset.w]: {x: rund((rechts ? W - x - w : x) / W * 100), y: rund(y / H * 100), r: rechts}}});
 });
 $("mode").onclick = () => { speichern({modus: d.modus === "hell" ? "dunkel" : "hell"}); if (!mini.hidden) mini.modus.value = d.modus; };
-async function speichern(neu){
+// Speichern nacheinander (schnelle Änderungen überholen sich sonst) und nur den eigenen Monitor-Eintrag schreiben:
+// der andere Monitor ist eine eigene Seite mit eigenem Stand und würde sonst überschrieben.
+let kette = Promise.resolve();
+function speichern(neu){
   d = {...d, ...neu};
   zeigeStil(); platzieren();
   $("mini-msg").textContent = "Speichere…";
-  try {
-    const s = await (await fetch("/_api/settings", {cache:"no-store"})).json();
-    const r = await fetch("/_api/settings", {method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify({...s, desktop: d})});
-    if (!r.ok) throw r.status;
-    $("mini-msg").textContent = "Gespeichert.";
-    laden();
-  } catch { $("mini-msg").textContent = "Speichern klappt gerade nicht, gilt nur bis zum Neuladen."; tick(); }
-};
+  return kette = kette.then(async () => {
+    try {
+      const s = await (await fetch("/_api/settings", {cache:"no-store"})).json();
+      const desktop = {...d, monitore: {...s.desktop?.monitore, [MON()]: d.monitore?.[MON()]}};
+      const r = await fetch("/_api/settings", {method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify({...s, desktop})});
+      if (!r.ok) throw r.status;
+      d.monitore = desktop.monitore;
+      $("mini-msg").textContent = "Gespeichert.";
+      laden(true);
+    } catch { $("mini-msg").textContent = "Speichern klappt gerade nicht, gilt nur bis zum Neuladen."; tick(); }
+  });
+}
 
 // Neue Version ausgeliefert (version.json)? Dann neu laden: Wallpaper Engine lädt die Seite sonst nie von selbst neu.
 let stand = null;
