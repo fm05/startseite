@@ -11,8 +11,8 @@
 <title>Homelab</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3l3 10 10 3-10 3-3 10-3-10-10-3 10-3z' fill='%23ECE6D6'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="themes.css?v=30">
-<script src="designs.js?v=30"></script>
+<link rel="stylesheet" href="themes.css?v=31">
+<script src="designs.js?v=31"></script>
 <style>
 /* Variablen der Designs: themes.css. Hier nur, was ein Design an Bauteilen anders macht. */
 :root:not([data-theme=nacht]) .sky,:root[data-mode=hell] .sky{display:none}
@@ -640,7 +640,7 @@ footer{margin-top:3rem;color:var(--off);font-size:.85rem}
   </section>
   <section id="s-stil"><div class="bar"><h2>Stil</h2><span class="chips"><button class="btn" type="button" id="s-zurueck" disabled>↶ Rückgängig</button><button class="btn" type="button" id="s-stil-reset">Alles zurücksetzen</button></span></div><div class="set">
       <label class="field"><span>Grund-Design</span><select id="s-theme"></select></label>
-      <label class="field"><span>Hintergrund</span><select id="s-bg"></select></label>
+      <div class="field"><span>Hintergrund</span><details id="s-bg"></details></div>
       <h3>Akzent</h3>
       <div class="swatches" id="s-swatches" role="group" aria-label="Akzentfarbe schnell wählen"></div>
       <h3 id="h-farben">Farben</h3>
@@ -739,7 +739,7 @@ function norm(c){
   return c;
 }
 $("s-theme").innerHTML = designOptionen();
-$("s-bg").innerHTML = hintergrundOptionen();
+hintergrundWahl($("s-bg"), "bg-vorschau.html", k => { draft.stil.bg = k; applyTheme(draft); merken(); });
 
 let cfg = {...copy(STANDARD), ...norm(JSON.parse(localStorage.getItem("cfg") || "{}"))};
 function useCfg(next){
@@ -785,6 +785,7 @@ function applyTheme(c = cfg){
   if (st.dichte) el.dataset.dichte = st.dichte; else delete el.dataset.dichte;
   el.removeAttribute("style");
   setzeHintergrund(st.bg);
+  document.getElementById("s-bg")?.vorschau?.();  // Vorschaubilder im neuen Design
   for (const [k, v] of Object.entries(f)) if (v) el.style.setProperty("--" + k, v);
   if (f.accent) {
     // Schrift auf der Akzentfarbe: hell oder dunkel, je nach Helligkeit
@@ -1591,7 +1592,7 @@ function fillStil(){
   applyTheme(draft);
   const st = draft.stil, cs = getComputedStyle(document.documentElement), eigen = farbenVon(draft);
   $("s-theme").value = draft.theme;
-  $("s-bg").value = st.bg || "";
+  $("s-bg").wert(st.bg || "");
   $("h-farben").textContent = `Farben für ${draft.modus === "hell" ? "Hell" : "Dunkel"}`;
   const akzent = hex(cs.getPropertyValue("--accent"));
   $("s-swatches").innerHTML = AKZENTE.map(c => `<button type="button" data-akzent="${c}" style="background:${c}" aria-label="Akzent ${c}" aria-pressed="${c.toLowerCase() === akzent}"></button>`).join("");
@@ -1645,7 +1646,6 @@ $("s-farben").addEventListener("click", e => {
   delete farbenVon(draft)[k];
   fillStil();
 });
-$("s-bg").onchange = e => { draft.stil.bg = e.target.value; applyTheme(draft); merken(); };
 $("s-font").onchange = e => { draft.stil.font = e.target.value; applyTheme(draft); merken(); };
 $("s-fontnum").onchange = e => { draft.stil.fontNum = e.target.value; applyTheme(draft); merken(); };
 $("s-dichte").onchange = e => { draft.stil.dichte = e.target.value; anwenden(e.target); merken(); };
