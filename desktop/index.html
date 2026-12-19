@@ -35,7 +35,7 @@ body{display:flex;background:var(--bild),var(--bg);color:var(--fg);font:400 1vw/
 #frei>.R .now{justify-content:flex-end}
 #frei>:not(.R) .now{justify-content:flex-start}
 /* Verschiebe-Modus */
-.ziehen [data-w]{pointer-events:auto;cursor:grab;outline:2px dashed var(--acc);outline-offset:.6em;touch-action:none}
+.ziehen [data-w]{pointer-events:auto;cursor:pointer;outline:2px dashed var(--acc);outline-offset:.6em;touch-action:none}
 .ziehen [data-w].zieht{cursor:grabbing;opacity:.8}
 .ziehen [data-w].kollision{outline-color:#e5484d}
 .knoepfe{align-items:center}
@@ -86,7 +86,8 @@ body{display:flex;background:var(--bild),var(--bg);color:var(--fg);font:400 1vw/
 :is(.mini,.zieh-knoepfe) button{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:.4em;padding:.35em .7em;cursor:pointer}
 :is(.mini,.zieh-knoepfe) button:hover{border-color:var(--acc)}
 .mini fieldset{border:0;padding:0;display:grid;gap:8px}
-.mini fieldset[data-aus]>label:not(:first-of-type){display:none}
+.mini fieldset[hidden]{display:none}
+.neu{display:flex;flex-wrap:wrap;gap:8px}
 .mini b{font-size:12px;color:var(--dim);font-weight:500;margin-top:4px}
 [data-theme=glas] .mini{background:var(--panel);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
 [data-theme=brutal] .mini{border:2px solid var(--line);border-radius:0;box-shadow:6px 6px 0 var(--line)}
@@ -105,25 +106,27 @@ body{display:flex;background:var(--bild),var(--bg);color:var(--fg);font:400 1vw/
   <div data-w="wetter" id="wx" data-leer></div>
   <div data-w="vorhersage" id="days" data-leer></div>
   <div data-w="knoepfe" class="knoepfe" id="knoepfe"><button class="gear" id="gear" type="button" aria-label="Einstellungen" aria-expanded="false" aria-controls="mini"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-<button class="mode" id="mode" type="button" aria-label="Hell oder dunkel umschalten"><svg class="sonne" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="mond" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><span class="zieh-knoepfe"><button type="button" id="ziehen-reset">Alles in die Mitte</button><button type="button" id="ziehen-aus">Fertig</button></span></div>
+<button class="mode" id="mode" type="button" aria-label="Hell oder dunkel umschalten"><svg class="sonne" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="mond" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><span class="zieh-knoepfe"><small>Klicken: einstellen · Ziehen: verschieben</small><button type="button" id="ziehen-reset">Alles in die Mitte</button><button type="button" id="ziehen-aus">Fertig</button></span></div>
 </div>
 
+<form class="mini" id="wopt" hidden>
+  <b id="wopt-titel"></b>
+  <fieldset data-w-opt="uhr" hidden>    <label>Datum <input type="checkbox" name="datum"></label>
+    <label>Sekunden <input type="checkbox" name="sekunden"></label>
+    <label>Größe <select name="groesse"><option value="0.5">50 %</option><option value="0.6">60 %</option><option value="0.7">70 %</option><option value="0.8">80 %</option><option value="0.9">90 %</option><option value="1">100 %</option><option value="1.2">120 %</option><option value="1.5">150 %</option></select></label></fieldset>
+  <fieldset data-w-opt="wetter" hidden>    <label>Sonnenzeiten <input type="checkbox" name="sonne"></label>
+    <label>Größe <select name="groesse"><option value="0.5">50 %</option><option value="0.6">60 %</option><option value="0.7">70 %</option><option value="0.8">80 %</option><option value="0.9">90 %</option><option value="1">100 %</option><option value="1.2">120 %</option><option value="1.5">150 %</option></select></label></fieldset>
+  <fieldset data-w-opt="vorhersage" hidden>    <label>Tage <select name="tage"><option value="3">3 Tage</option><option value="5">5 Tage</option><option value="7">7 Tage</option></select></label>
+    <label>Größe <select name="groesse"><option value="0.5">50 %</option><option value="0.6">60 %</option><option value="0.7">70 %</option><option value="0.8">80 %</option><option value="0.9">90 %</option><option value="1">100 %</option><option value="1.2">120 %</option><option value="1.5">150 %</option></select></label></fieldset>
+  <button type="button" id="wopt-weg">Von diesem Monitor entfernen</button>
+</form>
 <form class="mini" id="mini" hidden>
   <label>Design <select name="stil"></select></label>
   <label>Hintergrund <select name="bg"></select></label>
   <label>Hell oder dunkel <select name="modus"><option value="dunkel">dunkel</option><option value="hell">hell</option></select></label>
   <b>Widgets auf diesem Monitor</b>
-  <fieldset data-w-opt="uhr"><label>Uhr <input type="checkbox" name="z_uhr"></label>
-    <label>Datum <input type="checkbox" name="o_uhr_datum"></label>
-    <label>Sekunden <input type="checkbox" name="o_uhr_sekunden"></label>
-    <label>Größe <select name="o_uhr_groesse"><option value="0.5">50 %</option><option value="0.6">60 %</option><option value="0.7">70 %</option><option value="0.8">80 %</option><option value="0.9">90 %</option><option value="1">100 %</option><option value="1.2">120 %</option><option value="1.5">150 %</option></select></label></fieldset>
-  <fieldset data-w-opt="wetter"><label>Wetter <input type="checkbox" name="z_wetter"></label>
-    <label>Sonnenzeiten <input type="checkbox" name="o_wetter_sonne"></label>
-    <label>Größe <select name="o_wetter_groesse"><option value="0.5">50 %</option><option value="0.6">60 %</option><option value="0.7">70 %</option><option value="0.8">80 %</option><option value="0.9">90 %</option><option value="1">100 %</option><option value="1.2">120 %</option><option value="1.5">150 %</option></select></label></fieldset>
-  <fieldset data-w-opt="vorhersage"><label>Vorhersage <input type="checkbox" name="z_vorhersage"></label>
-    <label>Tage <select name="o_vorhersage_tage"><option value="3">3 Tage</option><option value="5">5 Tage</option><option value="7">7 Tage</option></select></label>
-    <label>Größe <select name="o_vorhersage_groesse"><option value="0.5">50 %</option><option value="0.6">60 %</option><option value="0.7">70 %</option><option value="0.8">80 %</option><option value="0.9">90 %</option><option value="1">100 %</option><option value="1.2">120 %</option><option value="1.5">150 %</option></select></label></fieldset>
-  <button type="button" id="ziehen-an">Frei verschieben (Drag &amp; Drop)</button>
+  <div class="neu" id="neu"></div>
+  <button type="button" id="ziehen-an">Widgets anordnen und einstellen</button>
   <small id="mini-msg" role="status"></small>
   <small id="version"></small>
 </form>
@@ -219,30 +222,59 @@ function zeigeMini(an){
   if (!an) return;
   daneben(mini);
   mini.stil.value = d.stil; mini.bg.value = d.bg || ""; mini.modus.value = d.modus;
-  for (const w of WIDGETS) for (const [k, v] of Object.entries(opt(w))) { const f = mini[`o_${w}_${k}`]; if (f.type === "checkbox") f.checked = v; else f.value = String(v); }
-  for (const k of WIDGETS) mini["z_" + k].checked = !lay().aus.includes(k);
-  zeigeOptionen();
+  const fehlt = WIDGETS.filter(w => lay().aus.includes(w));
+  $("neu").innerHTML = fehlt.map(w => `<button type="button" data-neu="${w}">+ ${NAMEN[w]}</button>`).join("") || "<small>Alle Widgets sind da.</small>";
   $("mini-msg").textContent = "";
   fetch("../version.json", {cache:"no-store"}).then(r => r.json()).then(v => $("version").textContent = `Version: PR ${v.pr} · ${v.stand}`).catch(() => {});
 }
 gear.onclick = () => zeigeMini(mini.hidden);
-document.addEventListener("keydown", e => { if (e.key === "Escape") { zeigeMini(false); ziehModus(false); } });
-document.addEventListener("pointerdown", e => { if (!mini.hidden && !e.target.closest(".mini,.gear,.mode")) zeigeMini(false); });
-// Optionen eines Widgets nur zeigen, wenn es auf diesem Monitor angehakt ist
-const zeigeOptionen = () => { for (const w of WIDGETS) mini.querySelector(`[data-w-opt=${w}]`).toggleAttribute("data-aus", !mini["z_" + w].checked); };
-mini.onchange = e => {
-  const n = e.target.name || "";
-  if (n.startsWith("z_")) { zeigeOptionen(); return setzeLay({aus: WIDGETS.filter(k => !mini["z_" + k].checked)}); }
-  if (n.startsWith("o_")) {
-    const o = Object.fromEntries(WIDGETS.map(w => [w, Object.fromEntries(Object.keys(opt(w)).map(k => { const f = mini[`o_${w}_${k}`]; return [k, f.type === "checkbox" ? f.checked : +f.value]; }))]));
-    setzeLay({opt: o}); tick(); return;
-  }
-  speichern({stil: mini.stil.value, bg: mini.bg.value, modus: mini.modus.value});
+document.addEventListener("keydown", e => { if (e.key === "Escape") { zeigeMini(false); zeigeWopt(null); ziehModus(false); } });
+document.addEventListener("pointerdown", e => {
+  if (!mini.hidden && !e.target.closest(".mini,.gear,.mode")) zeigeMini(false);
+  if (!wopt.hidden && !e.target.closest("#wopt")) zeigeWopt(null);
+});
+mini.onchange = () => speichern({stil: mini.stil.value, bg: mini.bg.value, modus: mini.modus.value});
+// Widget hinzufügen: erscheint in der Mitte, dann gleich in den Anordnen-Modus
+$("neu").onclick = async e => {
+  const w = e.target.dataset?.neu;
+  if (!w) return;
+  await setzeLay({aus: lay().aus.filter(x => x !== w)});
+  ziehModus(true);
 };
 
+// Einstellungen eines Widgets: im Anordnen-Modus Widget anklicken, Fenster erscheint direkt daneben
+const wopt = $("wopt"), NAMEN = {uhr: "Uhr", wetter: "Wetter", vorhersage: "Vorhersage"};
+let woptW = null;
+function zeigeWopt(w, el){
+  woptW = w; wopt.hidden = !w;
+  if (!w) return;
+  $("wopt-titel").textContent = NAMEN[w];
+  for (const f of wopt.querySelectorAll("fieldset")) f.hidden = f.dataset.wOpt !== w;
+  for (const [k, v] of Object.entries(opt(w))) { const f = wopt.querySelector(`[data-w-opt=${w}] [name=${k}]`); if (f.type === "checkbox") f.checked = v; else f.value = String(v); }
+  daneben(wopt, el);
+}
+wopt.onchange = () => {
+  const o = Object.fromEntries(Object.keys(opt(woptW)).map(k => { const f = wopt.querySelector(`[data-w-opt=${woptW}] [name=${k}]`); return [k, f.type === "checkbox" ? f.checked : +f.value]; }));
+  setzeLay({opt: {...lay().opt, [woptW]: o}}); tick();
+};
+// Mausrad über einem Widget (im Anordnen-Modus): Größe in 10-%-Schritten. Ob Wallpaper Engine das Rad durchreicht, hängt
+// von seiner Mauseingabe ab; sonst bleibt der Größe-Regler im Widget-Fenster.
+let radTimer;
+addEventListener("wheel", e => {
+  const el = document.body.classList.contains("ziehen") && e.target.closest?.("[data-w]"), w = el?.dataset.w;
+  if (!NAMEN[w]) return;
+  e.preventDefault();
+  const o = opt(w), g = Math.round(Math.max(.3, Math.min(2, (o.groesse || 1) + (e.deltaY < 0 ? .1 : -.1))) * 10) / 10;
+  d.monitore = {...d.monitore, [MON()]: {...lay(), opt: {...lay().opt, [w]: {...o, groesse: g}}}};
+  platzieren();
+  if (woptW === w) { const f = wopt.querySelector(`[data-w-opt=${w}] [name=groesse]`); if (![...f.options].some(x => x.value === String(g))) f.add(new Option(Math.round(g * 100) + " %", g)); f.value = String(g); }
+  clearTimeout(radTimer); radTimer = setTimeout(() => setzeLay({}), 600);  // erst nach dem Drehen speichern
+}, {passive: false});
+$("wopt-weg").onclick = () => { setzeLay({aus: [...lay().aus, woptW]}); zeigeWopt(null); };
+
 // Einstellungen neben das Zahnrad legen: das Zahnrad ist sicher sichtbar, die Bildschirmecken nicht
-function daneben(el){
-  const k = $("knoepfe").getBoundingClientRect(), W = innerWidth, H = innerHeight, w = el.offsetWidth, h = el.offsetHeight;
+function daneben(el, ref = $("knoepfe")){
+  const k = ref.getBoundingClientRect(), W = innerWidth, H = innerHeight, w = el.offsetWidth, h = el.offsetHeight;
   el.style.left = Math.max(10, Math.min(k.left + k.width / 2 - w / 2, W - w - 10)) + "px";
   el.style.top = (k.top > H / 2 ? Math.max(10, k.top - h - 12) : Math.min(k.bottom + 12, H - h - 10)) + "px";
 }
@@ -250,7 +282,7 @@ function daneben(el){
 // Verschiebe-Modus: Widgets mit der Maus hinziehen. Rastet an Mitte und an Kanten der anderen ein (sonst 10-px-Raster),
 // darf nichts überdecken (sonst nächster freier Platz daneben). Platz wird beim Loslassen gespeichert.
 // „Alles in die Mitte“ und „Fertig“ stehen dann direkt neben dem Zahnrad.
-function ziehModus(an){ document.body.classList.toggle("ziehen", an); if (an) zeigeMini(false); }
+function ziehModus(an){ document.body.classList.toggle("ziehen", an); zeigeMini(false); if (!an) zeigeWopt(null); }
 $("ziehen-an").onclick = () => ziehModus(true);
 $("ziehen-aus").onclick = () => ziehModus(false);
 $("ziehen-reset").onclick = () => setzeLay({pos: {}});
@@ -261,14 +293,18 @@ document.addEventListener("pointerdown", e => {
   const el = document.body.classList.contains("ziehen") && !e.target.closest(".zieh-knoepfe") && e.target.closest("[data-w]");
   if (!el) return;
   e.preventDefault();
-  const r = el.getBoundingClientRect();
+  zug = {el, sx: e.clientX, sy: e.clientY, id: e.pointerId};  // erst ab 5 px Bewegung ist es ein Ziehen, sonst ein Klick
+});
+function zugStarten(e){
+  const {el, id} = zug, r = el.getBoundingClientRect();
+  zeigeWopt(null);
   $("frei").append(el);
   el.classList.remove("R"); el.style.right = ""; el.style.left = r.left + "px"; el.style.top = r.top + "px";
-  el.classList.add("zieht"); el.setPointerCapture(e.pointerId);
+  el.classList.add("zieht"); try { el.setPointerCapture(id); } catch {}
   // die anderen erst jetzt messen: die Mitte rückt zusammen, sobald eins herausgenommen ist
   const andere = [...document.querySelectorAll("[data-w]")].filter(o => o !== el && o.offsetParent).map(o => o.getBoundingClientRect());
-  zug = {el, dx: e.clientX - r.left, dy: e.clientY - r.top, x0: r.left, y0: r.top, andere};
-});
+  Object.assign(zug, {dx: zug.sx - r.left, dy: zug.sy - r.top, x0: r.left, y0: r.top, andere, laeuft: true});
+}
 function fangen(v, ziele){
   let best = Math.round(v / 10) * 10, abst = FANG;
   for (const z of ziele) if (Math.abs(z - v) < abst) { abst = Math.abs(z - v); best = z; }
@@ -276,6 +312,7 @@ function fangen(v, ziele){
 }
 document.addEventListener("pointermove", e => {
   if (!zug) return;
+  if (!zug.laeuft) { if (Math.hypot(e.clientX - zug.sx, e.clientY - zug.sy) < 5) return; zugStarten(e); }
   const {el, dx, dy, andere} = zug, w = el.offsetWidth, h = el.offsetHeight, W = innerWidth, H = innerHeight;
   const xs = [W / 2 - w / 2, ...andere.flatMap(r => [r.left, r.right - w, (r.left + r.right) / 2 - w / 2])];
   const ys = [H / 2 - h / 2, ...andere.flatMap(r => [r.top, r.bottom - h, r.bottom + ABSTAND, r.top - h - ABSTAND])];
@@ -285,6 +322,7 @@ document.addEventListener("pointermove", e => {
 });
 document.addEventListener("pointerup", () => {
   if (!zug) return;
+  if (!zug.laeuft) { const w = zug.el.dataset.w; zug = null; if (NAMEN[w]) zeigeWopt(w, document.querySelector(`[data-w=${w}]`)); return; }
   const {el, andere, x0, y0} = zug, r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight, w = r.width, h = r.height;
   zug = null; el.classList.remove("zieht", "kollision");
   // überdeckt? → nächster freie Platz direkt neben einem anderen Widget, sonst zurück zum Start
