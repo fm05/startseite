@@ -12,7 +12,7 @@
 }
 :root[data-mode=hell]{color-scheme:light}
 /* Ausklapplisten: Windows zeichnet sie sonst je nach System hell oder dunkel, egal wie die Seite aussieht */
-select :is(option,optgroup){color:var(--star);background:var(--panel)}
+select :is(option,optgroup){color:var(--star);background:var(--night)}
 
 /* Nacht: Dunkelblau mit Sternen / hell: Papier */
 :root[data-theme=nacht][data-mode=hell]{
