@@ -10,8 +10,8 @@
      Uhr rechnet im Browser. Wetter (Open-Meteo) und Einstellungen (Tab „Einstellungen“ → Desktop) holt die Seite
      beim Laden und alle 30 Minuten; klappt das nicht, bleibt einfach nur die Uhr. -->
 <!-- shortcut: ?v= bei jeder Änderung an themes.css/designs.js hochzählen, sonst nimmt Wallpaper Engine die alte Datei aus dem Cache. Besser: nginx no-cache für .js/.css. -->
-<link rel="stylesheet" href="../themes.css?v=31">
-<script src="../designs.js?v=31"></script>
+<link rel="stylesheet" href="../themes.css?v=32">
+<script src="../designs.js?v=32"></script>
 <style>
 /* Farben und Schriften kommen aus ../themes.css (gleiche Designs wie die Startseite) */
 :root{--bg:var(--night);--fg:var(--star);--acc:var(--accent);--sans:var(--font);--num:var(--font-num);--num-w:var(--clock-w)}
@@ -160,7 +160,7 @@ function norm(x){  // umrechnen() aus ../designs.js
   if (x.stil) [x.stil, x.modus] = umrechnen(x.stil, x.modus);
   return x;
 }
-const zeigeStil = () => { const h = document.documentElement; h.dataset.theme = d.stil; h.dataset.mode = d.modus; setzeHintergrund(d.bg); $("bg")?.vorschau?.(); };
+const zeigeStil = () => { const h = document.documentElement; h.dataset.theme = d.stil; h.dataset.mode = d.modus; setzeHintergrund(d.bg, d.bgOpt?.[d.bg]); $("bg")?.wert?.(d.bg, d.bgOpt?.[d.bg]); $("bg")?.vorschau?.(); };
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");
 const hm = iso => iso ? iso.slice(11, 16) : "–";
@@ -217,12 +217,12 @@ async function laden(nurAnzeige){
 // Mini-Einstellungen: jede Änderung gilt sofort und wird gespeichert (nur der Teil „desktop“, Rest bleibt)
 const mini = $("mini"), gear = $("gear");
 mini.stil.innerHTML = designOptionen(true);
-hintergrundWahl($("bg"), "../bg-vorschau.html", bg => speichern({bg}));
+hintergrundWahl($("bg"), "../bg-vorschau.html", bg => speichern({bg}), (bg, o) => speichern({bgOpt: {...d.bgOpt, [bg]: o}}));
 function zeigeMini(an){
   mini.hidden = !an; gear.setAttribute("aria-expanded", an);
   if (!an) return;
   daneben(mini);
-  mini.stil.value = d.stil; $("bg").wert(d.bg || ""); mini.modus.value = d.modus;
+  mini.stil.value = d.stil; $("bg").wert(d.bg, d.bgOpt?.[d.bg]); mini.modus.value = d.modus;
   const fehlt = WIDGETS.filter(w => lay().aus.includes(w));
   $("neu").innerHTML = fehlt.map(w => `<button type="button" data-neu="${w}">+ ${NAMEN[w]}</button>`).join("") || "<small>Alle Widgets sind da.</small>";
   $("mini-msg").textContent = "";
