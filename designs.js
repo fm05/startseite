@@ -14,6 +14,30 @@ const HINTERGRUENDE = {"":"Schlicht", verlauf:"Verlauf (bewegt)", aurora:"Aurora
   tageszeit:"Tageszeit (Farbe nach Uhrzeit)", wetter:"Wetter (nach echtem Wetter)", matrix:"Matrix-Regen", gluehwuermchen:"Glühwürmchen",
   punkte:"Punkte", raster:"Raster", bauplan:"Bauplan", hexagon:"Hexagon", hoehenlinien:"Höhenlinien", koernung:"Körnung", sterne:"Sterne", wellen:"Wellen"};
 const hintergrundOptionen = () => Object.entries(HINTERGRUENDE).map(([k, t]) => `<option value="${k}">${t}</option>`).join("");
+// Auswahl mit kleinen Vorschaubildern, nach Art gruppiert (Startseite + Desktop). el = <details>, pfad = Weg zu bg-vorschau.html,
+// wahl(k) bei Klick. Die Vorschauen (iframes mit dem echten Hintergrund im aktuellen Design) laden erst beim Aufklappen.
+const BG_GRUPPEN = [["Ruhig", ["", "verlauf", "aurora", "nebel", "blobs", "tageszeit", "wetter"]],
+  ["Muster", ["punkte", "raster", "bauplan", "hexagon", "hoehenlinien", "wellen", "koernung"]], ["Lebendig", ["sterne", "gluehwuermchen", "matrix"]]];
+console.assert(BG_GRUPPEN.flatMap(g => g[1]).sort().join() === Object.keys(HINTERGRUENDE).sort().join(), "BG_GRUPPEN");
+function hintergrundWahl(el, pfad, wahl){
+  const kurz = k => HINTERGRUENDE[k].split(" (")[0];
+  el.classList.add("bg-wahl");
+  el.innerHTML = "<summary></summary>" + BG_GRUPPEN.map(([g, ks]) => `<b>${g}</b><div class="bg-kacheln">${ks.map(k =>
+    `<button type="button" data-k="${k}" title="${HINTERGRUENDE[k]}"><i><iframe tabindex="-1" aria-hidden="true"></iframe></i><span>${kurz(k)}</span></button>`).join("")}</div>`).join("");
+  el.wert = k => {
+    el.querySelector("summary").textContent = kurz(k in HINTERGRUENDE ? k : "");
+    for (const b of el.querySelectorAll("[data-k]")) b.setAttribute("aria-pressed", b.dataset.k === (k || ""));
+  };
+  el.vorschau = () => {
+    const h = document.documentElement;
+    for (const f of el.querySelectorAll("iframe")) {
+      const u = el.open ? `${pfad}?bg=${f.closest("[data-k]").dataset.k}&theme=${h.dataset.theme}&mode=${h.dataset.mode}` : "about:blank";
+      if (f.getAttribute("src") !== u) f.setAttribute("src", u);
+    }
+  };
+  el.ontoggle = el.vorschau;
+  el.onclick = e => { const b = e.target.closest("[data-k]"); if (b) { el.wert(b.dataset.k); wahl(b.dataset.k); } };
+}
 const setzeHintergrund = bg => {
   const h = document.documentElement;
   if (HINTERGRUENDE[bg] && bg) h.dataset.bg = bg; else delete h.dataset.bg;
